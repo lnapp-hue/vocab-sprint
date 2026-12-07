@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" class="paper" data-imgv="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vocab Sprint – Year 6 · v0.9.2 (Test)</title>
+<link rel="stylesheet" href="game.css?v=b70663cef8">
+</head>
+<body>
+<div id="worldbg" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="pfx" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+<feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="a1"/><feMorphology in="SourceAlpha" operator="dilate" radius="4.4" result="a2"/>
+<feFlood flood-color="#2b2233"/><feComposite in2="a1" operator="in" result="ink"/>
+<feFlood flood-color="#ffffff"/><feComposite in2="a2" operator="in" result="pap"/>
+<feGaussianBlur in="a2" stdDeviation="2.2"/><feOffset dy="3" result="b"/><feFlood flood-color="#3a2a10" flood-opacity=".3"/><feComposite in2="b" operator="in" result="sh"/>
+<feMerge><feMergeNode in="sh"/><feMergeNode in="pap"/><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="unimane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4b4b"/><stop offset=".22" stop-color="#ff9f1c"/><stop offset=".42" stop-color="#ffd23f"/><stop offset=".62" stop-color="#3dbb5e"/><stop offset=".82" stop-color="#2f9bf6"/><stop offset="1" stop-color="#9b5cf6"/></linearGradient>
+<filter id="pgold" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+<feColorMatrix in="SourceGraphic" type="saturate" values="0" result="gr"/><feComponentTransfer in="gr" result="gd"><feFuncR type="table" tableValues=".34 .78 .98 1 1"/><feFuncG type="table" tableValues=".2 .5 .76 .9 .98"/><feFuncB type="table" tableValues=".02 .08 .22 .45 .78"/></feComponentTransfer>
+<feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="a1"/><feMorphology in="SourceAlpha" operator="dilate" radius="4.4" result="a2"/>
+<feFlood flood-color="#5a3c00"/><feComposite in2="a1" operator="in" result="ink"/><feFlood flood-color="#fff6cc"/><feComposite in2="a2" operator="in" result="pap"/>
+<feGaussianBlur in="a2" stdDeviation="2.2"/><feOffset dy="3" result="b"/><feFlood flood-color="#7a5200" flood-opacity=".35"/><feComposite in2="b" operator="in" result="sh"/>
+<feMerge><feMergeNode in="sh"/><feMergeNode in="pap"/><feMergeNode in="ink"/><feMergeNode in="gd"/></feMerge></filter>
+<filter id="pshade" x="-5%" y="-20%" width="110%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="0" flood-color="#000" flood-opacity=".18"/></filter>
+</defs></svg>
+<div class="toast" id="toast" role="status"></div>
+<div class="munlock" id="munlock" aria-hidden="true"></div>
+<div class="giftpop" id="giftpop" aria-live="polite"></div>
+<div class="savem" id="savem" hidden><div class="savecard" role="dialog" aria-modal="true" aria-labelledby="savet"><b id="savet">Your save code</b><div id="savebody"></div><div class="footrow" id="savebtns"></div></div></div>
+<div class="hitfx" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div>
+<main>
+
+<section id="pick">
+  <div class="headrow"><h1>Vocab Sprint</h1><button class="coinpill" type="button" aria-label="Coins – open the shop"><span aria-hidden="true">🪙</span><b>0</b></button><button class="iconbtn snd" id="snd0" aria-label="Sound on or off">🔊</button></div>
+  <p class="sub" id="sub0"></p>
+  <div class="vs" aria-hidden="true"><svg class="buddy" id="vsfox" viewBox="25 -10 60 64"></svg><span>VS</span><svg class="buddy vsh" id="vshare" viewBox="31 -24 60 78"></svg><svg class="buddy vsh v2" id="vshare2" viewBox="25 -10 60 64"></svg></div>
+  <h2 class="pickh">What do you want to practise?</h2>
+  <div class="topics" id="topics" role="radiogroup" aria-label="What do you want to practise?">
+    <button type="button" role="radio" data-p="vocab"><span aria-hidden="true">📘</span><b>Vocabulary</b><small>Words from your vocabulary list</small></button>
+    <button type="button" role="radio" data-p="verbs"><span aria-hidden="true">🔁</span><b>Irregular verbs</b><small>Simple past &amp; present perfect</small></button>
+    <button type="button" role="radio" data-p="listen"><span aria-hidden="true">🎧</span><b>Listen &amp; spell</b><small>Hear the words and write them</small></button>
+    <button type="button" role="radio" data-p="test"><span aria-hidden="true">📝</span><b>Vocab test</b><small>10 words from the pages you choose</small></button>
+  </div>
+  <div id="testpick" class="test-only">
+    <h2 class="pickh">Which pages are in your test?</h2>
+    <div class="prange"><label>From p. <input id="tfrom" type="number" inputmode="numeric" min="201" max="231" placeholder="210"></label><span>to</span><label>p. <input id="tto" type="number" inputmode="numeric" min="201" max="231" placeholder="212"></label></div>
+    <p class="pageinfo" id="trinfo"></p>
+    <button class="primary" id="tstart" type="button">Start the test</button>
+  </div>
+  <h2 class="pickh race-only">Choose your race</h2>
+  <div class="picks race-only">
+    <button class="pickc" data-t="run"><svg viewBox="0 0 300 140" id="pk-run" aria-hidden="true"></svg><span class="pt"><b>Running</b><span>Sprint on the track against two rivals</span></span></button>
+    <button class="pickc" data-t="car"><svg viewBox="0 0 300 140" id="pk-car" aria-hidden="true"></svg><span class="pt"><b>Car race</b><span>Race your kart against two rivals</span></span></button>
+    <button class="pickc" data-t="horse"><svg viewBox="0 0 300 140" id="pk-horse" aria-hidden="true"></svg><span class="pt"><b>Horse race</b><span>Ride your horse against two rivals</span></span></button>
+  </div>
+  <div class="daybox" id="daybox">
+    <h2 class="pickh">🎁 First round of the day</h2>
+    <p class="dayinfo" id="dayinfo"></p>
+    <div class="days" id="days"></div>
+  </div>
+  <div class="quests" id="questbox">
+    <h2 class="pickh">🗺️ This week’s quests</h2>
+    <div id="qlist"></div>
+    <p class="hint" id="qhint"></p>
+  </div>
+  <div class="savebox">
+    <h2 class="pickh">💾 Save your progress</h2>
+    <p class="hint">Your coins and items are saved on this iPad only. Keep a save code – if your data ever gets lost, the code brings everything back.</p>
+    <div class="footrow"><button class="ghost" id="saveshow" type="button">Show my save code</button><button class="ghost" id="saveload" type="button">Enter a save code</button></div>
+  </div>
+</section>
+
+<section id="start" class="hidden">
+  <div class="setbar"><button class="iconbtn" id="back" aria-label="Change race">←</button><div class="settitle"><b id="thname">Running</b><span class="sub" id="sub"></span></div><button class="coinpill" type="button" aria-label="Coins – open the shop"><span aria-hidden="true">🪙</span><b>0</b></button><button class="iconbtn snd" id="snd1" aria-label="Sound on or off">🔊</button></div>
+  <div class="scene">
+    <svg viewBox="0 0 600 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Three racers on a paper-craft race track">
+      <defs>
+        <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+        <pattern id="crowd" width="18" height="15" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="5" r="3.3" fill="#ff6b6b"/><circle cx="13" cy="4" r="3" fill="#ffcc29"/>
+          <circle cx="8.5" cy="11.5" r="3.3" fill="#4d8dff"/><circle cx="17" cy="12" r="3" fill="#3dbb5e"/><circle cx="0" cy="12" r="3" fill="#ff9ad5"/>
+        </pattern>
+        <pattern id="chk" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff"/><rect width="6" height="6" fill="#1b2140"/><rect x="6" y="6" width="6" height="6" fill="#1b2140"/></pattern>
+      </defs>
+      <g id="sback"></g>
+      <rect y="154" width="600" height="96" class="s-track"/>
+      <g class="s-lane"><rect y="154" width="600" height="3"/><rect y="185" width="600" height="2"/><rect y="216" width="600" height="2"/><rect y="247" width="600" height="3"/></g>
+      <rect x="468" y="154" width="18" height="96" fill="url(#chk)"/>
+      <ellipse cx="262" cy="232" rx="36" ry="6" class="s-shadow run-only"/>
+      <g class="s-dust run-only"><circle cx="204" cy="226" r="8"/><circle cx="186" cy="230" r="6"/><circle cx="172" cy="225" r="4"/></g>
+      <svg x="62" y="112" width="80" height="92" viewBox="0 0 80 92" overflow="visible" class="opp o2 run-only" id="sopp2"></svg><svg x="116" y="122" width="92" height="106" viewBox="0 0 80 92" overflow="visible" class="opp run-only" id="sopp1"></svg>
+      <svg x="200" y="108" width="114" height="130" viewBox="0 0 80 92" overflow="visible" class="fox run-only" id="sfox"></svg>
+      <svg x="36" y="140" width="90" height="56" viewBox="0 0 96 60" overflow="visible" class="car rcar car-only" id="srcar2"></svg><svg x="92" y="150" width="104" height="65" viewBox="0 0 96 60" overflow="visible" class="car rcar car-only" id="srcar"></svg>
+      <svg x="196" y="150" width="150" height="94" viewBox="0 0 96 60" overflow="visible" class="fox car car-only" id="scar"></svg>
+      <svg x="24" y="122" width="104" height="85" viewBox="0 0 110 90" overflow="visible" class="rh horse-only" id="srhorse2"></svg><svg x="86" y="138" width="120" height="98" viewBox="0 0 110 90" overflow="visible" class="rh horse-only" id="srhorse"></svg>
+      <svg x="186" y="126" width="150" height="123" viewBox="0 0 110 90" overflow="visible" class="fox horse horse-only" id="shorse"></svg>
+      <svg x="178" y="106" width="160" height="133" viewBox="0 0 120 100" overflow="visible" class="ride ride-only" id="sride"></svg>
+    </svg>
+    <span class="runtag" id="sname"></span>
+  </div>
+  <h2>Choose your character</h2>
+  <div class="chars" id="chars" role="radiogroup" aria-label="Choose your character"></div>
+  <h2><label for="page">Which page are you on?</label></h2>
+  <div class="pagebox"><input id="page" type="number" inputmode="numeric" min="201" max="231" placeholder="e.g. 210" autocomplete="off"><div class="pageinfo" id="pageinfo" aria-live="polite"></div></div>
+  <p class="hint">The page number of your vocabulary list, bottom left or right (p. 201–231).</p>
+  <div id="voicebox" class="listen-only"><h2>🎧 Voice</h2><div class="voicerow"><select id="voicesel" aria-label="English voice"></select><button type="button" class="ghost" id="voicetest">🔊 Test</button></div><p class="hint" id="voiceinfo"></p></div>
+  <div id="vformw" class="verbs-only"><h2>Which forms?</h2><div class="lvls" id="vforms" role="group" aria-label="Which forms?"></div><p class="hint" id="vfdesc"></p></div>
+  <details class="howto"><summary>❓ How to play</summary><div class="rules" id="rules"></div></details>
+  <h2>Level</h2>
+  <div class="lvls" id="levels" role="group" aria-label="Level"></div>
+  <p class="hint" id="lvdesc"></p>
+  <h2>Your trophy shelf</h2>
+  <div class="shelf" id="shelf"></div>
+  <div class="foot endbtns"><button class="primary" id="go">Start the race</button><div class="footrow"><button class="ghost" id="tricky" style="display:none">Practise tricky words</button></div></div>
+</section>
+
+<section id="play" class="hidden">
+  <div class="top"><button class="iconbtn" id="quit" aria-label="Quit the race">✕</button><div class="prog" aria-hidden="true"><i id="progf"></i></div><span class="pts" id="pts">0</span><button class="iconbtn snd" id="snd2" aria-label="Sound on or off">🔊</button><span class="combo" id="combo"></span></div>
+  <div class="meters"><div class="stk" id="streak" role="img"></div><div class="goal"><span id="goalt"></span><i><b id="goalb"></b></i></div></div>
+  <div class="trk hidden" id="trk" aria-hidden="true">
+  <div class="tk-crowd"><i></i><span class="tk-wave"></span><span class="fl" style="left:14%"></span><span class="fl" style="left:33%;animation-delay:.2s"></span><span class="fl" style="left:52%;animation-delay:.1s"></span><span class="fl" style="left:71%;animation-delay:.3s"></span><span class="fl" style="left:88%;animation-delay:.15s"></span></div>
+  <div class="tk-boards"><i></i></div><div class="tk-grass"></div><div class="tk-bush"><i></i></div><div class="tk-track"><i></i></div>
+  <span class="tk-start"></span><span class="tk-fin"></span><span class="tk-name" id="tkname"></span><span class="tk-photo">Photo finish!</span>
+  <div class="hare o2" id="o2"><svg class="opp run-only" viewBox="0 0 80 92" overflow="visible"></svg><svg class="car rcar car-only" viewBox="0 0 96 60" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg><svg class="rh horse-only" viewBox="0 0 110 90" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg><span class="zz"></span></div><div class="hare o1" id="o1"><svg class="opp run-only" viewBox="0 0 80 92" overflow="visible"></svg><svg class="car rcar car-only" viewBox="0 0 96 60" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg><svg class="rh horse-only" viewBox="0 0 110 90" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg><span class="zz"></span></div>
+  <div class="hurdle" id="hurdle"><svg class="horse-only" viewBox="0 0 30 36"><rect x="1" y="5" width="4" height="31" fill="#fff"/><rect x="25" y="5" width="4" height="31" fill="#fff"/><rect x="0" y="9" width="30" height="4" fill="#e8553a"/><rect x="7" y="9" width="6" height="4" fill="#fff"/><rect x="19" y="9" width="6" height="4" fill="#fff"/><rect x="0" y="19" width="30" height="4" fill="#2f6df6"/><rect x="7" y="19" width="6" height="4" fill="#fff"/><rect x="19" y="19" width="6" height="4" fill="#fff"/><rect x="0" y="33" width="9" height="3" fill="#1b2140"/><rect x="21" y="33" width="9" height="3" fill="#1b2140"/></svg><svg class="car-only" viewBox="0 0 30 36"><rect x="2" y="32" width="26" height="4" rx="1" fill="#c4451f"/><path d="M15 2 25 33H5z" fill="#ff7a1a"/><path d="M11.3 14h7.4l1.7 5.5H9.6zM8.5 23h13l1.5 4.6H7z" fill="#fff"/></svg><svg class="run-only" viewBox="0 0 30 36"><rect x="2" y="8" width="3" height="28" fill="#fff"/><rect x="25" y="8" width="3" height="28" fill="#fff"/><rect x="0" y="33" width="8" height="3" fill="#1b2140"/><rect x="22" y="33" width="8" height="3" fill="#1b2140"/><rect x="0" y="3" width="10" height="8" fill="#e8553a"/><rect x="10" y="3" width="10" height="8" fill="#fff"/><rect x="20" y="3" width="10" height="8" fill="#e8553a"/></svg></div>
+  <div class="runner" id="runner"><div class="fxw"><svg class="fox run-only" id="tfox" viewBox="0 0 80 92"></svg><svg class="fox horse horse-only" id="thorse" viewBox="0 0 110 90" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg><svg class="ride ride-only" id="tride" viewBox="0 0 120 100" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg><svg class="fox car car-only" id="tcar" viewBox="0 0 96 60" preserveAspectRatio="xMidYMax meet" overflow="visible"></svg></div><span class="stars">💫</span></div>
+</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="word" id="card"><span class="tag" id="tag"></span><h3 class="dir" id="dir"></h3><div class="ask"><svg class="buddy" id="buddy" viewBox="25 -10 60 64" data-p="stand" aria-hidden="true"></svg><div class="bubble"><span class="em" id="em" aria-hidden="true"></span><b id="q"></b></div></div></div>
+  <div id="ans"></div>
+</section>
+
+<section id="shop" class="hidden">
+  <div class="setbar"><button class="iconbtn" id="shback" aria-label="Back">←</button><div class="settitle"><b>Shop</b></div><button class="coinpill" type="button" aria-label="Coins – open the shop"><span aria-hidden="true">🪙</span><b>0</b></button></div>
+  <div class="shoptabs" id="shoptabs" role="tablist"><button type="button" role="tab" data-tab="ride">🛹 Rides</button><button type="button" role="tab" data-tab="hat">🎩 Outfits</button><button type="button" role="tab" data-tab="trail">✨ Trails</button><button type="button" role="tab" data-tab="track">🏞️ Tracks</button><button type="button" role="tab" data-tab="char">🐾 Characters</button></div>
+  <p class="hint" id="shopnote"></p>
+  <div class="shopgrid" id="shopgrid"></div>
+</section>
+<section id="test" class="hidden">
+  <div class="setbar"><button class="iconbtn" id="tquit" aria-label="Stop the test">✕</button><div><h2 class="sh">Vocab test</h2><p class="sub" id="tsub"></p></div><div class="tclock" id="tclock" aria-live="off">5:00</div></div>
+  <div id="tsheet">
+    <p class="hint">Write the English word. You have <b>5 minutes</b>. You can change your answers until you hand in.</p>
+    <ol class="tlist" id="tlist"></ol>
+    <div class="foot"><button class="primary" id="thand">Hand in</button></div>
+  </div>
+  <div id="tres" hidden>
+    <div class="tgrade"><div class="tg" id="tgrade">1+</div><div><b id="tpts">10 / 10 points</b><span id="ttime"></span><span id="tcoins"></span></div></div>
+    <ol class="tlist res" id="trlist"></ol>
+    <div class="foot endbtns"><button class="primary" id="tpract">Practise my mistakes</button><div class="footrow"><button class="ghost" id="tagain">New test</button><button class="ghost" id="tback">Back</button></div></div>
+  </div>
+</section>
+<section id="end" class="hidden result">
+  <div class="who" id="who"></div>
+  <div class="podium" id="podium"></div>
+  <div class="endhead"><div id="emedal"></div><div class="tier" id="tier"></div></div>
+  <p class="coinsgot" id="coinsgot"></p>
+  <div class="tiles"><div class="tile t-pts"><span>Points</span><b id="total">0</b></div><div class="tile t-acc"><span>Correct</span><b id="acc"></b></div><div class="tile t-race"><span>Race</span><b id="place"></b></div></div>
+  <p id="sum"></p>
+  <div class="next" id="next"></div>
+  <ul class="miss" id="miss"></ul>
+  <div class="foot endbtns"><button class="primary" id="again">Play again</button><button class="ghost" id="again2">Change race</button></div>
+</section>
+
+</main>
+<div class="sheet" id="sheet" aria-live="polite"><div class="sh-in"><div class="sh-ic" id="shic" aria-hidden="true"></div><div class="sh-tx"><b id="sht"></b><span id="msg"></span></div></div></div>
+<div class="modal hidden" id="quitm" role="dialog" aria-modal="true" aria-labelledby="qt"><div class="mbox"><b id="qt">Quit the race?</b><p>Your points from this race will be lost.</p><button class="primary" id="keep">Keep racing</button><button class="ghost" id="doquit">Quit</button></div></div>
+<script src="game.js?v=ad94aac09f"></script>
+</body>
+</html>
