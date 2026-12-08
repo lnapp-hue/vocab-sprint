@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vocab Sprint – Year 6 · v0.9.2 (Test)</title>
+<title>Vocab Sprint</title>
+<!-- home screen app: name, icon, full screen (the game keeps its own storage counter there) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/app_icon_180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/app_icon_192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vocab Sprint">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#3478d6">
 <link rel="stylesheet" href="game.css?v=b70663cef8">
 </head>
 <body>
@@ -165,6 +174,6 @@
 </main>
 <div class="sheet" id="sheet" aria-live="polite"><div class="sh-in"><div class="sh-ic" id="shic" aria-hidden="true"></div><div class="sh-tx"><b id="sht"></b><span id="msg"></span></div></div></div>
 <div class="modal hidden" id="quitm" role="dialog" aria-modal="true" aria-labelledby="qt"><div class="mbox"><b id="qt">Quit the race?</b><p>Your points from this race will be lost.</p><button class="primary" id="keep">Keep racing</button><button class="ghost" id="doquit">Quit</button></div></div>
-<script src="game.js?v=ad94aac09f"></script>
+<script src="game.js?v=5972fdc8cb"></script>
 </body>
 </html>

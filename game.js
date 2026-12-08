@@ -1016,7 +1016,7 @@ $("tpract").onclick = () => { (T.mistakes||[]).forEach(w=>{ trickyMark(w,false);
 /* ==== js/04-shop.js ==== */
 // ===== coins & shop (everything is saved on this device only) =====
 const SHOP={
-  ride:[["turtle","Turtle",800],["snail","Snail",1000],["skate","Skateboard",1400],["skates","Roller skates",1700],["scooter","Scooter",2000],["bike","Bicycle",2600],["hover","Hoverboard",3200],["unicycle","Unicycle",3800],["ostrich","Ostrich",4500],
+  ride:[["turtle","Turtle",800],["snail","Snail",1000],["skate","Skateboard",1400],["skates","Soapbox car",1700],["scooter","Scooter",2000],["bike","Bicycle",2600],["hover","Hoverboard",3200],["unicycle","Unicycle",3800],["ostrich","Ostrich",4500],
         ["giraffe","Giraffe",6000],["broom","Magic broom",7000],["carpet","Flying carpet",7500],["dragon","Dragon",8000],["dino","Dinosaur",8500],["rocket","Rocket",9000],["unicorn","Unicorn",9500],["ufo","UFO",12500]],
   hat:[["cap","Cap",600],["band","Headband",700],["bow","Bow",700],["party","Party hat",900],["phones","Headphones",1500],["flowers","Flower crown",1800],["pirate","Pirate hat",2500],["wizard","Wizard hat",3500],["crown","Golden crown",7000],
        ["stache","Moustache",700],["shades","Sunglasses",900],["nerd","Round glasses",900],["heartg","Heart glasses",1200],["starg","Star glasses",1200],["mask","Hero mask",1800],
