@@ -2669,3 +2669,9 @@ body.rv.pp.pride.pr-hover .trk #runner .prideimg{height:105.2%}
 body.rv.pp.pride.pr-carpet .trk #runner .prideimg{height:104.4%}
 /* old broom pictures (all figures except the fox, which has the riding pose): the seated figure was much bigger than the runners */
 body.rv.pp.pride.pr-broom:not(.pbroom) .trk #runner .prideimg{height:100%}
+
+/* ==== css/58-ride-outfits.css ==== */
+/* v0.10.18: outfit items on the rides – the overlay <svg class="… rout"> copies the picture's classes; it never catches taps */
+#runner svg.rout{pointer-events:none;overflow:visible}
+.horsewrap svg.rout{position:absolute;left:0;top:0;height:100%;width:auto}
+#runner svg.rout .acc{animation:none}
