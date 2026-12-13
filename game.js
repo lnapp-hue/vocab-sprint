@@ -820,7 +820,7 @@ function sheetOpen(ok,title,text,cont,auto){
   let done=false; const go=()=>{ if(done) return; done=true; clearTimeout(t); sh.onclick=null; sheetClose(); cont(); }, t=setTimeout(go,auto);
   sh.onclick=go;
 }
-function show(id){ if(id==="start") updTricky(); if(id==="pick"){ try{ renderDays(); renderQuests(); }catch(e){} } if(id!=="play"){ const mu=document.getElementById("munlock"); if(mu) mu.classList.remove("on"); } if(id!=="play"){ setKb(false); sheetClose(); }  ["pick","start","play","end","test","shop"].forEach(s => $(s).classList.toggle("hidden", s!==id)); document.body.classList.toggle("racing", id==="play"); const t=document.getElementById("trk"); if(t) t.classList.toggle("hidden", id!=="play"); window.scrollTo(0,0); }
+function show(id){ if(id==="start") updTricky(); if(id==="pick"){ try{ renderDays(); renderQuests(); }catch(e){} } if(id!=="play"){ const mu=document.getElementById("munlock"); if(mu) mu.classList.remove("on"); } if(id!=="play"){ setKb(false); sheetClose(); }  ["pick","start","play","end","tset","test","shop"].forEach(s => $(s).classList.toggle("hidden", s!==id)); document.body.classList.toggle("racing", id==="play"); const t=document.getElementById("trk"); if(t) t.classList.toggle("hidden", id!=="play"); window.scrollTo(0,0); }
 function norm(s){ return s.toLowerCase().replace(/^\(to\)\s*/,"").replace(/^to\s+/,"").replace(/\b(sth|sb)\./g,"").replace(/\([^)]*\)/g,"").replace(/[^a-zäöüß]/g,""); }
 function norm2(s){ return s.toLowerCase().replace(/^\(to\)\s*/,"").replace(/\b(sth|sb)\./g,"").replace(/[^a-zäöüß]/g,""); }
 const typable = w => { const d=disp(w.en).replace(/\([^)]*\)/g,"").replace(/\b(sth|sb)\./g,"").trim(); return !/[\/?!…]|\.\.\./.test(w.en) && d.split(/\s+/).length<=3 && d.length<=18; };
@@ -1008,7 +1008,7 @@ updTestPick();
 $("thand").onclick = () => handIn(false);
 $("tquit").onclick = () => { const b=$("tquit");
   if(T && !T.done && !b.dataset.sure){ b.dataset.old=b.dataset.old||b.textContent; b.dataset.sure="1"; b.textContent="Tap again to stop"; b.classList.add("sure"); clearTimeout(b._t); b._t=setTimeout(()=>{ delete b.dataset.sure; b.textContent=b.dataset.old; b.classList.remove("sure"); },3000); return; }
-  delete b.dataset.sure; if(b.dataset.old) b.textContent=b.dataset.old; b.classList.remove("sure"); if(T){ T.done=true; clearInterval(T.iv); } show("pick"); };
+  delete b.dataset.sure; if(b.dataset.old) b.textContent=b.dataset.old; b.classList.remove("sure"); if(T){ T.done=true; clearInterval(T.iv); } window.flow(()=>show("tset"),true); };
 $("tagain").onclick = () => startTest();
 $("tback").onclick = () => show("pick");
 $("tpract").onclick = () => { (T.mistakes||[]).forEach(w=>{ trickyMark(w,false); trickyMark(w,false); }); start(true); };
@@ -1037,7 +1037,7 @@ function addCoins(n){ n=Math.max(0,Math.round(n)); COINS+=n; saveShop(); updCoin
 const rideOn = () => !!(EQ.ride && OWN.has("ride:"+EQ.ride));
 const charOwned = k => !CHARS[k].price || OWN.has("char:"+k);
 let shopTab="ride", shopFrom="pick", confirmKey="";
-function openShop(tab){ if(tab) shopTab=tab; shopFrom=["pick","start","end"].find(s=>!$(s).classList.contains("hidden"))||"pick"; renderShop(); show("shop"); window.scrollTo(0,0); }
+function openShop(tab){ if(tab) shopTab=tab; shopFrom=["pick","start","tset","end"].find(s=>!$(s).classList.contains("hidden"))||"pick"; renderShop(); show("shop"); window.scrollTo(0,0); }
 function renderShop(){
   document.querySelectorAll("#shoptabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===shopTab));
   const g=$("shopgrid"); g.innerHTML="";
@@ -1165,7 +1165,8 @@ renderDays();
 
 /* ==== js/08-save-code.js ==== */
 // ===== save code: coins, items, outfit and character packed into 25 characters (no letters I, L, O, U) =====
-const SAVEKEYS=["ride:turtle","ride:snail","ride:skate","ride:skates","ride:scooter","ride:bike","ride:hover","ride:unicycle","ride:ostrich","ride:giraffe","ride:broom","ride:carpet","ride:dragon","ride:dino","ride:rocket","ride:unicorn","ride:ufo","hat:cap","hat:band","hat:bow","hat:party","hat:phones","hat:flowers","hat:pirate","hat:wizard","hat:crown","hat:stache","hat:shades","hat:nerd","hat:heartg","hat:starg","hat:mask","hat:bowtie","hat:scarf","hat:jester","hat:bunny","hat:witch","hat:santa","trail:sparkle","trail:stars","trail:hearts","trail:notes","trail:leaves","trail:snow","trail:bubbles","trail:confetti","trail:fire","trail:rainbow","track:autumn","track:winter","track:beach","track:desert","track:night","track:candy","track:space","char:frog","char:cat","char:penguin","char:gold"];
+// v0.10.8: the slot of the old "Headphones" (gone since round 8, refunded) now holds the Baby elephant – all 59 slots are in use.
+const SAVEKEYS=["ride:turtle","ride:snail","ride:skate","ride:skates","ride:scooter","ride:bike","ride:hover","ride:unicycle","ride:ostrich","ride:giraffe","ride:broom","ride:carpet","ride:dragon","ride:dino","ride:rocket","ride:unicorn","ride:ufo","hat:cap","hat:band","hat:bow","hat:party","ride:elephant","hat:flowers","hat:pirate","hat:wizard","hat:crown","hat:stache","hat:shades","hat:nerd","hat:heartg","hat:starg","hat:mask","hat:bowtie","hat:scarf","hat:jester","hat:bunny","hat:witch","hat:santa","trail:sparkle","trail:stars","trail:hearts","trail:notes","trail:leaves","trail:snow","trail:bubbles","trail:confetti","trail:fire","trail:rainbow","track:autumn","track:winter","track:beach","track:desert","track:night","track:candy","track:space","char:frog","char:cat","char:penguin","char:gold"];
 const SAVEL={char:["fox","hare","panda","frog","cat","penguin"], ride:["","turtle","snail","skate","skates","scooter","bike","hover","unicycle","ostrich","giraffe","broom","carpet","dragon","dino","rocket","unicorn","ufo"],
   hat:["","cap","band","bow","party","phones","flowers","pirate","wizard","crown","jester","bunny","witch","santa"], face:["","stache","shades","nerd","heartg","starg","mask"], neck:["","bowtie","scarf"],
   trail:["","sparkle","stars","hearts","notes","leaves","snow","bubbles","confetti","fire","rainbow"], track:["","autumn","winter","beach","desert","night","candy","space"]};
@@ -2254,7 +2255,7 @@ function showEnd(){
   if(nx) setTimeout(()=>{ const b=$("nb"); if(b) b.style.width=Math.max(4,(score-lo)/(nx.at-lo)*100)+"%"; },60);
   const list = retried ? still.concat((window.MISS_REST||[]).map(w=>[w.en,w.de])) : wrong; $("miss").innerHTML = list.length ? "<p>Words to practise again:</p>" : "<p>Nothing left to practise – perfect!</p>";
   list.forEach(([a,b]) => { const li=document.createElement("li"); li.innerHTML="<span></span><span></span>"; li.children[0].textContent=a; li.children[1].textContent=b; $("miss").appendChild(li); });
-  const b=bests(); if(!tricky && (!b[lvl] || b[lvl].s<score)){ b[lvl]={s:score,t}; store(bestKey(),JSON.stringify(b)); }
+  const b=bests(); if(!tricky && !window.PRACT && (!b[lvl] || b[lvl].s<score)){ b[lvl]={s:score,t}; store(bestKey(),JSON.stringify(b)); }
   if(won) sfx.cheer();
   if(t>=0 || won) confetti(40+Math.max(t,0)*20);
 }
@@ -2574,7 +2575,7 @@ window.RUNPIC=function(id){ const z=RUNSZ[id]||RUNSZ.fox; let h=130, w=h*z[0]/z[
   function put(){ try{ const R=rivals(), who={runner:me,o1:R[0],o2:R[1]};
       ids.forEach(id=>{ const el=document.getElementById(id); if(!el) return; let im=el.querySelector("img.kartimg");
         if(!im){ im=document.createElement("img"); im.className="kartimg"; im.alt=""; im.decoding="async"; el.appendChild(im); }
-        const src="img/kart_"+who[id]+".webp"; if(im.getAttribute("src")!==src) im.setAttribute("src",src); });
+        const src="img/kart_"+who[id]+".webp"; if(im.getAttribute("src")!==src && im.getAttribute("data-osrc")!==src){ im.removeAttribute("data-osrc"); im.setAttribute("src",src); } });
       document.body.classList.toggle("kartride", !!(typeof rideOn==="function"&&rideOn())); }catch(e){} }
   const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
   put();
@@ -2610,15 +2611,16 @@ window.RUNPIC=function(id){ const z=RUNSZ[id]||RUNSZ.fox; let h=130, w=h*z[0]/z[
   try{ if(trailIv) clearInterval(trailIv); }catch(e){}   // trails are gone: no trail timer
 }catch(e){} })();
 // ===== round 17: paper rides (8 vehicles; the figure sits in them). Bicycle and unicycle are gone (refund) =====
-window.PRIDES=["skate","skates","scooter","hover","broom","carpet","rocket","ufo"];
+window.PRIDES=["skate","skates","hover","broom","carpet","rocket","ufo"];
 window.PRIDEFLY={hover:1,broom:1,carpet:1,rocket:1,ufo:1};
 window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !document.body.classList.contains("th-horse"); }catch(e){ return false; } };
 (function(){ try{
-  SHOP.ride=SHOP.ride.filter(r=>r[0]!=="bike"&&r[0]!=="unicycle");
-  const REF={bike:2600,unicycle:3800};
-  function strip(){ let ch=false, got=0;
-    Object.keys(REF).forEach(k=>{ if(EQ.ride===k){ EQ.ride=""; ch=true; } if(OWN.has("ride:"+k)){ OWN.delete("ride:"+k); COINS+=REF[k]; got+=REF[k]; ch=true; } });
-    if(got) setTimeout(()=>{ try{ toast("🪙 Bicycle and unicycle are gone from the shop – you got "+got.toLocaleString("en")+" coins back"); }catch(e){} },1400);
+  const REF={bike:2600,unicycle:3800,scooter:2000};   // v0.10.12: the scooter is gone too (refund)
+  const RNAME={bike:"Bicycle",unicycle:"Unicycle",scooter:"Scooter"};
+  SHOP.ride=SHOP.ride.filter(r=>!REF[r[0]]);
+  function strip(){ let ch=false, got=0, gone=[];
+    Object.keys(REF).forEach(k=>{ if(EQ.ride===k){ EQ.ride=""; ch=true; } if(OWN.has("ride:"+k)){ OWN.delete("ride:"+k); COINS+=REF[k]; got+=REF[k]; gone.push(RNAME[k]); ch=true; } });
+    if(got) setTimeout(()=>{ try{ toast("🪙 "+(gone.length>1?gone.slice(0,-1).join(", ")+" and "+gone[gone.length-1]:gone[0])+(gone.length>1?" are":" is")+" gone from the shop – you got "+got.toLocaleString("en")+" coins back"); }catch(e){} },1400);
     if(ch){ saveShop(); updCoins(); applyChar(); } }
   const as=applySave; applySave=function(){ const r=as.apply(this,arguments); try{ strip(); }catch(e){} return r; };
   strip();
@@ -2628,7 +2630,7 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
   function put(){ try{ const el=document.getElementById("runner"); if(!el) return; let im=el.querySelector("img.prideimg");
       if(!im){ im=document.createElement("img"); im.className="prideimg"; im.alt=""; im.decoding="async"; el.appendChild(im); }
       const on=prideOn(); document.body.classList.toggle("pride",on); document.body.classList.toggle("pridefly",on&&!!PRIDEFLY[EQ.ride]);
-      if(on){ const src="img/ride_"+EQ.ride+"_"+me+".webp"; if(im.getAttribute("src")!==src) im.setAttribute("src",src); } }catch(e){} }
+      if(on){ const src="img/ride_"+EQ.ride+"_"+me+".webp"; if(im.getAttribute("src")!==src && im.getAttribute("data-osrc")!==src){ im.removeAttribute("data-osrc"); im.setAttribute("src",src); } } }catch(e){} }
   const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
   new MutationObserver(put).observe(document.body,{attributes:true,attributeFilter:["class"]});
   put();
@@ -2685,7 +2687,7 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
 /* ==== js/34-maintenance-shelf-focus-noemoji.js ==== */
 // ===== round 19: "Under maintenance" for the not-yet-redrawn items (the horse race is back since v0.8) =====
 (function(){ try{
-  const MAINT=new Set(["ride:turtle","ride:snail","ride:ostrich","ride:giraffe","ride:dragon","ride:dino","ride:unicorn"]);
+  const MAINT=new Set(["ride:ostrich","ride:giraffe","ride:dragon","ride:dino"]);   // turtle, snail, unicorn are back since v0.10.5 (js/101)
   if(MAINT.has("ride:"+EQ.ride)){ EQ.ride=""; try{ saveShop(); applyChar(); }catch(e){} }
   const rs=renderShop; renderShop=function(){ const r=rs.apply(this,arguments); try{
     const cards=[...document.querySelectorAll("#shopgrid .sitem")];
@@ -2832,11 +2834,12 @@ let RIV64=null;
       fetch("img/"+name0+"_"+(l==="track"&&car?"road":l)+".webp").then(r=>r.arrayBuffer()).then(b=>rive.decodeImage(new Uint8Array(b))).then(img=>{ try{ if(RV.map===name) as.setRenderImage(img); if(img.unref) img.unref(); }catch(e){} }).catch(()=>{}); }); }
   function pace(c){ return (c.contains("ready")||c.contains("rest")||c.contains("cheer")||c.contains("trip"))?0 : c.contains("sprint")?2 : 1; }
   // where an element's 80x92 figure stands, in artboard units: x/y of the Rive runner box and its scale
+  // (no extra shift for the rivals: all three start on the same line, each in a lane of its own)
   function place(el,tr,pre,ride){ const b0=el.getBoundingClientRect(); if(!b0.width) return;
     // the track may be zoomed with a CSS transform (camera moments); work in its unscaled layout units
     const z=RV.z||1, b={left:tr.left+(b0.left-tr.left)/z, top:tr.top+(b0.top-tr.top)/z, width:b0.width/z, height:b0.height/z};
     // a runner fills an 80x92 box; a ride and its rider fill a 120x100 one
-    const bw=ride?120:80, bh=ride?100:92, u=Math.min(b.width/bw,b.height/bh), fx=b.left-tr.left+b.width/2+(pre==="r1"?22:pre==="r2"?-22:0)*u, fy=b.top-tr.top+(b.height+bh*u)/2-3*u, k=u*(ride?.78:.86)/RV.s;
+    const bw=ride?120:80, bh=ride?100:92, u=Math.min(b.width/bw,b.height/bh), fx=b.left-tr.left+b.width/2, fy=b.top-tr.top+(b.height+bh*u)/2-3*u, k=u*(ride?.78:.86)/RV.s;
     setNum(RV.vm,pre+"X",fx/RV.s-48*k); setNum(RV.vm,pre+"Y",fy/RV.s-112*k); setNum(RV.vm,pre+"S",k); }
   function fit(trk){ const h=trk.clientHeight; if(!h || h===RV.lastH) return; RV.lastH=h; RV.s=h/118;
     try{ RV.r.layout=new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:RV.s}); RV.r.resizeDrawingSurfaceToCanvas(); }catch(e){} }
@@ -2900,10 +2903,12 @@ let RIV64=null;
     }catch(e){ c.remove(); RV.r=null; }
   }
   // the engine (3 MB) and the race file (2 MB) are fetched only when a race comes near: menu, Play/Continue, or after 8 s of quiet
-  let rvAsked=false; window.RVLOAD=function(){ if(rvAsked) return; rvAsked=true;
+  let rvAsked=false, RVP=null; window.RVLOAD=function(){ if(rvAsked) return RVP; rvAsked=true;
     const eng=new Promise((ok,no)=>{ if(typeof rive!=="undefined") return ok(); const sc=document.createElement("script"); sc.src="rive/rive.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
     const dat=fetch("rive/vs-riv.txt").then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ RIV64=t.trim(); });
-    Promise.all([eng,dat]).then(()=>{ try{ boot(); }catch(e){} }).catch(()=>{ rvAsked=false; }); };
+    RVP=Promise.all([eng,dat]).then(()=>{ try{ boot(); }catch(e){} return RIV64; }).catch(()=>{ rvAsked=false; return null; }); return RVP; };
+  // shared with the class race board (js/99-class-race-board.js): the same paper characters on a second Rive canvas
+  window.RIVEKIT={look,setNum,load:()=>window.RVLOAD()};
   setTimeout(()=>{ try{ RVLOAD(); }catch(e){} },8000);
   requestAnimationFrame(tick);
 })();
@@ -3163,7 +3168,7 @@ let RIV64=null;
   // strip: daily bonus · quests · save code
   const strip=document.createElement("div"); strip.className="hstrip"; const panels=document.createElement("div"); panels.className="hpanels";
   const day=$("daybox"), qb=$("questbox"), sb=document.querySelector("#pick .savebox");
-  strip.innerHTML=`<button type="button" data-p="day" aria-expanded="false"><img src="img/ic_gift.webp" alt=""><span><span class="l1"></span><small class="l2"></small></span></button><button type="button" data-p="quest" aria-expanded="false"><img src="img/ic_map.webp" alt=""><span><span class="l1"></span></span></button><button type="button" data-p="save" aria-expanded="false"><img src="img/ic_key.webp" alt=""><span><span class="l1">Save code</span></span></button>`;
+  strip.innerHTML=`<button type="button" data-p="day" aria-expanded="false"><img src="img/ic_gift.webp" alt=""><span><span class="l1"></span><small class="l2"></small></span></button><button type="button" data-p="quest" aria-expanded="false"><img src="img/ic_map.webp" alt=""><span><span class="l1"></span></span></button>`;   // the save code is in the settings (js/97-settings-v092.js)
   [day,qb,sb].forEach(x=>{ if(x) panels.appendChild(x); });
   const map={day,quest:qb,save:sb};
   strip.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const open=b.getAttribute("aria-expanded")!=="true";
@@ -3175,7 +3180,7 @@ let RIV64=null;
       l1.lastChild.innerHTML = S.got ? "&#10003; done" : '<b></b><img src="img/ic_coin.webp" alt="coins">'; if(!S.got) l1.querySelector("b").textContent="+"+c;
       l1.lastChild.classList.toggle("got",!!S.got);
       strip.querySelector('[data-p="day"] .l2').textContent = S.got ? "Come back tomorrow" : "Play once today";
-      const Q=quests(); strip.querySelector('[data-p="quest"] .l1').textContent="Quests "+(Q.done||[]).length+" / "+(Q.ids||[]).length; }catch(e){} }
+      const Q=quests(); strip.querySelector('[data-p="quest"] .l1').textContent="Quests "+(Q.done||[]).length+"\u00a0/\u00a0"+(Q.ids||[]).length; }catch(e){} }
   const rq0=renderQuests; renderQuests=function(){ const r=rq0.apply(this,arguments); updStrip(); return r; };
   // two columns on wide screens
   const cols=document.createElement("div"); cols.className="hcols"; const L=document.createElement("div"), R=document.createElement("div"); cols.append(L,R);
@@ -3217,8 +3222,16 @@ let RIV64=null;
   // two columns on wide screens: scene + character left, choices right
   const scene=stEl.querySelector(".scene"); if(scene){ const sc=document.createElement("div"); sc.className="scols"; const a=document.createElement("div"), z=document.createElement("div"); sc.append(a,z); scene.before(sc);
     a.appendChild(scene); [...stEl.children].filter(x=>x!==sc && !x.classList.contains("setbar") && !x.classList.contains("foot")).forEach(x=>z.appendChild(x)); }
+  // wide screens: the character picture keeps its wide shape across the page, unit and level sit side by side below it
+  { const z=stEl.querySelector(".scols>div:last-child"), lev=$("levels"); if(z && lev && lev.parentNode===z){ z.previousElementSibling.className="sc-pic"; z.className="sc-opt";
+      const l=document.createElement("div"), r=document.createElement("div"), kids=[...z.children], from=kids.indexOf(lev.previousElementSibling); kids.forEach((x,k)=>(k<from?l:r).appendChild(x)); z.append(l,r); const how=stEl.querySelector(".howto"); if(how) r.appendChild(how); } }
+  // the start button says what is still missing
+  const goB=$("go"), GOTXT=goB.textContent;
+  const goLabel=()=>{ goB.textContent = !goB.disabled ? GOTXT : !page ? "Choose a unit first" : topic==="listen" && page>=201 && page<=231 && !canSpeak() ? "No English voice found" : "Choose another page"; };
+  const urGo=updRules; updRules=function(){ const r=urGo.apply(this,arguments); try{ goLabel(); }catch(e){} return r; };
   // the test supervisor speaks for your own character, no name
   // first draw
+  goLabel();
   raceSub(); setTitle(); renderUnits(); renderBest(); renderHomeQuick(); updStrip(); sub0.textContent="Year 6"; renderProg();
 }catch(e){ console.log("v04",e); } })();
 
@@ -3317,7 +3330,7 @@ let RIV64=null;
   mw.querySelector(".mwx").onclick=()=>{ mw.hidden=true; try{ window.V4MWUPD&&V4MWUPD(); }catch(e){} };
   mw.addEventListener("click",e=>{ if(e.target===mw){ mw.hidden=true; try{ window.V4MWUPD&&V4MWUPD(); }catch(e){} } });
   const strip=document.querySelector(".hstrip");
-  if(strip){ const b=document.createElement("button"); b.type="button"; b.className="mwtile"; b.innerHTML='<img src="img/ic_book.webp" alt=""><span><span class="l1">My words</span><small class="l2"></small></span>';
+  if(strip){ const b=document.createElement("button"); b.type="button"; b.className="mwtile"; b.innerHTML='<img src="img/ic_cards.svg" alt=""><span><span class="l1">My words</span><small class="l2"></small></span>';
     b.onclick=mwOpen; strip.prepend(b);
     const upd=()=>{ try{ const n=trickyWords().length; b.querySelector(".l2").textContent = n ? n+" to practise" : "Nothing to practise"; }catch(e){} };
     window.V4MWUPD=upd; upd(); const rq=window.renderHomeQuick; if(typeof renderHomeQuick==="function"){ renderHomeQuick=function(){ const r=rq.apply(this,arguments); upd(); return r; }; } const sh1=show; show=function(id){ const r=sh1.apply(this,arguments); if(id==="pick") upd(); return r; }; }
@@ -3423,7 +3436,8 @@ window.GOLDIFY=function(src,keep2x){
       const g=document.createElementNS(NS,"g"); g.setAttribute("class","gsw"); g.setAttribute("pointer-events","none");
       g.innerHTML=`<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><image href="${url}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></mask><g mask="url(#${id})"><rect class="gsr" x="${x-w*.55}" y="${y-h*.1}" width="${w*.55}" height="${h*1.2}" fill="url(#gsheen)"/></g>`;
       el.after(g); }catch(e){} }
-  function doImg(el){ const attr=el.tagName.toLowerCase()==="image"?"href":"src"; const o=el.getAttribute("data-osrc")||el.getAttribute(attr); if(!o || /^data:/.test(o)) return;
+  const ORIG=el=>{ const c=el.getAttribute(el.tagName.toLowerCase()==="image"?"href":"src")||""; return c&&!/^data:/.test(c) ? c : (el.getAttribute("data-osrc")||c); };   // v0.10.7: a plain picture set later by the game wins over an old data-osrc
+  function doImg(el){ const attr=el.tagName.toLowerCase()==="image"?"href":"src"; const o=ORIG(el); if(!o || /^data:/.test(o)) return;
     el.setAttribute("data-osrc",o); goldURL(o,!!el.closest("#goldcel")).then(u=>{ if(!u || el.getAttribute("data-osrc")!==o) return; if(!(GOLDON()||el.closest(".goldpv"))) return; el.setAttribute(attr,u); if(attr==="href") sweep(el,u); }); }
   function restore(el){ const o=el.getAttribute("data-osrc"); if(!o) return; const attr=el.tagName.toLowerCase()==="image"?"href":"src"; el.setAttribute(attr,o); el.removeAttribute("data-osrc"); const n=el.nextElementSibling; if(n&&n.classList&&n.classList.contains("gsw")) n.remove(); }
   const ME=()=>{ try{ return me; }catch(e){ return "fox"; } };
@@ -3453,8 +3467,8 @@ window.GOLDIFY=function(src,keep2x){
     if(GOLDON()){
       document.querySelectorAll('image[data-gold="1"]').forEach(el=>{ if(!el.closest(".ppc-i")) doImg(el); });
       carGold(true);
-      const re=new RegExp("img/(ride_[a-z]+_"+ME()+"|kart_"+ME()+"|run_"+ME()+"|horse_"+ME()+"(?:_b)?)\\.webp");
-      document.querySelectorAll("#runner img, #trk img, img.kart, img.pride, .urun img").forEach(el=>{ const s=el.getAttribute("data-osrc")||el.getAttribute("src")||""; if(re.test(s)) doImg(el); else if(el.hasAttribute("data-osrc")) restore(el); });
+      const re=new RegExp("img/(ride_[a-z]+_"+ME()+"(?:_b)?|kart_"+ME()+"|run_"+ME()+"|horse_"+ME()+"(?:_b)?)\\.webp");
+      document.querySelectorAll("#runner img, #trk img, img.kart, img.pride, .urun img").forEach(el=>{ const s=ORIG(el); if(re.test(s)) doImg(el); else if(el.hasAttribute("data-osrc")) restore(el); });
     } else carGold(false); if(!GOLDON()) document.querySelectorAll("[data-osrc]").forEach(el=>{ if(!el.closest(".goldpv")) restore(el); });
   }catch(e){} }
   let qd=0; const later=()=>{ if(qd) return; qd=requestAnimationFrame(()=>{ qd=0; scan(); }); };
@@ -3581,7 +3595,7 @@ window.GOLDIFY=function(src,keep2x){
 // Only transform/opacity are animated (individual properties scale/translate/rotate, so existing transforms stay).
 // Styles: css/45-transitions.css
 (function(){ try{
-  const DEPTH={pick:0,start:1,shop:1,test:1,play:2,end:3}, STAGGER={pick:1,start:1,shop:1,test:1,end:1};
+  const DEPTH={pick:0,start:1,tset:1,shop:1,test:2,play:2,end:3}, STAGGER={pick:1,start:1,tset:1,shop:1,test:1,end:1};
   const reflow=el=>void el.offsetWidth;
   const replay=(el,cls,ms)=>{ if(!el) return; el.classList.remove(cls); reflow(el); el.classList.add(cls);
     clearTimeout(el["_t_"+cls]); el["_t_"+cls]=setTimeout(()=>el.classList.remove(cls),ms||700); };
@@ -3591,7 +3605,7 @@ window.GOLDIFY=function(src,keep2x){
   let cur=(visible()||{}).id;
   const show0=show; show=function(id){
     const before=cur, r=show0.apply(this,arguments), sec=document.getElementById(id);
-    if(sec && id!==before && before){ const back=(DEPTH[id]??1)<(DEPTH[before]??1);
+    if(sec && id!==before && before && !window.VTON){ const back=(DEPTH[id]??1)<(DEPTH[before]??1);
       if(STAGGER[id]) stagger([...sec.children]);
       sec.classList.toggle("tr-kids",!!STAGGER[id]);
       sec.classList.remove("tr-f","tr-b"); reflow(sec); sec.classList.add(back?"tr-b":"tr-f");
@@ -3655,7 +3669,7 @@ window.GOLDIFY=function(src,keep2x){
       ids.forEach(id=>{ const el=document.getElementById(id); if(!el) return; let w=el.querySelector(".horsewrap");
         if(!w){ w=document.createElement("span"); w.className="horsewrap"; w.innerHTML='<img class="horseimg ha" alt="" decoding="async"><img class="horseimg hb" alt="" decoding="async">'; el.appendChild(w); }
         const s="img/horse_"+who[id]; const a=w.querySelector(".ha"), b=w.querySelector(".hb");
-        if(a.getAttribute("src")!==s+".webp"){ a.setAttribute("src",s+".webp"); b.setAttribute("src",s+"_b.webp"); } }); }catch(e){} }
+        if(a.getAttribute("src")!==s+".webp" && a.getAttribute("data-osrc")!==s+".webp"){ a.removeAttribute("data-osrc"); b.removeAttribute("data-osrc"); a.setAttribute("src",s+".webp"); b.setAttribute("src",s+"_b.webp"); } }); }catch(e){} }
   const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
   put();
 }catch(e){ console.log("v08 horse race",e); } })();
@@ -3729,8 +3743,7 @@ window.GOLDIFY=function(src,keep2x){
   const tops=$("topics");
   if(tops){ tops.classList.add("tgo-on","tact");
     tops.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-p]"); if(!b||!e.isTrusted) return;
-      setTimeout(()=>{ if(topic==="test"){ const t=$("tfrom"); const box=t&&(t.closest(".testbox, .tpick, section > div")||t); if(box) box.scrollIntoView({behavior:"smooth",block:"center"}); }
-        else show("start"); },0); }); }
+      setTimeout(()=>{ window.flow(()=>show(topic==="test"?"tset":"start")); },0); }); }
   // ---------- E) when is a word learnt? + unit bonus ----------
   const UNIT_BONUS=1000;
   const dlg=document.createElement("div"); dlg.className="v3dlg learntinfo"; dlg.hidden=true;
@@ -3767,15 +3780,16 @@ window.GOLDIFY=function(src,keep2x){
   const row=document.querySelector("#start .unitrow"); if(!row) return;
   const box=document.createElement("span"); box.className="urun"; box.setAttribute("aria-hidden","true");
   box.innerHTML='<img class="ua" alt="" decoding="async"><img class="ub" alt="" decoding="async">';
-  const pics=()=>{ if(rideOn()) return ["ride_"+EQ.ride+"_"+me]; if(theme==="car") return ["kart_"+me]; if(theme==="horse") return ["horse_"+me,"horse_"+me+"_b"]; return ["run_"+me]; };
-  const kind=()=>rideOn()?"ride":theme==="horse"?"horse":theme==="car"?"car":"run";
+  const pics=()=>{ if(rideOn()) return (window.ANIRIDES||{})[EQ.ride]?["ride_"+EQ.ride+"_"+me,"ride_"+EQ.ride+"_"+me+"_b"]:["ride_"+EQ.ride+"_"+me]; if(theme==="car") return ["kart_"+me]; if(theme==="horse") return ["horse_"+me,"horse_"+me+"_b"]; return ["run_"+me]; };
+  const kind=()=>rideOn()?((window.ANIRIDES||{})[EQ.ride]?"ani-"+EQ.ride:"ride"):theme==="horse"?"horse":theme==="car"?"car":"run";
   let lastBtn=null, shownK="";
   const hop=()=>{ box.classList.remove("hop"); void box.offsetWidth; box.classList.add("hop"); };
   function place(){ try{
       const btn=row.querySelector('button[aria-pressed="true"]:not(.uhelp)');
       const P=pics(), a=box.querySelector(".ua"), b=box.querySelector(".ub");
-      if(a.getAttribute("src")!=="img/"+P[0]+".webp") a.setAttribute("src","img/"+P[0]+".webp");
-      if(P[1]){ if(b.getAttribute("src")!=="img/"+P[1]+".webp") b.setAttribute("src","img/"+P[1]+".webp"); b.hidden=false; } else { b.hidden=true; b.removeAttribute("src"); }
+      const put=(im,s)=>{ if(im.getAttribute("src")!==s && im.getAttribute("data-osrc")!==s){ im.removeAttribute("data-osrc"); im.setAttribute("src",s); } };   // a gold picture keeps its original in data-osrc (js/70)
+      put(a,"img/"+P[0]+".webp");
+      if(P[1]){ put(b,"img/"+P[1]+".webp"); b.hidden=false; } else { b.hidden=true; b.removeAttribute("src"); b.removeAttribute("data-osrc"); }
       if(!btn){ box.remove(); lastBtn=null; row.classList.remove("urow-run"); return; }
       row.classList.add("urow-run");
       const k=kind(), seen=!!btn.offsetParent;                       // a jump when it moves to another unit, or shows up with a new race type or ride
@@ -3796,7 +3810,7 @@ window.GOLDIFY=function(src,keep2x){
 (function(){ try{
   const gear0=document.getElementById("gearbtn");
   // settings gear in the menu and in the shop (the race and the running test keep their own bars)
-  [["#start .setbar","snd1"],["#shop .setbar",null]].forEach(([sel,old])=>{ const bar=document.querySelector(sel); if(!bar||!gear0||bar.querySelector(".gearbtn")) return;
+  [["#start .setbar","snd1"],["#tset .setbar",null],["#shop .setbar",null]].forEach(([sel,old])=>{ const bar=document.querySelector(sel); if(!bar||!gear0||bar.querySelector(".gearbtn")) return;
     const g=gear0.cloneNode(true); g.removeAttribute("id"); g.onclick=()=>gear0.click(); bar.appendChild(g);
     if(old){ const o=document.getElementById(old); if(o) o.classList.add("hdr-off"); } });
   // coin pills: coins | bag "Shop"
@@ -3840,7 +3854,7 @@ window.GOLDIFY=function(src,keep2x){
   // My words: same frame, with a short explanation
   const mw=document.getElementById("mywords");
   if(mw){ mw.classList.add("hpop"); const box=mw.querySelector(".mwbox"); box.classList.add("hpbox");
-    const head=mw.querySelector(".mwhead"); head.classList.add("hphead"); head.insertAdjacentHTML("afterbegin",'<img src="img/ic_book.webp" alt="">'); const mx=mw.querySelector(".mwx"); mx.classList.add("hpx"); mx.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    const head=mw.querySelector(".mwhead"); head.classList.add("hphead"); head.insertAdjacentHTML("afterbegin",'<img src="img/ic_cards.svg" alt="">'); const mx=mw.querySelector(".mwx"); mx.classList.add("hpx"); mx.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
     const sub=mw.querySelector(".mwsub");
     sub.insertAdjacentHTML("beforebegin",`<div class="mwhow"><p><b>What is this?</b> Every word you get wrong in a race or a test lands here.</p>
       <ul><li><b>Listen</b> to a word with the speaker button.</li><li><b>Practise with cards:</b> see the German word, think of the English one, turn the card.</li><li><b>Race my words:</b> a race with only these words.</li></ul>
@@ -4037,6 +4051,11 @@ window.GOLDIFY=function(src,keep2x){
   const calm=document.getElementById("setcalm");
   if(calm) calm.insertAdjacentHTML("afterend",sw("setriv","setriv","Rivals in the race"));
   if(calm && !calm.querySelector(".setic")) calm.insertAdjacentHTML("afterbegin",ic("setcalm"));
+  // ---------- save code: needed rarely, so it lives here and not on the home page; opens the pop-up from js/92-home-popups.js ----------
+  const riv=document.getElementById("setriv"), setM=document.querySelector(".v3set");
+  if(riv && document.getElementById("hp-save")){
+    riv.insertAdjacentHTML("afterend",'<button type="button" class="v3row" id="setsave"><img class="setic" src="img/ic_key.webp" alt=""><span><b>Save code</b></span><svg class="setgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+    document.getElementById("setsave").onclick=()=>{ setM.hidden=true; const o=document.getElementById("hp-save"); o.hidden=false; o.querySelector(".hpx").focus(); }; }
   const KEY="vs6_norivals", hidden=()=>{ try{ return store(KEY)==="1"; }catch(e){ return false; } };
   const apply=()=>{ const off=hidden(); document.body.classList.toggle("norivals",off); document.getElementById("setriv").setAttribute("aria-checked",String(!off)); };
   document.getElementById("setriv").onclick=()=>{ try{ store(KEY,hidden()?"0":"1"); }catch(e){} apply(); };
@@ -4141,7 +4160,7 @@ window.GOLDIFY=function(src,keep2x){
 
   // ---------- where the music changes ----------
   const sh=show; show=function(id){ const was=(document.querySelector("section:not(.hidden)")||{}).id, r=sh.apply(this,arguments);
-    if(id==="pick"||id==="start"||id==="shop") play("menu");
+    if(id==="pick"||id==="start"||id==="tset"||id==="shop") play("menu");
     else if(id==="play"||id==="test") MUSIC.stop();                         // the race music starts after the countdown
     else if(id==="end"){ try{ jingle(placeOf()===1); }catch(e){} want="menu"; setTimeout(()=>{ if(!document.getElementById("end").classList.contains("hidden")) MUSIC.sync(); },3200); }
     if(was && was!==id && id!=="play" && was!=="play") sfx.whoosh();
@@ -4156,3 +4175,761 @@ window.GOLDIFY=function(src,keep2x){
   document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("button,[role=tab],.sitem,.v3row"); if(b && !b.closest("#play") && !b.disabled) sfx.tap(); },true);
   want="menu";
 }catch(e){ console.log("v0.9.2 music",e); } })();
+
+/* ==== js/99-class-race-board.js ==== */
+// ===== v0.10.2: Class race board – the scrolling paper track and the winners' podium on the teacher's screen =====
+// Draws what js/99-class-race.js decides (who is on the track, where, who stands on the podium).
+// Rive draws the scenery and up to three runners (racers who run without a ride, in the back row), like the normal race;
+// karts, horses, paper rides and further runners are HTML pictures with stop-motion poses.
+// Depth: the Rive canvas lies behind every HTML figure, so Rive runners may only stand in the back row (ln 3) –
+// everybody in front of them is then also drawn in front of them.
+// Until Rive is ready (or without it) everything is HTML, so the board always works.
+(function(){ try{
+  const el=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+  const snd=(f,...a)=>{ try{ sfx[f](...a); }catch(e){} };
+  const FIGS=["fox","hare","panda","frog","cat","penguin"], RACES={run:1,car:1,horse:1};
+  const safeChar=c=>FIGS.includes(c)?c:"fox", safeRide=r=>(window.PRIDES||[]).includes(r)?r:"", safeRt=r=>RACES[r]?r:"run";
+  const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- pictures ----------
+  // still picture (lobby, pupil's result): runner, kart, horse or paper ride
+  function pic(c,ride,rt,cls){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt); const i=el("img",cls||"crfig"); i.alt=""; i.decoding="async";
+    i.src=rt==="horse"?"img/horse_"+c+".webp":ride?"img/ride_"+ride+"_"+c+".webp":"img/"+(rt==="car"?"kart_":"run_")+c+".webp";
+    i.dataset.k=rt==="horse"?"horse":ride?"ride":rt; return i; }
+  // moving figure: two stop-motion poses (runner, horse), a bobbing kart or a paper ride – like the normal race
+  function fig(c,ride,rt){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt);
+    const w=el("div","crfg"), im=(src,cls)=>{ const i=el("img",cls); i.alt=""; i.decoding="async"; i.src=src; return i; };
+    w.style.setProperty("--d",(-Math.random()).toFixed(2)+"s");
+    if(rt==="horse"){ w.dataset.k="horse"; w.append(im("img/horse_"+c+".webp","fa"),im("img/horse_"+c+"_b.webp","fb")); }
+    else if(ride && (window.ANIRIDES||{})[ride]){ w.dataset.k="ani"; w.dataset.a=ride; w.append(im("img/ride_"+ride+"_"+c+".webp","fa"),im("img/ride_"+ride+"_"+c+"_b.webp","fb")); }
+    else if(ride){ w.dataset.k=(window.PRIDEFLY||{})[ride]?"fly":"ride"; w.append(im("img/ride_"+ride+"_"+c+".webp")); }
+    else if(rt==="car"){ w.dataset.k="car"; w.append(im("img/kart_"+c+".webp")); }
+    else { w.dataset.k="run"; w.dataset.c=c; w.append(im("img/runk_"+c+"_a.webp","fa"),im("img/runk_"+c+"_b.webp","fb")); }
+    return w; }
+
+  // ---------- Rive: one shared file buffer, one canvas per board ----------
+  let BUF=null;
+  const KIT={fox:"fox",hare:"hare",panda:"panda",frog:"frog",cat:"cat",penguin:"peng"};
+  const kitKey=(slot,c)=>slot==="me"?(c==="fox"?"foxO":KIT[c]+"MeO"):KIT[c]+(slot==="r1"?"R1O":"R2O");
+  const SLOTS=["me","r1","r2"], MODE={run:2,cheer:6,rest:0}, BACK=3;
+  function riveBoard(B){
+    const K=window.RIVEKIT; if(!K || calm()) return;
+    K.load().then(riv=>{ if(!riv || !B.box.isConnected || typeof rive==="undefined") return;
+      if(!BUF){ const bin=atob(riv); BUF=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) BUF[i]=bin.charCodeAt(i); }
+      const c=el("canvas","crrvc"); c.setAttribute("aria-hidden","true"); B.box.prepend(c);
+      try{
+        B.r=new rive.Rive({buffer:BUF.slice().buffer, canvas:c, artboard:"Race", stateMachine:"Scroll", autoplay:true, autoBind:true,
+          // the three paper layers show the teacher's map
+          assetLoader:(a,bytes)=>{ try{ const m=a.isImage && /^pp_(back|track|fore)$/.exec(a.name); if(!m) return false;
+            fetch("img/"+B.map+"_"+m[1]+".webp").then(r=>r.arrayBuffer()).then(b=>rive.decodeImage(new Uint8Array(b))).then(img=>{ try{ a.setRenderImage(img); if(img.unref) img.unref(); }catch(e){} }).catch(()=>{});
+            return true; }catch(e){ return false; } },
+          layout:new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:1}),
+          onLoad:()=>{ B.vm=B.r.viewModelInstance; if(!B.vm){ c.remove(); return; } B.h=0; B.look={}; B.t0=performance.now(); },
+          onLoadError:()=>{ c.remove(); B.r=null; }});
+      }catch(e){ c.remove(); B.r=null; } });
+  }
+  function riveFrame(B){
+    const K=window.RIVEKIT, vm=B.vm; if(!vm) return; const N=(k,v,m)=>K.setNum(m||vm,k,v);
+    const h=B.box.clientHeight; if(h && h!==B.h){ B.h=h; B.s=h/118; try{ B.r.layout=new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:B.s}); B.r.resizeDrawingSurfaceToCanvas(); }catch(e){} }
+    if(!B.s) return;
+    N("paperO",1); N("vecO",0); N("trackX",-(B.sx%426.713)); N("backX",-((B.sx*.125)%951.11)); N("foreX",100000); N("finX",-9000);
+    N("pace",B.v>20?1:0); N("meO",0); N("r1O",0); N("r2O",0);
+    const tr=B.box.getBoundingClientRect();
+    SLOTS.forEach(slot=>{ const R=B.slot[slot], sv=vm.viewModel(slot);
+      FIGS.forEach(c=>N(kitKey(slot,c),R && R.char===c?1:0));
+      if(!R || !R.box.isConnected) return;
+      if(B.look[slot]!==R.char){ B.look[slot]=R.char; K.look(sv,R.char,{}); }
+      N("mode",MODE[R.pose]||2,sv);
+      // where the HTML figure stands, in artboard units (same box maths as the normal race: an 80x92 runner box)
+      const b=R.box.getBoundingClientRect(); if(!b.width) return;
+      const u=Math.min(b.width/80,b.height/92), fx=b.left-tr.left+b.width/2, fy=b.top-tr.top+(b.height+92*u)/2-3*u, k=u*.86/B.s;
+      N(slot+"X",fx/B.s-48*k); N(slot+"Y",fy/B.s-112*k); N(slot+"S",k);
+      if(B.live) R.box.classList.add("rv"); });
+    // the canvas shows Rive's own start screen for a moment: keep the HTML board until the scenery is really drawn
+    if(!B.live && performance.now()-B.t0>2500){ B.live=true; B.box.classList.add("rvon"); }
+  }
+  // give up to three Rive runners to racers that run without a ride (best placed first); everybody else stays HTML
+  function assignSlots(B,want){ const keep={};
+    SLOTS.forEach(s=>{ const R=B.slot[s]; if(R && want.includes(R)) keep[R.id]=s; else { if(R) R.box.classList.remove("rv"); B.slot[s]=null; } });
+    want.forEach(R=>{ if(keep[R.id]) return; const s=SLOTS.find(x=>!B.slot[x]); if(s){ B.slot[s]=R; } }); }
+
+  // ---------- the board ----------
+  function create(parent,map){
+    const B={map:map||"meadow",sx:0,v:0,tv:0,slot:{},racers:new Map(),r:null,vm:null};
+    const box=B.box=el("div","crtrk"), lay=(cls,f)=>{ const d=el("div",cls); d.style.backgroundImage="url(img/"+B.map+"_"+f+".webp)"; return d; };
+    const lanes=el("div","crlanes"); box.append(lay("crback","back"),lay("crroad","track"),lanes,lay("crfore","fore")); parent.append(box);
+    const L=[[box.querySelector(".crback"),.125,951.11],[box.querySelector(".crroad"),1,426.713],[box.querySelector(".crfore"),1.6,1365.556]];
+    let tl=0;
+    (function step(now){ if(!box.isConnected){ try{ if(B.r) B.r.cleanup(); }catch(e){} return; } requestAnimationFrame(step);
+      const dt=Math.min(.1,(now-(tl||now))/1000); tl=now; const u=box.clientHeight/118;
+      B.v+=(B.tv-B.v)*Math.min(1,dt*4); B.sx=(B.sx+B.v*dt)%1e6; box.classList.toggle("still",B.v<20);
+      L.forEach(([d,f,w])=>{ d.style.backgroundPositionX=(-((B.sx*f)%w)*u).toFixed(1)+"px"; });
+      if(B.vm) riveFrame(B); })(performance.now());
+    riveBoard(B);
+    const api={
+      // state: "still", "slow" (countdown) or "run"; progress 0..1 (the race picks up speed like the normal race)
+      motion(state,progress){ B.tv=calm()||state==="still"?0:(state==="slow"?160:320)*(.55+.9*(progress||0)); },
+      // racers: [{id,name,tag,char,ride,rt,x,ln,lead}] – x 0..1 along the track, ln = depth row 0 (front) … 3
+      racers(list){ const seen=new Set();
+        list.forEach(p=>{ seen.add(p.id); let R=B.racers.get(p.id);
+          if(!R){ const w=el("div","crrun enter"), f=fig(p.char,p.ride,p.rt);
+            w.append(el("span","crtag",p.name),f); lanes.append(w); R={id:p.id,el:w,box:f,char:safeChar(p.char),pose:"run",runner:!safeRide(p.ride)&&safeRt(p.rt)==="run"}; B.racers.set(p.id,R);
+            w.style.setProperty("--x","-0.15"); void w.offsetWidth; w.classList.remove("enter"); }
+          R.el.style.setProperty("--x",(+p.x).toFixed(4)); R.el.style.setProperty("--ln",p.ln); R.el.style.zIndex=10+(3-p.ln)*2; R.rive=R.runner && p.ln===BACK;
+          R.el.classList.toggle("lead",!!p.lead); R.el.querySelector(".crtag").textContent=p.tag||p.name; });
+        B.racers.forEach((R,id)=>{ if(seen.has(id)) return; B.racers.delete(id); R.el.classList.add("leave"); R.el.style.setProperty("--x","-0.25"); setTimeout(()=>R.el.remove(),1200); });
+        assignSlots(B,list.map(p=>B.racers.get(p.id)).filter(R=>R&&R.rive)); },
+      // the winners' podium: 3rd, 2nd, then the winner – one after the other; done() when all stand
+      podium(win,done){ api.racers([]); api.motion("still"); box.classList.add("final");
+        const st=el("div","crstage"), steps={}, order=[3,2,1].filter(k=>win[k-1]); let t=[], ended=false;
+        [2,1,3].forEach(k=>{ const p=win[k-1]; if(!p) return;
+          const col=el("div","crstep p"+k), stand=el("div","crpodfig"), block=el("div","crblock"), plate=el("div","crplate"), pts=el("small","crpts","0");
+          stand.append(pic(p.char,"","run","crpodpic")); plate.append(el("b",null,p.name),pts); block.append(el("span","crnum1",String(k)),plate);
+          col.append(el("div","crplace",["","1st","2nd","3rd"][k]),stand,block); st.append(col);
+          steps[k]={col,stand,pts,p}; });
+        const hush=el("div","crhush"), ban=el("div","crban"); st.append(hush,ban); box.append(st);
+        const count=(e,to)=>{ const t0=performance.now(); (function f(n){ const q=Math.min(1,(n-t0)/1100); e.textContent=Math.round(to*(1-Math.pow(1-q,3))).toLocaleString("en")+" points"; if(q<1) requestAnimationFrame(f); })(t0); };
+        const show=k=>{ const s=steps[k]; if(!s || s.col.classList.contains("up")) return;
+          s.col.classList.add("up"); snd(k===1?"medal":"whoosh"); count(s.pts,s.p.score);
+          setTimeout(()=>{ s.col.classList.add("on"); snd(k===1?"cheer":"bell"); try{ confetti(k===1?90:25); }catch(e){}
+            B.slot[{1:"me",2:"r1",3:"r2"}[k]]={id:"pod"+k,box:s.stand,char:safeChar(s.p.char),pose:"cheer"}; },450);   // the winner gets the "me" runner (the one with the cheer animation)
+          if(k===1){ hush.classList.add("on"); box.classList.add("winner"); } };
+        const finish=()=>{ if(ended) return; ended=true; t.forEach(clearTimeout); order.forEach(show); ban.textContent=""; ban.classList.remove("on"); setTimeout(()=>done&&done(),order.length?900:0); };
+        let at=500; order.forEach(k=>{
+          if(k===1 && order.length>1){ t.push(setTimeout(()=>{ ban.textContent="And the winner is …"; ban.classList.add("on"); for(let i=0;i<8;i++) setTimeout(()=>snd("step"),i*110); },at)); at+=1900; t.push(setTimeout(()=>ban.classList.remove("on"),at-200)); }
+          t.push(setTimeout(()=>show(k),at)); at+=k===1?2600:2400; });
+        t.push(setTimeout(finish,at)); st.onclick=finish; st.title="Tap to show all"; return api; },
+      el:box };
+    return api;
+  }
+  // runner: may be drawn by Rive if it stands in the back row
+  const riveRunner=(ride,rt)=>!safeRide(ride)&&safeRt(rt)==="run";
+  window.CRBOARD={create,fig,pic,riveRunner,BACK,SLOTS:SLOTS.length};
+}catch(e){ console.log("class race board",e); } })();
+
+/* ==== js/99-class-race.js ==== */
+// ===== v0.10: Class race – a Kahoot-style race for the whole class (board drawing: js/99-class-race-board.js) =====
+// The teacher's iPad (on the projector) is the HOST: it opens a room with a 6-digit code, takes the
+// pupils' answers and shows the race. Pupils JOIN on their own iPads with the code and a nickname.
+// Every question starts for everybody at the same time; right and fast answers move a pupil forward.
+// Hosting needs the teacher unlock (the teacher's save code). Nothing about the pupils is stored:
+// nicknames live only in the host's memory (and its local race backup) while the room is open.
+// Connection: NET below. The test version connects tabs of the same browser (BroadcastChannel);
+// a relay over the internet will plug in here later. "Add test pupils" simulates a class on the host.
+(function(){ try{
+  const VERSION=1, ROOMLIFE=2*3600e3, MAXP=40;
+  const el=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+  const btn=(cls,txt,fn)=>{ const b=el("button",cls,txt); b.type="button"; if(fn) b.onclick=fn; return b; };
+  const rnd=n=>Math.floor(Math.random()*n);
+  const jget=k=>{ try{ return JSON.parse(store(k)||"null"); }catch(e){ return null; } };
+  const jset=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else store(k,JSON.stringify(v)); }catch(e){} };
+  const snd=(f,...a)=>{ try{ sfx[f](...a); }catch(e){} };
+  const ord=n=>n+(n%10===1&&n%100!==11?"st":n%10===2&&n%100!==12?"nd":n%10===3&&n%100!==13?"rd":"th");
+  let wake=null; const keepAwake=on=>{ try{ if(on && !wake && navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ wake=w; w.addEventListener("release",()=>{ wake=null; }); }).catch(()=>{});
+      if(!on && wake){ wake.release(); wake=null; } }catch(e){} };
+
+  // ---------- connection ----------
+  // open(code, myId, onMessage) → {send(msg), close()} or null when this device cannot connect.
+  // Messages carry "to": "host", "all" or a pupil id; everybody else ignores them.
+  const NET={ open(code,id,on){ let bc=null; try{ bc=new BroadcastChannel("vs6cr-"+code); }catch(e){ return null; }
+      bc.onmessage=e=>{ const m=e.data; if(!m || typeof m!=="object" || m.v!==VERSION) return; if(m.to!==id && !(m.to==="all" && id!=="host")) return; try{ on(m); }catch(err){ console.log("class race",err); } };
+      return { send(m){ m.v=VERSION; m.from=id; try{ bc.postMessage(m); }catch(e){} }, close(){ try{ bc.close(); }catch(e){} } }; } };
+
+  // ---------- shared helpers ----------
+  const RACES={run:"Running",car:"Car race",horse:"Horse race"};
+  const FIGS=Object.keys(CHARS);
+  const safeChar=c=>FIGS.includes(c)?c:"fox", safeRide=r=>(window.PRIDES||[]).includes(r)?r:"";
+  const safeRt=r=>RACES[r]?r:"run";
+  const {fig,pic}=window.CRBOARD;
+  const BAD=["fick","fuck","shit","scheis","scheiß","hure","nazi","hitler","wichs","penis","fotze","schlampe","spast","behindert","nutte","kack","missgeburt","cunt","porn","hurensohn","bastard","pimmel","titten","muschi","vagina","schwuchtel","neger","nigg","whore","slut","bitch","dick","arsch","sex","opfer","idiot","depp","loser"];
+  const cleanName=s=>String(s||"").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim().slice(0,12);
+  const rude=s=>{ const t=s.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e"); return BAD.some(b=>t.includes(b)); };
+  const unitEnd=u=>Math.max(...WORDS.filter(w=>w.b===u).map(w=>w.vp));
+  function overlay(id,wide){ let o=document.getElementById(id); if(o) return o;
+    o=el("div","crlay"); o.id=id; o.hidden=true; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Class race");
+    const s=el("div","crsheet"+(wide?" wide":"")); o.appendChild(s); document.body.appendChild(o); return o; }
+  function openLay(o){ o.hidden=false; document.body.classList.add("cron"); window.scrollTo(0,0); keepAwake(true); }
+  function closeLay(o){ o.hidden=true; if(document.querySelectorAll(".crlay:not([hidden])").length===0){ document.body.classList.remove("cron"); keepAwake(false); } }
+  const typeCheck=(q,given)=>{   // 1 = right, .5 = small spelling mistake, 0 = wrong (same rules as the vocab test)
+    const g=String(given||"").trim(); if(!g) return 0;
+    const t=norm(window.STRIPFILL?STRIPFILL(g):g), ans=[q.answer,...(q.alt||[])].map(norm);
+    if(ans.includes(t) || norm2(g)===norm2(q.answer)) return 1;
+    if(q.wi!=null && WORDS[q.wi] && typeof tcheck==="function"){ try{ return tcheck(WORDS[q.wi],g).pts; }catch(e){} }
+    return ans.some(a=>a.length>=4 && lev(t,a)<=1) ? .5 : 0; };
+
+  // ---------- teacher unlock ----------
+  // Hosting is for teachers only: unlock once per iPad with the teacher's save code (the one with all items).
+  const isTeacher=()=>store("vs6_teacher")==="1";
+  const teacherCode=c=>{ try{ const s=readSave(c); return !!s && s.ver===2 && s.coins===409550; }catch(e){ return false; } };
+
+  // ================= HOST =================
+  const CRT={easy:["mcEnDe","tf","mcDeEn","cloze"], normal:["mcEnDe","cloze","type","mcDeEn","tf","clozeType"], hard:["clozeType","type","cloze","mcDeEn","type","clozeType"]};
+  const CRV={easy:["vTf","vMc","vGap"], normal:["vMc","vGap","vType","vTf","vGapType"], hard:["vType","vGapType","vMc","vGapType"]};
+  const PODIUM=[500,300,200];   // extra coins for 1st, 2nd and 3rd place (10 coins per right answer for everybody)
+  const TIMES={short:.7,normal:1,long:1.5}, VFN={past:"Simple past",pp:"3rd form",both:"Simple past + 3rd form"};
+  const BOTN=["Mia","Ben","Emma","Noah","Lena","Paul","Hannah","Leon","Sophie","Elias","Marie","Jonas","Lina","Clara","Ida","Luis","Ella","Max","Emil","Lotta","Anton","Mila","Theo","Frieda","Oskar","Greta","Henry","Nele","Jakob","Lea"];
+  const PMIN=Math.min(...WORDS.map(w=>w.vp)), PMAX=Math.max(...WORDS.map(w=>w.vp));
+  const defCfg={topic:"vocab",by:"unit",unit:1,from:PMIN,to:PMIN+2,vform:"past",lvl:"normal",n:15,time:"normal"};
+  let H=null;   // the open room (host side)
+  const hostLay=()=>overlay("crh",true);
+  const cfg=()=>Object.assign({},defCfg,jget("vs6_crcfg")||{});
+  // which words: a whole unit, or pages from–to (like the vocab test). Verbs: up to the end of the unit, or met on those pages
+  const span=c=>c.by==="pages"?[c.from,c.to]:[PMIN,unitEnd(c.unit)];
+  function verbPool(c){ const [a,b]=span(c), on=p=>p && p>=a && p<=b;
+    return VERBS.filter(v=>c.vform==="pp"?on(v.vpp):c.vform==="both"?(v.pp && v.vpp<=b && v.vp<=b && (on(v.vp)||on(v.vpp))):on(v.vp)); }
+  function wordPool(c){ return WORDS.filter(w=>!w.x && w.en && w.de && (c.by==="pages"?w.vp>=c.from && w.vp<=c.to:w.b===c.unit)); }
+  const where=c=>c.by==="pages"?(c.from===c.to?"page "+c.from:"pages "+c.from+"–"+c.to):c.topic==="verbs"?"up to Unit "+c.unit:"Unit "+c.unit;
+  const cfgLabel=c=>(c.topic==="verbs"?"Irregular verbs · "+VFN[c.vform]:"Vocabulary")+" · "+where(c)+" · "+LV[c.lvl].name+" · "+c.n+" questions";
+  function makeQs(c){
+    const keep={L,lvl,vform,topic}; L=LV[c.lvl]; lvl=c.lvl; vform=c.vform; topic=c.topic;
+    try{
+      const out=[];
+      if(c.topic==="verbs"){
+        const T=CRV[c.lvl], list=shuffle(verbPool(c)).slice(0,c.n);
+        list.forEach((v,k)=>{ const f=c.vform==="both"?(k%2?"pp":"past"):c.vform, w={verb:v,f,en:v.inf+" – "+v.past+(v.pp?" – "+v.pp:""),de:v.de,b:0,ex:"",x:""};
+          let t=T[k%T.length]; if(!okV(w,t)) t=c.lvl==="hard"?"vType":"vMc"; const q=build({w,t});
+          out.push(pack(q,t,{vi:VERBS.indexOf(v),f,en:(f==="past"?v.past:v.pp)+"  ("+v.inf+")",de:v.de})); });
+      } else {
+        const T=CRT[c.lvl], list=shuffle(wordPool(c)).slice(0,c.n);
+        list.forEach((w,k)=>{ let t=T[k%T.length]; if(!okT(w,t)) t=c.lvl==="hard"&&typable(w)?"type":"mcEnDe"; const q=build({w,t});
+          out.push(pack(q,t,{wi:WORDS.indexOf(w),en:disp(w.en),de:w.de})); });
+      }
+      return shuffle(out).map((q,k)=>Object.assign(q,{n:k}));
+    } finally { L=keep.L; lvl=keep.lvl; vform=keep.vform; topic=keep.topic; }
+    function pack(q,t,ref){ const n=q.answer?norm(q.answer):"";
+      const secs=Math.round((q.kind==="type"?25:/tf$|Tf$/.test(t)?10:15)*TIMES[c.time]);
+      return Object.assign({t,dir:q.dir,q:q.q,kind:q.kind,opts:q.opts||null,correct:q.correct||null,answer:q.answer||null,alt:q.alt||null,long:!!q.long,
+        reveal:q.reveal||q.correct||q.answer, pat:q.kind==="type"?(LV[c.lvl].hint?n.split("").map((ch,k)=>k===0?ch.toUpperCase():"_").join(" "):n.length+" letters"):"", secs}, ref); }
+  }
+  function newCode(){ return String(100000+rnd(900000)); }
+  function saveHost(){ if(!H) return; const {net,timer,bots,board,...rest}=H; jset("vs6_crhost",Object.assign(rest,{t:Date.now()})); }
+  const people=()=>H.order.map(id=>H.players[id]).filter(p=>p && !p.gone);
+  function ranked(){ return people().slice().sort((a,b)=>b.score-a.score || a.joined-b.joined); }
+  function send(to,m){ if(H && H.net) H.net.send(Object.assign({to},m)); }
+  function publicQ(q,left){ const {en,de,...rest}=q; return Object.assign(rest,{total:H.qs.length,left}); }
+
+  function hostOpen(restore){
+    if(!restore){ const c=cfg(); H={code:newCode(),rid:Date.now().toString(36),cfg:c,qs:[],n:-1,phase:"lobby",players:{},order:[],banned:[],miss:[],auto:false,t0:Date.now()}; }
+    else H=restore;
+    H.net=NET.open(H.code,"host",hostMsg); H.bots={}; openLay(hostLay());
+    if(H.phase==="q") ask(H.n,true); else if(H.phase==="reveal") reveal(true); else if(H.phase==="final") final(); else { H.phase="lobby"; renderLobby(); }
+    people().forEach(p=>{ if(!p.bot) send(p.id,stateFor(p)); });
+    saveHost();
+  }
+  function hostClose(){ if(!H) return; clearInterval(H.timer); Object.values(H.bots||{}).forEach(clearTimeout); send("all",{type:"closed"}); if(H.net) H.net.close(); H=null; jset("vs6_crhost",null);
+    closeLay(hostLay()); try{ MUSIC.stop(); }catch(e){} show("pick"); }
+  function stateFor(p){
+    if(H.phase==="lobby") return {type:"lobby",name:p.name,count:people().length};
+    if(H.phase==="count") return {type:"count",name:p.name};
+    if(H.phase==="q"){ const q=H.qs[H.n]; return {type:"q",q:publicQ(q,Math.max(0,H.qEnd-Date.now())),done:!!p.ans[H.n]}; }
+    if(H.phase==="reveal") return revealFor(p);
+    if(H.phase==="final") return finalFor(p);
+    return {type:"lobby",name:p.name,count:0};
+  }
+  function hostMsg(m){ if(!H) return;
+    if(m.type==="join"){
+      const id=String(m.from||"").slice(0,24); if(!/^[a-z0-9]+-[a-z0-9]+$/.test(id)) return; const dev=id.split("-")[0];
+      if(H.banned.includes(dev)) return send(id,{type:"reject",why:"removed"});
+      let p=H.players[id];
+      if(!p){ const nm=cleanName(m.name).toLowerCase(), old=people().find(x=>!x.bot && x.id.split("-")[0]===dev && (x.name.toLowerCase()===nm || x.typed===nm));   // same iPad, same name, new tab
+        if(old){ delete H.players[old.id]; H.order[H.order.indexOf(old.id)]=id; old.id=id; p=H.players[id]=old; } }
+      if(!p){ if(people().length>=MAXP) return send(id,{type:"reject",why:"full"});
+        let name=cleanName(m.name); if(!name) return send(id,{type:"reject",why:"name"}); if(rude(name)) return send(id,{type:"reject",why:"rude"});
+        const taken=new Set(people().map(x=>x.name.toLowerCase())); if(taken.has(name.toLowerCase())){ let k=2; while(taken.has((name.slice(0,9)+" "+k).toLowerCase())) k++; name=name.slice(0,9)+" "+k; }
+        p=H.players[id]={id,name,typed:cleanName(m.name).toLowerCase(),char:safeChar(m.char),ride:safeRide(m.ride),rt:safeRt(m.rt),score:0,streak:0,right:0,ans:{},joined:Date.now(),lane:H.order.length%4}; H.order.push(id);
+        if(H.phase==="lobby") snd("tap");
+      } else { p.gone=false; p.char=safeChar(m.char); p.ride=safeRide(m.ride); p.rt=safeRt(m.rt); }
+      send(id,Object.assign({type:"welcome",name:p.name,code:H.code},{state:stateFor(p)})); refresh(); saveHost(); return; }
+    const p=H.players[m.from]; if(!p) return;
+    if(m.type==="leave"){ p.gone=true; refresh(); saveHost(); return; }
+    if(m.type==="ans") take(p,m);
+  }
+  function take(p,m){
+    if(H.phase!=="q" || m.n!==H.n || p.ans[H.n]) return;
+    const q=H.qs[H.n], lim=q.secs*1000, ms=Math.max(0,Math.min(lim,+m.ms||0)), ok=[0,.5,1].includes(m.ok)?m.ok:0;
+    let pts=0; if(ok===1){ p.streak++; pts=100+Math.round(100*(1-ms/lim))+Math.min(5,p.streak-1)*10; p.right++; } else if(ok===.5){ p.streak++; pts=50; p.right+=.5; } else p.streak=0;
+    p.score+=pts; p.ans[H.n]={ok,pts,given:String(m.given||"").slice(0,40)};
+    const live=people(); if(live.every(x=>x.ans[H.n])) setTimeout(()=>{ if(H && H.phase==="q") reveal(); },500);
+    renderCount(); saveHost();
+  }
+  function kick(id){ const p=H.players[id]; if(!p) return; send(id,{type:"kicked"}); delete H.players[id]; H.order=H.order.filter(x=>x!==id); if(!p.bot) H.banned.push(id.split("-")[0]); refresh(); saveHost(); }
+  function refresh(){ if(!H) return; if(H.phase==="lobby") renderLobby(); else if(H.phase!=="final"){ renderCount(); renderTrack(); }
+    people().forEach(p=>{ if(!p.bot && H.phase==="lobby") send(p.id,{type:"lobby",name:p.name,count:people().length}); }); }
+
+  // ----- test pupils (simulation on the host) -----
+  function addBots(k){ const used=new Set(people().map(p=>p.name)); let added=0;
+    shuffle(BOTN).forEach(n=>{ if(added>=k || used.has(n) || people().length>=MAXP) return; added++;
+      const id="bot"+rnd(1e9); setTimeout(()=>{ if(!H) return; const ch=FIGS[rnd(FIGS.length)];
+        H.players[id]={id,name:n,char:ch,rt:["run","car","horse"][rnd(3)],ride:Math.random()<.25?(window.PRIDES||[])[rnd(8)]||"":"",score:0,streak:0,right:0,ans:{},joined:Date.now(),lane:H.order.length%4,bot:true,skill:.45+Math.random()*.5};
+        H.order.push(id); if(H.phase==="lobby"){ snd("tap"); renderLobby(); } saveHost(); }, added*140); }); }
+  function botsAnswer(){ const q=H.qs[H.n], lim=q.secs*1000;
+    people().filter(p=>p.bot).forEach(p=>{ if(Math.random()<.06) return;
+      const t=lim*(.18+(1-p.skill)*.5+Math.random()*.35), ok=Math.random()<p.skill?1:(q.kind==="type"&&Math.random()<.4?.5:0);
+      const given=ok===1?(q.correct||q.answer):q.opts?shuffle(q.opts.filter(o=>o!==q.correct))[0]:(q.answer||"").slice(0,-1);
+      H.bots[p.id]=setTimeout(()=>{ if(H && H.phase==="q") take(p,{n:q.n,ok,ms:t,given}); },Math.min(lim-200,t)); }); }
+
+  // ----- host screens -----
+  function frame(title){ const s=hostLay().querySelector(".crsheet"); s.innerHTML="";
+    const head=el("div","crhead"); head.append(el("b","crtitle",title));
+    if(H){ const c=el("span","crcodepill"); c.append(el("small",null,"Code"),el("b",null,H.code.replace(/(\d{3})(\d{3})/,"$1 $2"))); head.append(c, el("span","crnum")); }
+    head.append(el("span","crsp"));
+    head.append(btn("crx",H?"Close room":"Back",()=>{ if(!H){ closeLay(hostLay()); show("pick"); return; } v3ask("Close the room?","The race ends for everybody.","Keep it open","Close room",hostClose); }));
+    s.appendChild(head); const body=el("div","crbody"); s.appendChild(body); return body; }
+  function seg(label,opts,val,on){ const w=el("div","crrow"); w.append(el("span","crlab",label)); const g=el("div","crseg"); g.setAttribute("role","radiogroup"); g.setAttribute("aria-label",label);
+    opts.forEach(([v,t])=>{ const b=btn("",t,()=>on(v)); b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(v===val)); g.appendChild(b); }); w.appendChild(g); return w; }
+  function renderSetup(){ const c=cfg(), body=frame("Class race"); hostLay().querySelector(".crsheet").classList.add("setup");
+    const set=(k,v)=>{ c[k]=v; jset("vs6_crcfg",c); renderSetup(); };
+    const card=el("div","crcard"); card.append(el("h2","crh2","Set up the race"));
+    card.append(seg("Practise",[["vocab","Vocabulary"],["verbs","Irregular verbs"]],c.topic,v=>set("topic",v)));
+    card.append(seg("Choose by",[["unit","Unit"],["pages","Pages"]],c.by,v=>set("by",v)));
+    if(c.by==="pages") card.append(pages(c,set));
+    else card.append(seg(c.topic==="verbs"?"Verbs up to":"Words from",Object.keys(UNITS).map(u=>[+u,"Unit "+u]),c.unit,v=>set("unit",v)));
+    if(c.topic==="verbs") card.append(seg("Verb form",[["past","Simple past"],["pp","3rd form"],["both","Both"]],c.vform,v=>set("vform",v)));
+    card.append(seg("Level",[["easy","Easy"],["normal","Normal"],["hard","Hard"]],c.lvl,v=>set("lvl",v)));
+    card.append(seg("Questions",[[10,"10"],[15,"15"],[20,"20"]],c.n,v=>set("n",v)));
+    card.append(seg("Time per question",[["short","Short"],["normal","Normal"],["long","Long"]],c.time,v=>set("time",v)));
+    const pool=c.topic==="verbs"?verbPool(c).length:wordPool(c).length, enough=pool>=Math.min(c.n,8);
+    const info=el("p","crinfo",!pool?"No "+(c.topic==="verbs"?"verbs in this form":"words")+" on "+where(c)+". Choose "+(c.by==="pages"?"other pages.":"a later unit."):
+      pool+(c.topic==="verbs"?" verbs":" words")+" to choose from ("+where(c)+(c.by==="unit"&&c.topic!=="verbs"?": "+UNITS[c.unit]:"")+")"+(pool<c.n&&enough?" – the race gets "+pool+" questions.":"")+(!enough?" That is not enough for a race.":""));
+    if(!enough) info.classList.add("bad");
+    card.append(info);
+    const go=btn("primary crgo","Open the room",()=>{ hostOpen(); }); go.disabled=!enough; card.append(go);
+    body.append(card);
+    const note=el("div","crnote"); note.append(el("b",null,"Test version: "),el("span",null,"Pupils can only join from another tab in this browser for now. To try it out, open the room and add test pupils."));
+    body.append(note);
+    body.append(btn("crlink","Lock teacher mode on this iPad",()=>v3ask("Lock teacher mode?","You need your teacher code again to host a class race.","Keep it","Lock",()=>{ try{ localStorage.removeItem("vs6_teacher"); }catch(e){} closeLay(hostLay()); show("pick"); renderJoin(); })));
+  }
+  // pages from–to with − / + (kept inside the word list's pages)
+  function pages(c,set){ const w=el("div","crrow"); w.append(el("span","crlab","Pages")); const r=el("div","crpages");
+    const step=(k,lab)=>{ const box=el("div","crpg"), v=el("b",null,String(c[k]));
+      const mv=d=>{ const n=Math.max(PMIN,Math.min(PMAX,c[k]+d)); c[k]=n; if(c.from>c.to){ if(k==="from") c.to=n; else c.from=n; } set(k,n); };
+      const m=btn("","−",()=>mv(-1)), p=btn("","+",()=>mv(1)); m.setAttribute("aria-label",lab+" −1"); p.setAttribute("aria-label",lab+" +1");
+      box.append(el("small",null,lab),m,v,p); return box; };
+    r.append(step("from","From"),step("to","to")); w.append(r); return w; }
+  function renderLobby(){ const body=frame("Class race"); hostLay().querySelector(".crsheet").classList.remove("setup");
+    const top=el("div","crjoinbox");
+    const how=el("div","crhow"); how.append(el("span",null,"Join on your iPad:"),el("b",null,"Vocab Sprint → Class race"));
+    const big=el("div","crbig"); big.append(el("small",null,"Code"),el("b",null,H.code.replace(/(\d{3})(\d{3})/,"$1 $2")));
+    const sum=el("div","crsum",cfgLabel(H.cfg)), nick=el("div","crnick","Use a nickname – not your real name!");
+    top.append(how,big,nick,sum); body.append(top);
+    const n=people().length, cnt=el("h2","crh2",n?(n===1?"1 player":n+" players"):"Waiting for players…"); body.append(cnt);
+    const grid=el("div","crgrid");
+    people().forEach(p=>{ const b=btn("crpl"); b.append(pic(p.char,p.ride,p.rt),el("span",null,p.name)); b.setAttribute("aria-label","Remove "+p.name);
+      b.onclick=()=>v3ask("Remove "+p.name+"?","They can’t join this race again.","Keep","Remove",()=>kick(p.id)); grid.appendChild(b); });
+    if(!n) grid.append(el("p","crempty","Players appear here as soon as they join. Tap a player to remove them."));
+    body.append(grid);
+    const row=el("div","crbtns");
+    const st=btn("primary","Start the race",startRace); st.disabled=!n;
+    row.append(btn("ghost","Settings",()=>{ v3ask("Change the settings?","The room closes and gets a new code.","Keep the room","Change settings",()=>{ hostClose(); renderSetup(); openLay(hostLay()); }); }),
+      btn("ghost","Add test pupils",()=>addBots(25)), st);
+    body.append(row); renderCount();
+  }
+  function renderCount(){ const e=hostLay().querySelector(".crnum"); if(!e||!H) return; const live=people();
+    e.textContent=live.length+(live.length===1?" player":" players");
+    const a=hostLay().querySelector(".cranswered"); if(a && H.phase==="q") a.textContent=live.filter(p=>p.ans[H.n]).length+" / "+live.length+" answered"; }
+  function startRace(){ if(!people().length) return;
+    H.qs=makeQs(H.cfg); H.miss=H.qs.map(()=>0); H.rid=Date.now().toString(36); people().forEach(p=>{ p.score=0; p.streak=0; p.right=0; p.ans={}; });
+    H.phase="count"; saveHost(); send("all",{type:"count"}); raceFrame(); H.board.motion("slow",0); try{ MUSIC.race(); }catch(e){}
+    const box=hostLay().querySelector(".crq"); box.innerHTML=""; const cd=el("div","crcd"); box.append(cd);
+    const W=THEMES.run.cd; let k=0;
+    (function step(){ if(!H||H.phase!=="count") return; cd.textContent=W[k]; cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
+      if(k===2){ snd("beep",true); snd("shot"); setTimeout(()=>ask(0),700); } else { snd("beep",false); k++; setTimeout(step,1000); } })();
+  }
+  // board during the race: the big track on top, the question card below (controls in its footer)
+  function raceFrame(){ const body=frame("Class race"); hostLay().querySelector(".crsheet").classList.remove("setup");
+    H.board=CRBOARD.create(body,(window.PAPERMAP&&PAPERMAP())||"meadow");
+    body.append(el("div","crq")); H.shown=null; renderTrack(); }
+  // 7 racers on the track: random at the start, then the best 7 after every answer
+  const SHOWN=7;
+  function pickShown(order){ const live=people(), byId=Object.fromEntries(live.map(p=>[p.id,p]));
+    if(!H.shown || order) H.shown=(order||shuffle(live.slice())).slice(0,SHOWN).map(p=>p.id);
+    H.shown=H.shown.filter(id=>byId[id]); live.filter(p=>!H.shown.includes(p.id)).slice(0,SHOWN-H.shown.length).forEach(p=>H.shown.push(p.id));
+    return H.shown.map(id=>byId[id]); }
+  function renderTrack(rerank){ if(!H || !H.board) return;
+    const r=ranked(), show=pickShown(rerank?r:null), best=Math.max(0,...show.map(p=>p.score)), byRank=show.slice().sort((a,b)=>r.indexOf(a)-r.indexOf(b)), used=[0,0,0,0];
+    show.forEach(p=>{ if(p.ln!=null && p.onTrack) used[p.ln]++; });
+    // depth rows: runners without a ride go to the back row first (only there can Rive draw them without being in front of nearer figures)
+    const lane=p=>{ if(CRBOARD.riveRunner(p.ride,p.rt) && used[CRBOARD.BACK]<CRBOARD.SLOTS) return CRBOARD.BACK; const front=used.slice(0,CRBOARD.BACK); return front.indexOf(Math.min(...front)); };
+    H.board.racers(show.map(p=>{ if(p.ln==null || !p.onTrack){ p.ln=lane(p); used[p.ln]++; }
+      // places on the screen follow the ranking (leader in front, one step per place); a big gap in points adds a little distance
+      const k=r.indexOf(p), j=byRank.indexOf(p), x=best>0?.8-j*.088-Math.min(.05,(best-p.score)/5000):.12+show.indexOf(p)*.075;
+      return {id:p.id,name:p.name,tag:(p.score>0?(k+1)+". ":"")+p.name,char:p.char,ride:p.ride,rt:p.rt,x,ln:p.ln,lead:k===0&&p.score>0}; }));
+    people().forEach(p=>{ p.onTrack=show.includes(p); }); }
+  // the question card (no sending, no timer)
+  function drawQ(n){
+    if(!H.board || !H.board.el.isConnected) raceFrame();
+    const q=H.qs[n], box=hostLay().querySelector(".crq"); box.innerHTML=""; box.classList.remove("shown");
+    const tag=el("div","crqtag"); tag.append(el("span",null,"Question "+(n+1)+" of "+H.qs.length),el("b","cranswered","")); box.append(tag);
+    const bar=el("div","crbar"); const fill=el("i"); bar.append(fill); box.append(bar);
+    box.append(el("p","crdir",q.dir)); box.append(el("div","crword"+(q.long||String(q.q).length>26?" long":""),q.q));
+    if(q.kind==="mc"){ const g=el("div","cropts"+(q.opts.length===2?" two":"")); q.opts.forEach((o,k)=>{ const d=el("div","cropt"); d.dataset.k="ABCD"[k]; d.append(el("span",null,o),el("em")); g.appendChild(d); }); box.append(g); }
+    else box.append(el("p","crtype","Type the answer on your iPad"+(q.pat?"  ·  "+q.pat:"")));
+    const foot=el("div","crfoot"); foot.append(el("div","crres"),el("div","crctl")); box.append(foot);
+    return fill;
+  }
+  function ask(n,resume){
+    if(!H) return; clearInterval(H.timer); H.n=n; H.phase="q"; const q=H.qs[n];
+    if(!resume || !H.qEnd || H.qEnd<Date.now()) H.qEnd=Date.now()+q.secs*1000;
+    const fill=drawQ(n); H.board.motion("run",n/H.qs.length);
+    hostLay().querySelector(".crctl").append(btn("ghost","End question",()=>reveal()));
+    send("all",{type:"q",q:publicQ(q,H.qEnd-Date.now())}); if(!resume) botsAnswer(); else people().filter(p=>p.bot && !p.ans[n]).forEach(p=>{ const ok=Math.random()<p.skill?1:0; take(p,{n,ok,ms:q.secs*600,given:ok?(q.correct||q.answer):q.opts?q.opts.find(o=>o!==q.correct):""}); });
+    renderCount(); renderTrack(); saveHost();
+    const lim=q.secs*1000; H.timer=setInterval(()=>{ const left=Math.max(0,H.qEnd-Date.now()); fill.style.transform="scaleX("+(left/lim)+")"; fill.classList.toggle("low",left<lim*.3); if(left<=0) reveal(); },100);
+  }
+  function revealFor(p){ const q=H.qs[H.n], a=p.ans[H.n]||{ok:0,pts:0}, r=ranked(); return {type:"reveal",n:H.n,total:H.qs.length,ok:a.ok,pts:a.pts,score:p.score,rank:r.indexOf(p)+1,of:r.length,streak:p.streak,correct:q.reveal,last:H.n===H.qs.length-1}; }
+  function reveal(resume){
+    if(!H) return; clearInterval(H.timer); Object.values(H.bots).forEach(clearTimeout); H.bots={};
+    const q=H.qs[H.n], live=people();
+    if(H.phase==="q"){ live.forEach(p=>{ if(!p.ans[H.n]){ p.ans[H.n]={ok:0,pts:0,given:""}; p.streak=0; } }); H.miss[H.n]=live.filter(p=>p.ans[H.n].ok<1).length; }
+    H.phase="reveal"; saveHost();
+    if(resume || !hostLay().querySelector(".crq .crword")) drawQ(H.n);
+    H.board.motion("run",(H.n+1)/H.qs.length);
+    const box=hostLay().querySelector(".crq"), right=live.filter(p=>p.ans[H.n] && p.ans[H.n].ok===1).length;
+    box.classList.add("shown"); box.querySelector(".crbar i").style.transform="scaleX(0)";
+    if(q.kind==="mc"){ const cnt={}; live.forEach(p=>{ const g=p.ans[H.n]&&p.ans[H.n].given; if(g) cnt[g]=(cnt[g]||0)+1; });
+      box.querySelectorAll(".cropt").forEach((d,k)=>{ const o=q.opts[k]; d.classList.toggle("ok",o===q.correct); d.querySelector("em").textContent=cnt[o]||0; }); }
+    else { const t=box.querySelector(".crtype"); t.textContent=""; t.append(el("span",null,"Answer: "),el("b",null,q.answer));
+      const wrong={}; live.forEach(p=>{ const a=p.ans[H.n]; if(a && a.ok<1 && a.given) wrong[a.given.toLowerCase()]=(wrong[a.given.toLowerCase()]||0)+1; });
+      const top=Object.entries(wrong).sort((a,b)=>b[1]-a[1])[0]; if(top && top[1]>=2) t.append(el("small",null,"Often typed: “"+top[0]+"”")); }
+    const res=box.querySelector(".crres"), bar=el("div","crresbar"), bi=el("i"); bar.append(bi); res.append(el("b",null,right+" of "+live.length+" right"),bar);
+    setTimeout(()=>{ bi.style.width=(live.length?right/live.length*100:0)+"%"; },60);
+    box.querySelector(".cranswered").textContent="";
+    live.forEach(p=>{ if(!p.bot) send(p.id,revealFor(p)); });
+    renderCount(); setTimeout(()=>{ renderTrack(true); snd("swish"); },350);
+    // next question – or the podium after the last one; "Next by itself" goes on after 6 s
+    const last=H.n>=H.qs.length-1, ctl=hostLay().querySelector(".crctl"); ctl.innerHTML="";
+    const go=()=>{ clearTimeout(H.autoT); if(last) final(); else ask(H.n+1); }, nx=btn("primary",last?"Show the winners":"Next question",go);
+    const au=el("label","crauto"), cb=el("input"); cb.type="checkbox"; cb.checked=!!H.auto; au.append(cb,el("span",null,"Next by itself"));
+    const arm=()=>{ clearTimeout(H.autoT); if(H.auto) H.autoT=setTimeout(go,6000); };
+    cb.onchange=()=>{ H.auto=cb.checked; saveHost(); arm(); };
+    ctl.append(au,nx); arm();
+  }
+  function finalFor(p){ const r=ranked(), q=H.qs.length, wrongW=H.qs.filter(x=>!p.ans[x.n] || p.ans[x.n].ok<1).map(x=>[x.en,x.de]);
+    return {type:"final",rid:H.rid,rank:r.indexOf(p)+1,of:r.length,score:p.score,right:p.right,total:q,wrong:wrongW.slice(0,12)}; }
+  // the end: the winners come onto the podium one by one (3rd, 2nd, 1st); then the class's tricky words.
+  // The pupils get their own result once the winner stands, so the board keeps the surprise.
+  function final(){ if(!H) return; clearInterval(H.timer); clearTimeout(H.autoT); H.phase="final"; saveHost();
+    const h=H, r=ranked(); try{ MUSIC.stop(); }catch(e){}
+    // the podium stands on the race track (same board, no second Rive start-up)
+    const keep=H.board && H.board.el.isConnected && H.board, body=frame("Class race");
+    if(keep) body.append(keep.el); else H.board=CRBOARD.create(body,(window.PAPERMAP&&PAPERMAP())||"meadow");
+    const after=el("div","crafter"); body.append(after);
+    H.board.podium(r.slice(0,3).map(p=>({name:p.name,char:p.char,score:p.score})),()=>{ if(H!==h) return;
+      people().forEach(p=>{ if(!p.bot) send(p.id,finalFor(p)); });
+      const tw=H.qs.map((q,k)=>[q,H.miss[k]||0]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,5), card=el("div","crcard");
+      card.append(el("h3",null,"Tricky words of the class"));
+      if(!tw.length) card.append(el("p","crempty","Nobody made a mistake – amazing!"));
+      else { const ul=el("ul","crtw"); tw.forEach(([q,m])=>{ const li=el("li"); li.append(el("b",null,q.en),el("span",null,q.de),el("em",null,m+" of "+r.length+" wrong")); ul.appendChild(li); }); card.append(ul); }
+      const row=el("div","crbtns"); row.append(btn("ghost","Close room",()=>v3ask("Close the room?","The race ends for everybody.","Keep it open","Close room",hostClose)),
+        btn("primary","Play again",()=>{ H.phase="lobby"; H.n=-1; H.qs=[]; people().forEach(p=>{ p.score=0; p.streak=0; p.right=0; p.ans={}; p.onTrack=false; }); saveHost(); renderLobby(); people().forEach(p=>{ if(!p.bot) send(p.id,stateFor(p)); }); }));
+      after.append(card,row); after.classList.add("on"); });
+    renderCount();
+  }
+
+  // ================= PUPIL =================
+  let P=null;   // my place in a class race (pupil side)
+  const playLay=()=>overlay("crp",false);
+  // id = this iPad (kept) + this tab: a reload keeps both; a second tab on the same iPad is a second pupil
+  const rid36=n=>Array.from({length:n},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
+  const myId=()=>{ let d=store("vs6_crid"), t=null; if(!d || !/^[a-z0-9]{8,16}$/.test(d)){ d=rid36(10); store("vs6_crid",d); }
+    try{ t=sessionStorage.getItem("vs6_crtab"); if(!t){ t=rid36(4); sessionStorage.setItem("vs6_crtab",t); } }catch(e){ t="t0"; }
+    return d+"-"+t; };
+  function pScreen(){ const s=playLay().querySelector(".crsheet"); s.innerHTML="";
+    const head=el("div","crhead"); head.append(el("b","crtitle","Class race")); if(P){ head.append(el("span","crme",P.name)); }
+    head.append(el("span","crsp"), btn("crx","Leave",()=>v3ask("Leave the class race?","You can join again with the code.","Stay","Leave",pLeave)));
+    s.append(head); const body=el("div","crbody"); s.append(body); return body; }
+  const myRt=()=>safeRt(store("vs6_crrt")||(typeof theme!=="undefined"?theme:"run"));
+  const myRide=()=>(typeof rideOn==="function"&&rideOn()&&safeRide(EQ.ride))||"";
+  function pJoin(code,name,status){
+    code=String(code||"").replace(/\D/g,""); name=cleanName(name);
+    if(code.length!==6){ status("Enter the 6-digit code from the board."); return; }
+    if(!name){ status("Enter a nickname."); return; }
+    if(rude(name)){ status("Please choose a different nickname."); return; }
+    if(P && P.net) P.net.close();
+    const id=myId(), net=NET.open(code,id,pMsg); if(!net){ status("This device can’t join class races."); return; }
+    P={code,name,id,net,wait:0,done:{}}; status("Connecting…");
+    const hello=()=>net.send({to:"host",type:"join",name,char:me,ride:myRide(),rt:myRt()});
+    hello(); P.hello=hello; store("vs6_crname",name);
+    P.wait=setTimeout(()=>{ if(P && !P.in){ net.close(); P=null; status("No class race found with code "+code+". Check the code and try again."); } },3500);
+    P.status=status;
+  }
+  function pLeave(){ if(!P) return; P.net.send({to:"host",type:"leave"}); P.net.close(); clearInterval(P.timer); P=null; jset("vs6_crjoin",null); closeLay(playLay()); show("pick"); }
+  function pMsg(m){ if(!P) return;
+    if(m.type==="reject"){ clearTimeout(P.wait); const st=P.status; P.net.close(); P=null;
+      st(m.why==="removed"?"You were removed from this race.":m.why==="full"?"This race is full.":m.why==="rude"?"Please choose a different nickname.":"Please enter a nickname."); return; }
+    if(m.type==="welcome"){ clearTimeout(P.wait); P.in=true; P.name=m.name; jset("vs6_crjoin",{code:P.code,name:P.name,t:Date.now()});
+      const hp=document.getElementById("hp-class"); if(hp) hp.hidden=true; openLay(playLay()); try{ MUSIC.stop(); }catch(e){} pMsg(m.state); return; }
+    if(!P.in) return;
+    if(m.type==="lobby"){ clearInterval(P.timer); const b=pScreen(), w=el("div","crwait"); w.append(fig(me,myRide(),myRt()),el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon.")); b.append(w); return; }
+    if(m.type==="count"){ clearInterval(P.timer); const b=pScreen(), w=el("div","crwait"); w.append(el("div","crcd pop","Get ready!"),el("p",null,"The first question is coming.")); b.append(w); snd("beep",false); return; }
+    if(m.type==="q") return pQuestion(m.q,m.done);
+    if(m.type==="reveal") return pReveal(m);
+    if(m.type==="final") return pFinal(m);
+    if(m.type==="kicked"||m.type==="closed"){ clearInterval(P.timer); P.net.close(); P=null; jset("vs6_crjoin",null); closeLay(playLay()); show("pick"); toast(m.type==="kicked"?"Your teacher removed you from the race.":"The class race has ended."); }
+  }
+  function pQuestion(q,done){ clearInterval(P.timer); P.q=q;
+    const b=pScreen(), card=el("div","crcard crpq");
+    const tag=el("div","crqtag"); tag.append(el("span",null,"Question "+(q.n+1)+" of "+q.total)); card.append(tag);
+    const bar=el("div","crbar"); const fill=el("i"); bar.append(fill); card.append(bar);
+    card.append(el("p","crdir",q.dir), el("div","crword"+(q.long||String(q.q).length>26?" long":""),q.q));
+    const ans=el("div","crans"); card.append(ans); b.append(card);
+    if(done || P.done[q.n]) return pSent(ans);
+    const lim=q.secs*1000, startAt=performance.now()-(lim-q.left);
+    let sent=false; const go=(ok,given,el2)=>{ if(sent) return; sent=true; clearInterval(P.timer); const ms=Math.round(performance.now()-startAt);
+      P.done[q.n]={ok,given}; P.net.send({to:"host",type:"ans",n:q.n,ok,ms,given:String(given||"").slice(0,40)});
+      learn(q,ok); if(el2) el2.classList.add("picked"); snd("tap"); setTimeout(()=>pSent(ans),250); };
+    if(q.kind==="mc"){ const g=el("div","cropts"+(q.opts.length===2?" two":"")); q.opts.forEach((o,k)=>{ const x=btn("cropt"); x.dataset.k="ABCD"[k]; x.append(el("span",null,o)); x.onclick=()=>go(o===q.correct?1:0,o,x); g.appendChild(x); }); ans.append(g); }
+    else { const box=el("div","crtypebox"); if(q.pat) box.append(el("div","crpat",q.pat)); const inp=el("input"); inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","none"); inp.setAttribute("autocorrect","off"); inp.spellcheck=false; inp.enterKeyHint="go"; inp.setAttribute("aria-label","Your answer");
+      const ck=btn("primary","Send",()=>{ if(!inp.value.trim()){ inp.classList.remove("v4shake"); void inp.offsetWidth; inp.classList.add("v4shake"); inp.focus(); return; } go(typeCheck(q,inp.value),inp.value.trim()); });
+      inp.onkeydown=e=>{ if(e.key==="Enter") ck.click(); }; box.append(inp,ck); ans.append(box); setTimeout(()=>{ try{ inp.focus({preventScroll:true}); }catch(e){} },80); }
+    P.timer=setInterval(()=>{ const left=Math.max(0,lim-(performance.now()-startAt)); fill.style.transform="scaleX("+(left/lim)+")"; fill.classList.toggle("low",left<lim*.3);
+      if(left<=0){ clearInterval(P.timer); if(!sent){ ans.querySelectorAll("button,input").forEach(x=>x.disabled=true); ans.append(el("p","crlate","Time’s up!")); } } },100);
+  }
+  function learn(q,ok){ try{ const w=q.wi!=null?WORDS[q.wi]:q.vi!=null&&VERBS[q.vi]?{verb:VERBS[q.vi],f:q.f}:null; if(!w) return;
+      boxMark(w,ok>=.5,q.kind==="type"); if(!w.verb) trickyMark(w,ok>=.5); }catch(e){} }
+  function pSent(ans){ ans.innerHTML=""; const s=el("div","crsent"); s.append(el("b",null,"Answer sent!"),el("span",null,"Wait for the others…")); ans.append(s); }
+  function pReveal(m){ clearInterval(P.timer); const b=pScreen(), w=el("div","crrev "+(m.ok===1?"ok":m.ok?"half":"bad"));
+    w.append(el("div","crbadge",m.ok===1?"✓":m.ok?"½":"✕"), el("h2",null,m.ok===1?(m.streak>=3?m.streak+" in a row!":"Correct!"):m.ok?"Almost! Watch the spelling.":(P.done[m.n]?"Not quite":"Time’s up")));
+    if(m.ok<1) w.append(el("p","crcorr","Correct: "+m.correct));
+    w.append(el("p","crpts","+"+m.pts+" points"), el("p","crplace","You are "+ord(m.rank)+" of "+m.of+" · "+m.score.toLocaleString("en")+" points"));
+    w.append(el("p","crnext",m.last?"Last question! Look at the board.":"Look at the board for the next question."));
+    b.append(w); snd(m.ok===1?"ok":"bad"); }
+  function pFinal(m){ clearInterval(P.timer); const b=pScreen(), w=el("div","crrev final");
+    w.append(pic(me,myRide(),myRt(),"crbigfig"), el("h2",null,m.rank===1?"You won the class race!":m.rank<=3?"You came "+ord(m.rank)+" of "+m.of+"!":"You came "+ord(m.rank)+" of "+m.of+"."));
+    w.append(el("p","crplace",m.score.toLocaleString("en")+" points · "+m.right+" of "+m.total+" right"));
+    const done=jget("vs6_crdone")||[]; let got=0;
+    if(!done.includes(m.rid)){ got=addCoins(Math.round(m.right*10)+(PODIUM[m.rank-1]||0)); jset("vs6_crdone",done.concat(m.rid).slice(-20)); jset("vs6_crgot",{rid:m.rid,got}); snd("coins"); }
+    else { const g=jget("vs6_crgot"); if(g && g.rid===m.rid) got=+g.got||0; }   // the result is drawn again (app switched, page reloaded): show the coins, do not pay them twice
+    if(got) w.append(el("p","crcoins","+"+got+" coins"+(m.rank<=3?" (with "+PODIUM[m.rank-1]+" for the podium)":"")));
+    if(m.wrong && m.wrong.length){ w.append(el("p","crsmall","Words to practise again:")); const ul=el("ul","crtw"); m.wrong.forEach(([a,c])=>{ const li=el("li"); li.append(el("b",null,a),el("span",null,c)); ul.appendChild(li); }); w.append(ul); }
+    else w.append(el("p","crsmall","No mistakes – perfect!"));
+    w.append(btn("primary","Back to Vocab Sprint",pLeave)); b.append(w); if(m.rank<=3){ try{ confetti(40); }catch(e){} } }
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && P && P.in && P.hello) P.hello(); });
+
+  // ================= home: tile + pop-up =================
+  let pop=null;
+  function renderJoin(){ if(!pop) return; const body=pop.querySelector(".hpbody"); body.innerHTML="";
+    const f=el("div","crjoin"); const last=jget("vs6_crjoin"), recent=last && Date.now()-last.t<ROOMLIFE;
+    const l1=el("label","crfield"); l1.append(el("span",null,"Race code")); const ci=el("input"); ci.inputMode="numeric"; ci.maxLength=7; ci.placeholder="123456"; ci.setAttribute("autocomplete","off"); ci.setAttribute("aria-label","Race code"); if(recent) ci.value=last.code; l1.append(ci);
+    const l2=el("label","crfield"); l2.append(el("span",null,"Nickname")); const ni=el("input"); ni.maxLength=12; ni.placeholder="e.g. Speedy Fox"; ni.setAttribute("autocomplete","off"); ni.setAttribute("autocorrect","off"); ni.spellcheck=false; ni.value=store("vs6_crname")||""; l2.append(ni,el("small","crhint","Don’t use your real name."));
+    const rtw=el("div","crfield"); rtw.append(el("span",null,"Race with")); const rg=el("div","crseg"); rg.setAttribute("role","radiogroup"); rg.setAttribute("aria-label","Race with");
+    const drawRt=()=>{ rg.innerHTML=""; Object.entries(RACES).forEach(([v,t])=>{ const b=btn("",t,()=>{ store("vs6_crrt",v); drawRt(); }); b.setAttribute("role","radio"); b.setAttribute("aria-checked",String(v===myRt())); rg.appendChild(b); }); };
+    drawRt(); rtw.append(rg);
+    const st=el("p","crstatus"); st.setAttribute("role","status");
+    const j=btn("primary","Join the race",()=>pJoin(ci.value,ni.value,t=>{ st.textContent=t; }));
+    ci.onkeydown=ni.onkeydown=e=>{ if(e.key==="Enter") j.click(); };
+    f.append(el("p","crlead","Your teacher shows a code on the board. Enter it with a nickname."),l1,l2,rtw,j,st); body.append(f);
+    const t=el("div","crteach");
+    if(isTeacher()){ const h=jget("vs6_crhost");
+      if(h && Date.now()-h.t<ROOMLIFE && h.phase!=="final") t.append(btn("ghost","Continue your class race ("+h.code+")",()=>{ pop.hidden=true; hostOpen(h); }));
+      t.append(btn("primary crhostbtn","Host a class race",()=>{ pop.hidden=true; jset("vs6_crhost",null); H=null; renderSetup(); openLay(hostLay()); })); }
+    else { const more=btn("crlink","I’m the teacher",()=>{ more.hidden=true; box.hidden=false; ti.focus(); });
+      const box=el("div","crunlock"); box.hidden=true; const ti=el("input"); ti.placeholder="Teacher code"; ti.setAttribute("autocomplete","off"); ti.setAttribute("autocapitalize","characters"); ti.setAttribute("aria-label","Teacher code"); ti.spellcheck=false;
+      const msg=el("p","crstatus"); const ub=btn("ghost","Unlock",()=>{ if(teacherCode(ti.value)){ store("vs6_teacher","1"); renderJoin(); toast("Teacher mode unlocked on this iPad"); } else msg.textContent="This is not the teacher code."; });
+      ti.onkeydown=e=>{ if(e.key==="Enter") ub.click(); };
+      box.append(el("p","crsmall","Enter your teacher code (your save code with all items). Your coins and items stay as they are."),ti,ub,msg); t.append(more,box); }
+    body.append(t); }
+  function openPop(){ renderJoin(); pop.hidden=false; const c=pop.querySelector(".crjoin input"); if(c && !COARSE) c.focus(); }
+  const strip=document.querySelector(".hstrip");
+  if(strip && window.makePopup){
+    pop=makePopup("hp-class","ic_trophy","Class race");
+    const tile=btn("crtile"); tile.dataset.p="class"; tile.innerHTML='<img src="img/ic_trophy.webp" alt=""><span><b>Class race</b><small>Join with a code</small></span>';
+    tile.onclick=openPop;
+    // v0.10.18: on the GitHub page the class race stays hidden until pupils can join from their own iPads (internet connection still missing)
+    if(!/github\.io$/i.test(location.hostname)) strip.appendChild(tile);
+  }
+  window.CLASSRACE={ host:()=>H, pupil:()=>P, open:openPop, hostOpen, addBots, makeQs, NET };
+}catch(e){ console.log("class race",e); } })();
+
+/* ==== js/99-menu-flow.js ==== */
+// ===== menu flow: one tap back into the last practice, "Play again" starts at once, practise the missed words,
+// the vocab test has its own page, and pages hand over to each other in one movement (View Transitions). =====
+(function(){ try{
+  const $=id=>document.getElementById(id), root=document.documentElement;
+  const calm=()=>document.body.classList.contains("focus")||matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const now=()=>(document.querySelector("main > section:not(.hidden)")||{}).id;
+
+  // ---------- 1) page changes: the race picture travels along, the contents slide, the paper stays ----------
+  // Browsers without View Transitions (iPadOS before 18) keep the sheet slide from js "v09 transitions".
+  let vt=null;
+  window.flow=function(fn,back){
+    if(!document.startViewTransition || calm() || document.hidden) return fn();
+    root.classList.add("vt"); root.classList.toggle("vt-back",!!back); window.VTON=true;
+    const t=vt=document.startViewTransition(()=>{ try{ fn(); }catch(e){ console.error("flow",e); } });
+    const end=()=>{ if(vt!==t) return; vt=null; window.VTON=false; root.classList.remove("vt","vt-back"); };
+    t.ready.catch(()=>{}); t.updateCallbackDone.catch(()=>{}); t.finished.then(end,end); };
+  const wrap=(id,back,before)=>{ const b=$(id), f=b&&b.onclick; if(!f) return; b.onclick=function(e){ if(before) before(); window.flow(()=>f.call(b,e),back); }; };
+  const voice=()=>{ if(topic==="listen") try{ primeSpeech(); }catch(e){} };   // speech must be unlocked inside the tap itself
+
+  // ---------- 2) start again, practise what went wrong ----------
+  let PR=null, again=()=>start(false);
+  const tw0=trickyWords; trickyWords=function(){ return PR?PR.slice():tw0.apply(this,arguments); };
+  const vs0=verbSel; verbSel=function(){ return PR?PR.slice():vs0.apply(this,arguments); };
+  const go=fn=>{ voice(); window.flow(()=>{ renderShelf(); pickFox(); trackMode(null); fn(); if(now()!=="play") show(topic==="test"?"tset":"start"); }); };
+  const plain=tr=>{ window.PRACT=false; again=()=>plain(tr && trickyWords().length>0); start(tr); };
+  $("go").onclick=()=>plain(false); $("tricky").onclick=()=>plain(true);
+  $("again").onclick=()=>go(()=>again());
+  $("change").onclick=()=>window.flow(()=>{ renderShelf(); pickFox(); trackMode(null); show(topic==="test"?"tset":"start"); },true);
+  const MIN=8;   // a race with two or three words is over before it starts: fill up with other words that need practice
+  const fill=(list,more,key)=>{ const seen=new Set(list.map(key)); for(const w of more){ if(list.length>=MIN) break; if(!seen.has(key(w))){ seen.add(key(w)); list.push(w); } } return list; };
+  const todo=()=>{ const en=new Set((retried ? still.map(a=>a[0]).concat((window.MISS_REST||[]).map(w=>w.en)) : wrong.map(a=>a[0]))); return missed.concat(window.MISS_REST||[]).filter((w,k,a)=>en.has(w.en) && a.indexOf(w)===k); };
+  function practise(ws){ const verbs=!!ws[0].verb; let list;
+    if(verbs){ const seen=[]; ws.forEach(w=>{ if(!seen.includes(w.verb)) seen.push(w.verb); }); list=fill(seen,shuffle(vs0()||[]),v=>v.inf); }
+    else { const S=selection(); list=fill(ws.slice(),tw0().concat(S?shuffle(S.cur):[]),tkey); }
+    PR=list; window.PRACT=true; try{ start(!verbs); }finally{ PR=null; } }
+  $("practm").onclick=()=>{ const ws=todo(); if(ws.length) go(()=>{ again=()=>plain(false); practise(ws); }); };
+  const se=showEnd; showEnd=function(){ const r=se.apply(this,arguments); try{ const n=todo().length; $("practm").hidden=!n; $("practm").textContent=n===1?"Practise this word":"Practise these words"; $("end").classList.toggle("allok",!todo().length); }catch(e){ $("practm").hidden=true; } return r; };
+
+  // ---------- 3) home: one tap back into the last practice (in the race chosen on the picture) ----------
+  const TOPN={vocab:"Vocabulary",verbs:"Irregular verbs",listen:"Listen & spell"}, KEYS=Object.keys(LV);
+  const last=()=>{ try{ const o=JSON.parse(store("vs6_last")||"null"); return o && TOPN[o.p] && LV[o.l] && o.pg>=201 && o.pg<=231 ? o : null; }catch(e){ return null; } };
+  const unitOf=pg=>Math.max(...WORDS.filter(w=>w.vp<=pg).map(w=>w.b));
+  const wrapEl=document.querySelector("#pick .rcwrap"), cb=document.createElement("button");
+  cb.type="button"; cb.id="contgo"; cb.hidden=true;
+  cb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3C8.9 3.9 8 4.4 8 5.2z" fill="currentColor"/></svg><span><b>Continue</b><small></small></span>';
+  if(wrapEl) wrapEl.appendChild(cb);
+  const contUpd=()=>{ const o=last(); cb.hidden=!o; if(o) cb.querySelector("small").textContent=TOPN[o.p]+" · "+(o.p==="verbs"?(VFORMS[o.vf]||VFORMS[vform]).name:"Unit "+unitOf(o.pg))+" · "+LV[o.l].name; };
+  cb.onclick=()=>{ const o=last(); if(!o) return; if(o.p==="listen") try{ primeSpeech(); }catch(e){}
+    window.flow(()=>{ topic=o.p; store("vs6_topic",topic);
+      if(o.p==="verbs" && VFORMS[o.vf]){ const b=[...document.querySelectorAll("#vforms button")][Object.keys(VFORMS).indexOf(o.vf)]; if(b) b.click(); }
+      const lb=[...document.querySelectorAll("#levels button")][KEYS.indexOf(o.l)]; if(lb) lb.click();
+      const pi=$("page"); pi.value=o.pg; pi.dispatchEvent(new Event("input",{bubbles:true})); applyTopic();
+      if($("go").disabled) show("start"); else { plain(false); if(now()!=="play") show("start"); } }); };
+  const sh=show; show=function(id){ const r=sh.apply(this,arguments); if(id==="pick") contUpd(); return r; };
+  contUpd();
+
+  // ---------- 4) the same movement on every way through the menus ----------
+  $("tsback").onclick=()=>show("pick");
+  const ut=updTestPick; updTestPick=function(){ const r=ut.apply(this,arguments), b=$("tstart"); b.textContent=!b.disabled?"Start the test":(tFrom||tTo)?"Choose other pages":"Choose a unit first"; return r; }; updTestPick();
+  $("doquit").addEventListener("click",()=>{ if(topic==="test") show("tset"); });
+  ["back","again2","tsback","tback","shback","doquit"].forEach(id=>wrap(id,true));
+  ["tstart","tagain"].forEach(id=>wrap(id,false));
+  ["go","tricky"].forEach(id=>wrap(id,false,voice));
+  wrap("tpract",false);
+  document.querySelectorAll(".coinpill").forEach(p=>{ const f=p.onclick; if(f) p.onclick=e=>{ if(now()==="shop") return; window.flow(()=>f.call(p,e)); }; });
+}catch(e){ console.log("menu flow",e); } })();
+
+/* ==== js/100-engine-intro.js ==== */
+// ===== The Rive engine plays its own logo once, on the first race after loading the page (about 2 seconds).
+// Until it is over nothing else is drawn (body.rvintro) and the countdown waits, so the logo never mixes with the race. =====
+(function(){ try{
+  const $=id=>document.getElementById(id), LOAD_MAX=7000, PLAY_MAX=4000;
+  let seen=false;
+  const t2=document.createElement("canvas"); t2.width=16; t2.height=4; const g=t2.getContext("2d",{willReadFrequently:true});
+  // "black" while the logo plays, "drawn" when the scenery is there, "" when the picture cannot be read
+  function look(c){ try{ g.clearRect(0,0,16,4); g.drawImage(c,0,0,16,4); const p=g.getImageData(0,0,16,4).data; let op=0,dark=0;
+      for(let k=0;k<p.length;k+=4) if(p[k+3]>200){ op++; if(p[k]<24&&p[k+1]<24&&p[k+2]<24) dark++; }
+      return op<60?"":dark>50?"black":"drawn"; }catch(e){ return ""; } }
+  function intro(done){
+    if(seen || document.body.classList.contains("th-horse") || !window.RVLOAD) return done();
+    const id=runId, B=document.body; B.classList.add("rvintro"); let failed=false, ready=0, t0=performance.now(), tp=0, black=false, drawn=0;
+    const lent=["rv","pp"].filter(k=>!B.classList.contains(k)); B.classList.add(...lent);   // the track has its final size from the start
+    const giveBack=()=>{ if(!tp) B.classList.remove(...lent); };
+    Promise.resolve(RVLOAD()).then(r=>{ if(r) ready=performance.now(); else failed=true; });
+    (function step(){
+      if(id!==runId || $("play").classList.contains("hidden")){ giveBack(); B.classList.remove("rvintro"); return; }   // race left meanwhile
+      const now=performance.now(), c=document.querySelector("#trk canvas.rvc");
+      if(c && ready){ const s=look(c); if(!tp && (s || now-ready>800)) tp=now; if(s==="black"){ black=true; drawn=0; } else if(s==="drawn") drawn++; }
+      const over=tp && ((drawn>2 && (black || now-tp>500)) || now-tp>PLAY_MAX);
+      if(over) seen=true;
+      if(over || failed || (!tp && now-t0>LOAD_MAX)){ giveBack(); B.classList.remove("rvintro"); B.classList.add("rvout"); setTimeout(()=>B.classList.remove("rvout"),600); done(); return; }
+      requestAnimationFrame(step); })(); }
+  const cd=countdown; countdown=function(done){ const a=arguments; setKb(false); sheetClose(); cancelAnimationFrame(raf); $("card").hidden=true; $("msg").textContent=""; $("ans").innerHTML=""; trackMode("ready");
+    intro(()=>cd.apply(this,a)); };
+}catch(e){ console.log("engine intro",e); } })();
+
+/* ==== js/101-animal-rides.js ==== */
+// ===== v0.10.5: animal rides Unicorn, Turtle, Snail – paper pictures with two motion poses, like the horse.
+// img/ride_<id>_<figure>.webp = pose A, ..._b.webp = pose B (same frame). In the race both pictures sit in the player's
+// slot and swap (css/54); the unicorn gallops, the turtle plods, the snail crawls. Shop preview, unit runner and the
+// class race board use the same pictures (js/32, js/90, js/99-class-race-board). v0.10.6: rainbow trail for the unicorn.
+// v0.10.8: Baby elephant. =====
+window.ANIRIDES={unicorn:1,turtle:1,snail:1,elephant:1};
+(function(){ try{
+  Object.keys(ANIRIDES).forEach(id=>{ if(!PRIDES.includes(id)) PRIDES.push(id); });
+  // v0.10.8: Baby elephant (new ride, 5,000 coins, after the Ostrich); its save-code slot is the old Headphones slot (js/08)
+  if(!SHOP.ride.some(r=>r[0]==="elephant")){ const k=SHOP.ride.findIndex(r=>r[0]==="ostrich"); SHOP.ride.splice(k<0?SHOP.ride.length:k+1,0,["elephant","Baby elephant",5000]); }
+  function put(){ try{ const el=document.getElementById("runner"); if(!el) return;
+      const on=!!(window.prideOn&&prideOn()&&ANIRIDES[EQ.ride]);
+      document.body.classList.toggle("pani",on);
+      // v0.10.9: seated paper vehicles get bigger pictures (css/54); on these four the figure stands
+      // v0.10.10: new Magic broom picture (riding pose, no lever) – for now only the fox has it
+      document.body.classList.toggle("pbroom",!!(window.prideOn&&prideOn()&&EQ.ride==="broom"&&me==="fox"));
+      document.body.classList.toggle("pseat",!!(window.prideOn&&prideOn()&&!ANIRIDES[EQ.ride]&&!["skate","hover","carpet"].includes(EQ.ride)));
+      Object.keys(ANIRIDES).forEach(id=>document.body.classList.toggle("pani-"+id,on&&EQ.ride===id));
+      ["skate","hover","carpet","broom"].forEach(id=>document.body.classList.toggle("pr-"+id,!!(window.prideOn&&prideOn()&&EQ.ride===id)));   // v0.10.17: standing rides
+      let b=el.querySelector("img.prideb");
+      if(!on){ if(b) b.remove(); el.querySelectorAll(".unirb,.unihorn").forEach(x=>x.remove()); return; }
+      if(!b){ b=document.createElement("img"); b.className="prideb"; b.alt=""; b.decoding="async"; el.appendChild(b); }
+      // the unicorn gets a rainbow trail and a twinkling horn (css/55)
+      const uni=EQ.ride==="unicorn"; let rb=el.querySelector(".unirb"), hn=el.querySelector(".unihorn");
+      if(uni&&!rb){ rb=document.createElement("span"); rb.className="unirb"; rb.setAttribute("aria-hidden","true"); rb.append(document.createElement("i")); el.appendChild(rb);
+        hn=document.createElement("span"); hn.className="unihorn"; hn.setAttribute("aria-hidden","true"); el.appendChild(hn); }
+      if(!uni){ if(rb) rb.remove(); if(hn) hn.remove(); }
+      const src="img/ride_"+EQ.ride+"_"+me+"_b.webp"; if(b.getAttribute("src")!==src && b.getAttribute("data-osrc")!==src){ b.removeAttribute("data-osrc"); b.setAttribute("src",src); }
+    }catch(e){} }
+  const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
+  new MutationObserver(put).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  put();
+}catch(e){ console.log("v0.10.5 animal rides",e); } })();
+
+/* ==== js/101-design-pass.js ==== */
+// ===== design pass: the test page shows its words and the last marks, the daily bonus sits in the page instead of covering it,
+// the shop shows "how far am I" as a bar =====
+(function(){ try{
+  const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // ---------- 1) vocab test: the words of the chosen pages, and the last marks on the note ----------
+  const HK="vs6_testlog", log=()=>{ try{ const L=JSON.parse(store(HK)||"[]"); return Array.isArray(L)?L:[]; }catch(e){ return []; } };
+  const peek=document.createElement("div"); peek.className="tpeek"; peek.id="tpeek"; $("testpick").appendChild(peek);
+  const marks=document.createElement("div"); marks.className="tmarks"; marks.hidden=true; document.querySelector("#tset .tnote").appendChild(marks);
+  const drawPeek=()=>{ const R=tRange(), P=testPool(), ok=P&&P.length>=10; peek.classList.toggle("empty",!ok);
+    if(!ok){ peek.innerHTML='<p>Choose a unit or type your pages. The words for your test show up here, so you can look at them once more.</p>'; return; }
+    const pg=R[0]===R[1]?"page "+R[0]:"pages "+R[0]+"–"+R[1];
+    peek.innerHTML='<div class="tph"><b>'+P.length+' words on '+pg+'</b><span>10 of them are in your test.</span></div><ul tabindex="0" aria-label="Words on '+pg+'">'+P.map(w=>'<li><b>'+esc(disp(w.en))+'</b><span>'+esc(w.de)+'</span></li>').join("")+'</ul>'; };
+  const drawMarks=()=>{ const L=log().slice(-4).reverse(); marks.hidden=!L.length;
+    marks.innerHTML=L.length?'<b>Your last tests</b><div>'+L.map(x=>'<span class="g'+(parseInt(x.g)||6)+'"><b>'+esc(x.g)+'</b><small>p. '+(x.a===x.b?x.a:x.a+"–"+x.b)+'</small></span>').join("")+'</div>':""; };
+  const up=updTestPick; updTestPick=function(){ const r=up.apply(this,arguments); drawPeek(); return r; }; drawPeek(); drawMarks();
+  const hi=handIn; handIn=function(){ const open=T&&!T.done, R=tRange(), r=hi.apply(this,arguments);
+    try{ if(open && T.done && R){ const L=log(); L.push({g:$("tgrade").textContent,a:R[0],b:R[1],ts:Date.now()}); store(HK,JSON.stringify(L.slice(-8))); drawMarks(); } }catch(e){} return r; };
+  // ---------- 2) first round of the day: the line on the result page is the prize ticket, nothing covers the page ----------
+  let gt=0;
+  giftPop=function(db,delay){ clearTimeout(gt); const find=()=>[document.querySelector("#coinsgot .daily"),$("tcoins")].find(e=>e&&e.getClientRects().length);
+    gt=setTimeout(()=>{ renderDays(); const el=find(); if(!el || document.body.classList.contains("focus")) return;
+      el.classList.remove("giftin"); void el.offsetWidth; el.classList.add("giftin"); try{ sfx.medal(); }catch(e){} },Math.min(delay||0,1500)); };
+  // ---------- 3) shop: a bar instead of "1,379 more coins needed" under every item ----------
+  const rs=renderShop; renderShop=function(){ const r=rs.apply(this,arguments); const g=$("shopgrid"); g.dataset.tab=shopTab;
+    g.querySelectorAll(".need").forEach(n=>{ const miss=+n.textContent.replace(/[^0-9]/g,""); if(!miss) return; const pc=Math.floor(COINS/(COINS+miss)*100);
+      n.setAttribute("role","img"); n.setAttribute("aria-label",miss.toLocaleString("en")+" more coins needed"); n.innerHTML='<i style="width:'+pc+'%"></i>'; });
+    return r; };
+}catch(e){ console.log("design pass",e); } })();
+
+/* ==== js/102-ride-fx.js ==== */
+// ===== v0.10.11: special streak effects for Magic broom, Flying carpet, UFO and Rocket (css/56).
+// They only show while the streak burns (.trk.fire). The effect box .rfx gets the size and place of the ride picture. =====
+(function(){ try{
+  const FX={broom:{x:6,b:30,parts:["tr"],front:["tw"]}, carpet:{x:9,b:14,parts:["tr"],front:["tw"]},
+            ufo:{x:4,b:24,parts:["beam","tr"],front:["tw"]}, rocket:{x:0,b:0,parts:["kfl"],always:1}};   // v0.10.12: UFO without the light row; rocket = kart flame (always), blue in a streak
+  function box(){ try{ const el=document.getElementById("runner"), im=el&&el.querySelector("img.prideimg"); if(!im) return;
+      el.querySelectorAll(".rfx").forEach(fx=>{ fx.style.left=(im.offsetLeft-im.offsetWidth/2)+"px";   /* the picture is centred with translateX(-50%) */
+        fx.style.top=im.offsetTop+"px"; fx.style.width=im.offsetWidth+"px"; fx.style.height=im.offsetHeight+"px"; fx.style.setProperty("--w",im.offsetWidth+"px"); }); }catch(e){} }
+  function put(){ try{ const el=document.getElementById("runner"); if(!el) return;
+      const id=(window.prideOn&&prideOn())?EQ.ride:"", c=FX[id];
+      document.body.classList.toggle("pfx",!!c); Object.keys(FX).forEach(k=>document.body.classList.toggle("pfx-"+k,k===id&&!!c));
+      const fx=el.querySelector(".rfx");
+      if(!c){ el.querySelectorAll(".rfx").forEach(x=>x.remove()); return; }
+      if(!fx||fx.dataset.id!==id){ el.querySelectorAll(".rfx").forEach(x=>x.remove());
+        [[c.parts,"rfx"],[c.front||[],"rfx front"]].forEach(([parts,cls])=>{ if(!parts.length) return;
+          const f=document.createElement("span"); f.className=cls+(c.always&&cls==="rfx"?" always":""); f.dataset.id=id; f.setAttribute("aria-hidden","true");
+          parts.forEach(p=>{ const i=document.createElement("i"); i.className=p; f.appendChild(i); });
+          f.style.setProperty("--fx-x",c.x+"%"); f.style.setProperty("--fx-b",c.b+"%"); el.appendChild(f); });
+        const im=el.querySelector("img.prideimg"); if(im) im.addEventListener("load",box); }
+      box(); }catch(e){} }
+  // v0.10.12: shop preview – the rocket gets its kart flame too (the flame in the picture was removed)
+  const rsv=rideSVG; rideSVG=function(id){ const r=rsv.apply(this,arguments);
+    return id==="rocket"&&typeof r==="string"?'<image href="img/fx_fire0.webp" x="-25.4" y="42.4" width="62.6" height="40" preserveAspectRatio="xMaxYMid meet"/>'+r:r; };
+  const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
+  new MutationObserver(put).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  window.addEventListener("resize",box);
+  const t=document.getElementById("trk"); if(t) new MutationObserver(box).observe(t,{attributes:true,attributeFilter:["class"]});
+  put();
+}catch(e){ console.log("v0.10.11 ride fx",e); } })();

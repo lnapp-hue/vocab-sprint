@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vocab Sprint</title>
+<meta name="claude:search" content="A paper-craft vocabulary racing game for an English class in year 6: pupils answer vocabulary and irregular-verb questions to make their character sprint, drive or gallop against rivals. It has a vocab test, a listening and spelling mode, a shop with rides and outfits, and a class race where the whole class answers the same questions while the teacher's screen shows the race. Similar to a quiz race game.">
 <!-- home screen app: name, icon, full screen (the game keeps its own storage counter there) -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/app_icon_180.png">
@@ -13,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Vocab Sprint">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#3478d6">
-<link rel="stylesheet" href="game.css?v=b70663cef8">
+<link rel="stylesheet" href="game.css?v=d12cb689f2">
 </head>
 <body>
 <div id="worldbg" aria-hidden="true"></div>
@@ -50,12 +51,6 @@
     <button type="button" role="radio" data-p="verbs"><span aria-hidden="true">🔁</span><b>Irregular verbs</b><small>Simple past &amp; present perfect</small></button>
     <button type="button" role="radio" data-p="listen"><span aria-hidden="true">🎧</span><b>Listen &amp; spell</b><small>Hear the words and write them</small></button>
     <button type="button" role="radio" data-p="test"><span aria-hidden="true">📝</span><b>Vocab test</b><small>10 words from the pages you choose</small></button>
-  </div>
-  <div id="testpick" class="test-only">
-    <h2 class="pickh">Which pages are in your test?</h2>
-    <div class="prange"><label>From p. <input id="tfrom" type="number" inputmode="numeric" min="201" max="231" placeholder="210"></label><span>to</span><label>p. <input id="tto" type="number" inputmode="numeric" min="201" max="231" placeholder="212"></label></div>
-    <p class="pageinfo" id="trinfo"></p>
-    <button class="primary" id="tstart" type="button">Start the test</button>
   </div>
   <h2 class="pickh race-only">Choose your race</h2>
   <div class="picks race-only">
@@ -146,6 +141,18 @@
   <p class="hint" id="shopnote"></p>
   <div class="shopgrid" id="shopgrid"></div>
 </section>
+<section id="tset" class="hidden">
+  <div class="setbar"><button class="iconbtn" id="tsback" aria-label="Back">←</button><div class="settitle"><b>Vocab test</b><span class="sub">Year 6</span></div><button class="coinpill" type="button" aria-label="Coins – open the shop"><span aria-hidden="true">🪙</span><b>0</b></button></div>
+  <div class="tcols">
+    <div class="tnote"><img src="img/ic_test.webp" alt=""><ul><li><b>10 words</b> from your pages</li><li>Write them in <b>English</b></li><li>You have <b>5 minutes</b></li></ul></div>
+    <div id="testpick">
+      <h2 class="pickh">Which pages are in your test?</h2>
+      <div class="prange"><label>From p. <input id="tfrom" type="number" inputmode="numeric" min="201" max="231" placeholder="210"></label><span>to</span><label>p. <input id="tto" type="number" inputmode="numeric" min="201" max="231" placeholder="212"></label></div>
+      <p class="pageinfo" id="trinfo"></p>
+    </div>
+  </div>
+  <div class="foot endbtns"><button class="primary" id="tstart" type="button">Start the test</button></div>
+</section>
 <section id="test" class="hidden">
   <div class="setbar"><button class="iconbtn" id="tquit" aria-label="Stop the test">✕</button><div><h2 class="sh">Vocab test</h2><p class="sub" id="tsub"></p></div><div class="tclock" id="tclock" aria-live="off">5:00</div></div>
   <div id="tsheet">
@@ -160,20 +167,27 @@
   </div>
 </section>
 <section id="end" class="hidden result">
+  <div class="ecols">
+  <div class="ecol-a">
   <div class="who" id="who"></div>
   <div class="podium" id="podium"></div>
   <div class="endhead"><div id="emedal"></div><div class="tier" id="tier"></div></div>
+  <div class="next" id="next"></div>
+  </div>
+  <div class="ecol-b">
   <p class="coinsgot" id="coinsgot"></p>
   <div class="tiles"><div class="tile t-pts"><span>Points</span><b id="total">0</b></div><div class="tile t-acc"><span>Correct</span><b id="acc"></b></div><div class="tile t-race"><span>Race</span><b id="place"></b></div></div>
   <p id="sum"></p>
-  <div class="next" id="next"></div>
   <ul class="miss" id="miss"></ul>
-  <div class="foot endbtns"><button class="primary" id="again">Play again</button><button class="ghost" id="again2">Change race</button></div>
+  <button class="ghost" id="practm" type="button" hidden>Practise these words</button>
+  </div>
+  </div>
+  <div class="foot endbtns"><button class="primary" id="again">Play again</button><div class="footrow"><button class="ghost" id="again2">Back to menu</button><button class="ghost" id="change">Change unit or level</button></div></div>
 </section>
 
 </main>
 <div class="sheet" id="sheet" aria-live="polite"><div class="sh-in"><div class="sh-ic" id="shic" aria-hidden="true"></div><div class="sh-tx"><b id="sht"></b><span id="msg"></span></div></div></div>
 <div class="modal hidden" id="quitm" role="dialog" aria-modal="true" aria-labelledby="qt"><div class="mbox"><b id="qt">Quit the race?</b><p>Your points from this race will be lost.</p><button class="primary" id="keep">Keep racing</button><button class="ghost" id="doquit">Quit</button></div></div>
-<script src="game.js?v=5972fdc8cb"></script>
+<script src="game.js?v=dfe3dd7648"></script>
 </body>
 </html>

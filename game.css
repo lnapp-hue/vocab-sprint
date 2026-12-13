@@ -1685,9 +1685,10 @@ body.focus .tr-press{scale:.97}
 body section{animation:none}
 
 /* ==== css/47-horse-race.css ==== */
+/* v0.10.10: horse pictures rebuilt – horse 0.87 x relative to the rider; height 103 % = rider 1.12 x, horse a little smaller than before */
 /* v0.8: horse race with paper horses (same frame as the paper karts). The wrapper moves, the two pictures swap. */
 .horsewrap{display:none}
-body.rv.pp.th-phorse .trk .horsewrap{display:block;position:absolute;left:50%;bottom:-5%;height:94%;z-index:3;pointer-events:none;transform:translateX(-50%);transform-origin:30% 100%;animation:hgallop .44s ease-in-out infinite alternate}
+body.rv.pp.th-phorse .trk .horsewrap{display:block;position:absolute;left:50%;bottom:-5%;height:103%;z-index:3;pointer-events:none;transform:translateX(-50%);transform-origin:30% 100%;animation:hgallop .44s ease-in-out infinite alternate}
 .horsewrap .horseimg{display:block;height:100%;width:auto;max-width:none}
 .horsewrap .hb{position:absolute;left:0;top:0;opacity:0}
 body.rv.pp.th-phorse.kartride .trk #runner .horsewrap{display:none}
@@ -2024,3 +2025,647 @@ body.norivals #trk #o1,body.norivals #trk #o2,body.norivals .trk .hare{visibilit
 .v3vol input{flex:0 1 48%;min-width:110px;accent-color:#2862e0;height:28px}
 .v3vol.off{opacity:.45}
 @media (max-width:480px){.v3pair{grid-template-columns:1fr}.v3vol>span{flex:0 0 auto}.v3vol input{flex:1}}
+
+/* ==== css/53-class-race.css ==== */
+/* ===== v0.10: Class race (js/99-class-race.js, js/99-class-race-board.js) – board for the projector and the pupils' screen.
+   Same paper look as the home pop-ups; the sheet stays light paper in dark mode. ===== */
+body.cron main{display:none!important}
+.crlay{position:fixed;inset:0;z-index:80;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:16px max(12px,env(safe-area-inset-left,0px)) 28px}
+.crlay[hidden]{display:none!important}
+.crsheet{position:relative;width:min(620px,100%);margin:auto 0;padding:14px 18px 22px;border-radius:18px;color:#2b2233;
+  background-color:#fbf3e0;background-image:var(--grain);box-shadow:0 0 0 2.5px #2b2233,0 20px 40px -12px rgba(0,0,0,.45)}
+.crsheet.wide{width:min(1500px,100%);min-height:calc(100vh - 44px);display:flex;flex-direction:column}
+.crsheet.wide.setup{width:min(760px,100%);min-height:0}
+.crsheet::before{content:"";position:absolute;left:50%;top:-9px;width:80px;height:18px;margin-left:-40px;background:rgba(255,248,220,.85);rotate:-2deg;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.crhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:12px;border-bottom:2px dashed #e2d6c2}
+.crtitle{font:900 1.45rem/1.1 Nunito,sans-serif;color:#2b2233}
+.crsp{flex:1}
+.crcodepill{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border-radius:999px;background:#fffdf6;border:2px solid #e2d6c2;font:900 1.15rem Nunito,sans-serif;letter-spacing:.04em}
+.crcodepill small{font:800 .78rem Nunito,sans-serif;color:#6e6356;letter-spacing:0}
+.crnum,.crme{font:800 1rem Nunito,sans-serif;color:#6e6356}
+.crme{padding:3px 10px;border-radius:999px;background:#e8f0ff;color:#1f4fc0}
+.crx{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #e2d6c2;background:#fffdf6;color:#2b2233;font:900 .95rem Nunito,sans-serif}
+.crbody{flex:1;display:flex;flex-direction:column;gap:14px}
+.crh2{margin:0;font:900 1.25rem/1.2 Nunito,sans-serif;color:#2b2233}
+.crcard{padding:14px 16px;border-radius:16px;background:#fffdf6;border:2px solid #e2d6c2;display:flex;flex-direction:column;gap:12px}
+.crcard h3{margin:0;font:900 1.1rem Nunito,sans-serif;color:#2b2233}
+.crrow{display:flex;flex-direction:column;gap:6px}
+.crlab{font:800 .9rem Nunito,sans-serif;color:#6e6356}
+.crseg{display:flex;flex-wrap:wrap;gap:6px}
+.crseg button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #e2d6c2;border-bottom-width:4px;background:#fff;color:#2b2233;font:900 .98rem Nunito,sans-serif}
+.crseg button[aria-checked="true"]{background:#2862e0;border-color:#1a46b0;color:#fff}
+.crinfo{margin:0;font:700 .92rem/1.35 Nunito,sans-serif;color:#4c4357}.crinfo.bad{color:#b3261e}
+.crgo{align-self:flex-start;min-width:220px}
+.crnote{padding:10px 14px;border-radius:12px;background:#fff6d6;border:2px dashed #e7c75a;font:700 .92rem/1.4 Nunito,sans-serif;color:#4c3d10}
+.crlink{align-self:center;min-height:36px;padding:4px 8px;background:none!important;border:0!important;box-shadow:none!important;color:#1f4fc0;font:800 .92rem Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.crbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:auto}
+.crbtns button{min-width:170px}
+.crempty{margin:0;font:700 .95rem/1.4 Nunito,sans-serif;color:#6e6356}
+/* ---- lobby ---- */
+.crjoinbox{display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;padding:16px 20px;border-radius:18px;background:#fffdf6;border:2px solid #e2d6c2}
+.crhow{display:flex;flex-direction:column;gap:2px;font:800 1.05rem Nunito,sans-serif;color:#6e6356}.crhow b{font:900 1.45rem Nunito,sans-serif;color:#2b2233}
+.crbig{grid-row:span 2;display:flex;flex-direction:column;align-items:center;padding:8px 22px;border-radius:16px;background:#2b2233;color:#ffd23f}
+.crbig small{font:900 .9rem Nunito,sans-serif;color:#fff;opacity:.8;letter-spacing:.08em;text-transform:uppercase}
+.crbig b{font:900 clamp(2.8rem,7vw,5.4rem)/1 Nunito,sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.crsum{font:800 .95rem Nunito,sans-serif;color:#4c4357}
+.crgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start}
+.crpl{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:8px 6px 6px;border-radius:14px;background:#fff;border:2px solid #e2d6c2;color:#2b2233;font:900 .95rem/1.1 Nunito,sans-serif;animation:crin .35s ease-out both}
+.crpl img{height:62px;width:auto;max-width:100%;object-fit:contain}
+.crpl span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes crin{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+.crnick{grid-column:1;font:900 1.05rem Nunito,sans-serif;color:#b3261e}
+/* pages from–to in the teacher's settings */
+.crpages{display:flex;flex-wrap:wrap;gap:10px}
+.crpg{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:12px;border:2px solid #e2d6c2;background:#fff}
+.crpg small{font:800 .9rem Nunito,sans-serif;color:#6e6356;margin-right:4px}
+.crpg b{min-width:3ch;text-align:center;font:900 1.25rem Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.crpg button{flex:none;width:44px;min-height:44px;padding:0;border-radius:10px;border:2px solid #e2d6c2;background:#fffdf6;color:#2b2233;font:900 1.3rem/1 Nunito,sans-serif}
+/* ---- race track on the board: Rive draws scenery + up to 3 runners; HTML layers and pictures do the rest (and stand in until Rive is ready) ---- */
+.crtrk{--fh:clamp(64px,13vh,124px);position:relative;height:clamp(240px,46vh,470px);flex:none;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2.5px #2b2233;background:#bfe0ef}
+.crrvc{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
+.crtrk.rvon .crrvc{opacity:1}
+.crback,.crroad,.crfore{position:absolute;left:0;right:0;background-repeat:repeat-x;background-size:auto 100%;will-change:background-position}
+.crback{top:0;height:54.6%}
+.crroad{bottom:0;height:48.5%}
+.crfore{bottom:-10%;height:66%;z-index:40;pointer-events:none}
+.crtrk.rvon .crback,.crtrk.rvon .crroad{visibility:hidden}
+.crlanes{position:absolute;inset:0}
+.crrun{position:absolute;left:calc(var(--x,0)*100%);bottom:calc(3% + var(--ln,0)*9.5%);transform:translateX(-50%);transition:left 1.6s cubic-bezier(.3,.9,.3,1);display:flex;flex-direction:column;align-items:center}
+.crrun.enter{transition:none}
+.crrun.leave{transition:left 1.1s ease-in,opacity 1.1s;opacity:0}
+.crtag{margin-bottom:2px;padding:1px 8px;border-radius:999px;background:#fffdf6;box-shadow:0 0 0 1.5px #2b2233;font:900 .8rem/1.3 Nunito,sans-serif;color:#2b2233;white-space:nowrap}
+.crrun.lead .crtag{background:#ffd23f}
+/* figures (no translateX in these animations: the wrapper centres them) */
+.crfg{position:relative;height:var(--fh);aspect-ratio:1;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px rgba(40,25,10,.3))}
+.crfg img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0}
+.crfg[data-k="run"]{animation:crrunbob .16s ease-in-out infinite alternate;animation-delay:var(--d)}
+.crfg[data-k="run"] .fa{animation:hfa .32s steps(1,end) infinite;animation-delay:var(--d)}
+.crfg[data-k="run"] .fb{animation:hfb .32s steps(1,end) infinite;animation-delay:var(--d)}
+.crfg[data-k="run"][data-c="frog"]{animation-name:crhop;animation-duration:.4s}
+.crfg[data-k="run"][data-c="frog"] .fa,.crfg[data-k="run"][data-c="frog"] .fb{animation-duration:.8s}
+.crfg[data-k="run"][data-c="cat"] img,.crfg[data-k="run"][data-c="frog"] img{height:86%}
+.crfg[data-k="horse"]{height:calc(var(--fh)*1.15);aspect-ratio:1.3;animation:crgallop .44s ease-in-out infinite alternate;animation-delay:var(--d)}
+.crfg[data-k="horse"] .fa{animation:hfa .44s steps(1,end) infinite;animation-delay:var(--d)}
+.crfg[data-k="horse"] .fb{animation:hfb .44s steps(1,end) infinite;animation-delay:var(--d)}
+.crfg[data-k="car"]{height:calc(var(--fh)*.78);aspect-ratio:1.6;animation:crkart .34s ease-in-out infinite alternate;animation-delay:var(--d)}
+.crfg[data-k="car"]::after{content:"";position:absolute;left:-12%;bottom:2%;width:28%;height:26%;border-radius:50%;background:radial-gradient(circle at 60% 60%,rgba(255,253,246,.85) 0 35%,transparent 36%),radial-gradient(circle at 25% 40%,rgba(255,253,246,.7) 0 26%,transparent 27%);animation:kdust .5s linear infinite}
+.crfg[data-k="ride"]{height:calc(var(--fh)*1.05);aspect-ratio:1.1;animation:crkart .3s ease-in-out infinite alternate;animation-delay:var(--d)}
+.crfg[data-k="fly"]{height:calc(var(--fh)*1.05);aspect-ratio:1.1;animation:crfloat 1.1s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes crrunbob{from{transform:translateY(0) rotate(1deg) scaleY(.97)}to{transform:translateY(-6%) rotate(-2deg) scaleY(1.02)}}
+@keyframes crhop{0%{transform:translateY(0)}50%{transform:translateY(-22%) rotate(-4deg)}100%{transform:translateY(0)}}
+@keyframes crgallop{from{transform:translateY(0) rotate(1deg)}to{transform:translateY(-3.5%) rotate(-1.4deg)}}
+@keyframes crkart{from{transform:translateY(0) rotate(0)}to{transform:translateY(-3%) rotate(-.6deg)}}
+@keyframes crfloat{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-12%) rotate(1.5deg)}}
+.crtrk.still .crfg,.crtrk.still .crfg img,.crtrk.still .crfg::after{animation-play-state:paused}
+.crwait .crfg{--fh:150px;margin:6px auto}
+@media (prefers-reduced-motion:reduce){.crfg,.crfg img,.crfg::after{animation:none!important}.crfg .fb{opacity:0}}
+/* Rive draws this figure: the HTML pictures go away completely (visibility, because the pose animation changes opacity) */
+.crfg.rv,.crfg.rv img,.crpodfig.rv .crpodpic{animation:none!important;visibility:hidden}
+.crfg.rv{filter:none}
+/* ---- question card under the track ---- */
+.crq{display:flex;flex-direction:column;gap:10px;padding:14px 18px;border-radius:16px;background:#fffdf6;border:2px solid #e2d6c2}
+.crqtag{display:flex;justify-content:space-between;align-items:center;font:900 1rem Nunito,sans-serif;color:#6e6356}.crqtag b{color:#2b2233}
+.crbar{height:12px;border-radius:999px;background:#eadfcb;overflow:hidden}
+.crbar i{display:block;height:100%;border-radius:999px;background:#2fa35b;transform-origin:left;transition:transform .12s linear}.crbar i.low{background:#e5533d}
+.crdir{margin:0;font:800 1.05rem Nunito,sans-serif;color:#4c4357}
+.crword{font:900 clamp(1.7rem,3.6vw,3rem)/1.15 Nunito,sans-serif;color:#2b2233;overflow-wrap:anywhere}
+.crword.long{font-size:clamp(1.25rem,2.4vw,2rem)}
+/* answers A–D in the colours of the practice tiles on the home screen (blue, orange, purple, green) */
+.cropts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cropts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cropt{--tc:#cfe3ff;--td:#6d95d6;position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px 10px 54px;border-radius:14px;background:var(--tc);border:2px solid var(--td);border-bottom-width:5px;text-align:left;color:#2b2233;font:900 clamp(1.05rem,1.7vw,1.45rem)/1.2 Nunito,sans-serif;transition:opacity .3s,transform .3s}
+.cropt:nth-child(2){--tc:#ffe0c2;--td:#d48a4c}.cropt:nth-child(3){--tc:#e6dcff;--td:#9580d0}.cropt:nth-child(4){--tc:#d6f0c6;--td:#6fae4e}
+.cropt::before{content:attr(data-k);position:absolute;left:12px;top:50%;margin-top:-16px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--td);color:#fff;font:900 1rem Nunito,sans-serif}
+.cropt span{flex:1;overflow-wrap:anywhere}
+.cropt em{display:none;font-style:normal;min-width:34px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.75);text-align:center;font:900 1rem Nunito,sans-serif}
+.crq.shown .cropt em{display:block}
+.crq.shown .cropt:not(.ok){opacity:.45}
+.crq.shown .cropt.ok{transform:scale(1.03);box-shadow:0 0 0 3px #2fa35b,0 6px 14px -6px rgba(0,0,0,.35)}
+.crq.shown .cropt.ok::before{content:"✓";background:#2fa35b}
+.crtype{margin:0;font:800 1.1rem/1.5 Nunito,sans-serif;color:#4c4357}
+.crtype b{font:900 clamp(1.4rem,2.6vw,2.2rem) Nunito,sans-serif;color:#1d7a40}.crtype small{display:block;font:800 .95rem Nunito,sans-serif;color:#b3261e}
+.crfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:2px}
+.crres{flex:1;min-width:220px;display:flex;align-items:center;gap:12px;font:900 1.15rem Nunito,sans-serif}
+.crres:empty{visibility:hidden}
+.crresbar{flex:1;height:14px;border-radius:999px;background:#eadfcb;overflow:hidden}.crresbar i{display:block;height:100%;width:0;background:#2fa35b;transition:width .9s ease-out}
+.crctl{display:flex;align-items:center;gap:14px;margin-left:auto}
+.crctl button{width:auto;min-width:200px}
+.crauto{display:flex;align-items:center;gap:8px;font:800 .95rem Nunito,sans-serif;color:#4c4357}.crauto input{width:22px;height:22px;accent-color:#2862e0}
+.crcd{margin:auto;padding:20px;text-align:center;font:900 clamp(2.2rem,6vw,4.5rem)/1.1 Nunito,sans-serif;color:#2b2233}
+.crcd.pop{animation:crpop .5s ease-out}
+@keyframes crpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){.cropts{grid-template-columns:repeat(2,minmax(0,1fr))}.crjoinbox{grid-template-columns:1fr}.crbig{grid-row:auto}}
+/* ---- the winners' podium on the track: 3rd, 2nd, then the winner, each rising on a cardboard block ---- */
+.crtrk.final{height:clamp(340px,64vh,660px);--fh:clamp(110px,22vh,210px)}
+.crtrk.final .crfore{display:none}
+.crstage{position:absolute;inset:0;z-index:30;display:flex;justify-content:center;align-items:flex-end;gap:2%;cursor:pointer}
+.crhush{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 22% 70% at 50% 60%,rgba(255,240,170,.55),transparent 70%),linear-gradient(rgba(20,14,40,.45),rgba(20,14,40,.45))}
+.crhush.on{opacity:1}
+.crstep{position:relative;width:min(24%,260px);display:flex;flex-direction:column;align-items:center;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,1.3,.4,1)}
+.crstep.up{transform:none}
+.crplace{font:900 clamp(1.1rem,2.4vw,1.9rem)/1 Nunito,sans-serif;color:#fff;text-shadow:0 2px 0 #2b2233,0 0 10px rgba(0,0,0,.4);opacity:0;transition:opacity .4s .3s}
+.crstep.up .crplace{opacity:1}
+.crpodfig{position:relative;width:var(--fh);height:var(--fh);margin-bottom:-2px;opacity:0;transform:translateY(-60%) scale(.6);transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.crstep.on .crpodfig{opacity:1;transform:none}
+.crpodpic{position:absolute;left:50%;bottom:0;height:100%;width:auto;translate:-50% 0;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+.crstep.on .crpodfig:not(.rv) .crpodpic{animation:crcheer .6s ease-in-out infinite alternate}
+@keyframes crcheer{from{transform:translateY(0)}to{transform:translateY(-10%) rotate(-3deg)}}
+.crplate{display:flex;flex-direction:column;align-items:center;max-width:92%;padding:3px 12px;border-radius:10px;background:#fffdf6;box-shadow:0 0 0 2px #2b2233;opacity:0;transform:scale(.7);transition:opacity .3s .5s,transform .4s .5s}
+.crstep.on .crplate{opacity:1;transform:none}
+.crplate b{font:900 clamp(1rem,2vw,1.6rem)/1.15 Nunito,sans-serif;color:#2b2233;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crplate .crpts{font:800 clamp(.8rem,1.4vw,1.05rem) Nunito,sans-serif;color:#6e6356;font-variant-numeric:tabular-nums}
+.crblock{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;border-radius:12px 12px 0 0;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 0 0 2.5px #2b2233;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 3px,transparent 3px 9px)}
+.crnum1{font:900 clamp(1.4rem,3.4vw,2.6rem)/1 Nunito,sans-serif;color:rgba(27,33,64,.7)}
+.p1 .crblock{height:clamp(130px,25vh,230px);background-color:#ffcc29}.p2 .crblock{height:clamp(106px,19vh,175px);background-color:#c9d4e6}.p3 .crblock{height:clamp(88px,15vh,135px);background-color:#e9a26c}
+.crstep.p1.on .crblock{box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 0 0 2.5px #2b2233,0 0 40px 10px rgba(255,214,80,.7)}
+.crstep.p1.on .crplate{background:#ffd23f}
+.crban{position:absolute;left:50%;top:18%;z-index:5;padding:10px 26px;border-radius:14px;background:#fffdf6;box-shadow:0 0 0 3px #2b2233,0 10px 24px -8px rgba(0,0,0,.5);font:900 clamp(1.4rem,3.4vw,2.6rem) Nunito,sans-serif;color:#2b2233;white-space:nowrap;opacity:0;transform:translate(-50%,-30px) scale(.8);transition:opacity .4s,transform .5s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.crban.on{opacity:1;transform:translate(-50%,0)}
+.crafter{display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s}
+.crafter.on{opacity:1;transform:none}
+.crtw{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.crtw li{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:#fff;border:1.5px solid #eee3d0;font:800 1rem Nunito,sans-serif}
+.crtw li b{font-weight:900}.crtw li em{font-style:normal;font-size:.85rem;color:#b3261e}
+@media (prefers-reduced-motion:reduce){.crstep,.crpodfig,.crplate,.crban,.crafter{transition:opacity .3s!important}.crstep{transform:none}}
+/* ---- pupil screen ---- */
+.crwait,.crrev{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 6px}
+.crwait h2,.crrev h2{margin:0;font:900 1.6rem/1.2 Nunito,sans-serif;color:#2b2233}
+.crwait p,.crrev p{margin:0;font:800 1.05rem/1.4 Nunito,sans-serif;color:#4c4357}
+.crbigfig{height:140px;width:auto;animation:crbob 1.6s ease-in-out infinite}
+@keyframes crbob{50%{transform:translateY(-6px)}}
+.crpq .crword{font-size:clamp(1.5rem,6vw,2.2rem)}.crpq .crword.long{font-size:clamp(1.15rem,4.4vw,1.5rem)}
+.crans .cropts{grid-template-columns:1fr}
+.crans .cropts.two{grid-template-columns:1fr 1fr}
+.crans .cropt{width:100%;min-height:62px;font-size:1.15rem}
+.crans .cropt.picked{box-shadow:0 0 0 3px #2b2233;transform:scale(.98)}
+.crtypebox{display:flex;flex-direction:column;gap:10px}
+.crpat{font:900 1.05rem Nunito,sans-serif;letter-spacing:.12em;color:#6e6356}
+.crtypebox input,.crfield input,.crunlock input{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid #e2d6c2;background:#fffdf6;color:#2b2233;font:800 1.2rem Nunito,sans-serif;box-sizing:border-box}
+.crtypebox input:focus,.crfield input:focus,.crunlock input:focus{outline:3px solid #2862e0;outline-offset:1px}
+.crsent{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;border-radius:14px;background:#e8f0ff;font:800 1.05rem Nunito,sans-serif;color:#1f4fc0}.crsent b{font:900 1.3rem Nunito,sans-serif}
+.crlate{margin:0;text-align:center;font:900 1.1rem Nunito,sans-serif;color:#b3261e}
+.crbadge{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:900 2.6rem/1 Nunito,sans-serif;color:#fff;background:#2fa35b;animation:crpop .45s ease-out}
+.crrev.bad .crbadge{background:#e5533d}.crrev.half .crbadge{background:#d97e00}
+.crrev .crcorr{font:900 1.15rem Nunito,sans-serif;color:#2b2233}
+.crrev .crpts{font:900 1.4rem Nunito,sans-serif;color:#1d7a40}
+.crrev.bad .crpts{color:#6e6356}
+/* opacity and shadow: undo the podium's .crplace (it fades in on the board only) */
+.crrev .crplace{font:900 1.1rem Nunito,sans-serif;color:#2b2233;opacity:1;text-shadow:none}
+.crrev .crnext{font-size:.95rem;color:#6e6356}
+.crcoins{padding:6px 14px;border-radius:999px;background:#fff4c2;border:2px solid #e7c75a;font:900 1.1rem Nunito,sans-serif!important;color:#5a3c00!important}
+.crsmall{margin:4px 0 0;font:800 .92rem/1.4 Nunito,sans-serif;color:#6e6356}
+.crrev.final .crtw{width:100%;text-align:left}.crrev.final .crtw li{grid-template-columns:1fr 1fr}
+.crrev.final .primary{margin-top:8px;min-width:240px}
+/* ---- home tile + join pop-up ---- */
+.hstrip .crtile{grid-column:1/-1;background:#fff6d6;border-color:#e7c75a}
+.hstrip .crtile b{display:block}
+.crjoin{display:flex;flex-direction:column;gap:12px}
+.crlead{margin:0;font:700 .98rem/1.4 Nunito,sans-serif;color:#4c4357}
+.crfield{display:flex;flex-direction:column;gap:4px;font:800 .92rem Nunito,sans-serif;color:#6e6356}
+.crjoin .crfield:first-of-type input{letter-spacing:.2em;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.crstatus{margin:0;min-height:1.3em;font:800 .95rem/1.35 Nunito,sans-serif;color:#b3261e}
+.crstatus:empty{min-height:0}
+.crteach{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:12px;border-top:2px dashed #e2d6c2}
+.crunlock{display:flex;flex-direction:column;gap:8px}
+.crunlock[hidden]{display:none}
+.crsheet .primary,.crsheet .ghost,.crteach .primary,.crteach .ghost{min-height:50px}
+.crhint{font:800 .88rem Nunito,sans-serif;color:#b3261e}
+/* buttons in the class race are not full width unless they say so (the game's buttons are width:100%) */
+.crseg button,.crx,.crlink,.crbtns button,.crgo,.crpl,.crrev.final .primary{width:auto}
+.crseg button,.crx,.crpl{text-align:center}
+/* start page header on phones: the coin amount keeps its full width, the shop label shrinks to its bag icon (the button's aria-label still names the shop) */
+.headrow .coinpill{flex:none}
+@media (max-width:430px){.headrow{gap:8px}.headrow .coinpill{padding:6px 10px;margin-right:0}.headrow .coinpill .shoplab{font-size:0;gap:0;padding:3px 5px}#pick .headrow h1{font-size:1.75rem}}
+@media (max-width:340px){#pick .headrow h1{font-size:1.4rem}}
+/* iPad split view: no room for the one-line title next to the full coin button, so it wraps */
+@media (min-width:480px) and (max-width:640px){#pick .headrow h1{white-space:normal}}
+/* ---------- race on an iPad held sideways: the sheet is as wide as the menus, the track takes the height that question and answers leave free ---------- */
+@media (min-width:1000px) and (min-height:600px){
+  html.paper body.racing main{max-width:min(1060px,calc(100vw - 40px))}
+  html.paper body.racing{--shw:min(1060px,calc(100vw - 40px))}
+}
+@media (min-width:1000px) and (min-height:600px) and (max-height:999px){
+  body.rv.pp:not(.kb):not(.th-horse) #play .trk{--tkh:clamp(150px,calc(100vh - 530px),360px)}
+}
+@media (min-width:1000px) and (min-height:740px) and (max-height:999px){
+  body.racing:not(.kb) .opts button{min-height:64px;font-size:1.25rem}
+  body.racing:not(.kb) #ans{min-height:calc(64px * 2 + 8px)}
+  body.racing:not(.kb) .bubble b{font-size:1.5rem}
+  body.racing:not(.kb) #play .dir{font-size:1.35rem}
+}
+/* 13-inch iPad held sideways: a slightly lower track, so the page does not scroll */
+@media (min-width:1000px) and (min-height:1000px) and (orientation:landscape){
+  body.rv.pp:not(.kb):not(.th-horse) #play .trk{--tkh:25vh}
+}
+/* everyone starts on the same line: the fronts of the three racers are level, each one runs in a lane of its own
+   (player in front, the rivals in the two lanes behind). The distance between the fronts is always the true distance.
+   --nose = where the front is at the start, --way = how far it moves to the finish, --wp/--w1/--w2 = the figures' widths. */
+body.rv.pp:not(.th-horse) .trk{--wp:calc(var(--tkh) * .47);--w1:calc(var(--tkh) * .42);--w2:calc(var(--tkh) * .37);--nose:calc(var(--tkh) * .62);--way:calc(100% - var(--tkh) * .68 - 6px)}
+body.rv.pp.th-car .trk,body.rv.pp.th-phorse .trk{--nose:calc(var(--tkh) * .78);--way:calc(100% - var(--tkh) * .92 - 10px)}
+body.rv.pp:not(.th-horse) .trk .runner{width:var(--wp);height:calc(var(--tkh) * .54);bottom:calc(var(--tkh) * .02);left:calc(var(--nose) - var(--wp) + var(--d,0) * var(--way))}
+body.rv.pp:not(.th-horse) .trk .hare.o1{width:var(--w1);height:calc(var(--tkh) * .48);bottom:calc(var(--tkh) * .215);left:calc(var(--nose) - var(--w1) + var(--h,0) * var(--way))}
+body.rv.pp:not(.th-horse) .trk .hare.o2{width:var(--w2);height:calc(var(--tkh) * .43);bottom:calc(var(--tkh) * .385);left:calc(var(--nose) - var(--w2) + var(--h2,0) * var(--way))}
+body.rv.pp:not(.th-horse) .trk .hurdle{--hx:calc(var(--nose) + var(--hd,0) * var(--way) - var(--tkh) * .06);bottom:calc(var(--tkh) * .02)}
+/* ---------- home page: the picture is the stage, the four practice cards are the main choice, one calm row of small tiles below ---------- */
+.v3row .setgo{flex:none;width:22px;height:22px;color:#6e6356}
+/* save code moved to the settings: My words, Day, Quests and Class race make an even 2 x 2 */
+.hstrip .crtile{grid-column:auto}
+html.paper #topics.tact button[data-p]{justify-content:center}
+@media (min-width:1000px) and (min-height:600px){
+  #pick .hcols{grid-template-columns:minmax(0,1fr);gap:0}
+  #pick .hcols .ttlpic img{height:clamp(150px,calc(100vh - 506px),432px)!important;object-position:50% 34%!important}
+  html.paper #topics.tact button[data-p]{min-height:128px}
+  #topics.tact{gap:16px}
+  .hstrip{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px}
+}
+/* iPad held upright: the sheet is as wide as in the race */
+@media (min-width:700px) and (max-width:999px) and (min-height:1000px){
+  html.paper body:not(.racing) main{max-width:min(760px,calc(100vw - 40px))}
+  .ttlpic img{height:clamp(340px,calc(100vh - 730px),470px)!important}
+}
+@media (min-width:700px) and (min-height:1000px){
+  html.paper #topics.tact button[data-p]{min-height:164px}
+  html.paper #topics.tact button[data-p] b{font-size:1.15rem}
+  #topics.tact button[data-p] > span:first-child img,#topics.tact button[data-p] > span:first-child .ei{width:68px;height:68px}
+  .hstrip button{min-height:84px;font-size:1.1rem}
+  .hstrip button img{width:46px;height:46px}
+}
+/* 13-inch iPad held upright */
+@media (min-width:1000px) and (min-height:1200px) and (orientation:portrait){
+  #pick .hcols .ttlpic img{height:500px!important;object-position:85% 50%!important}
+  html.paper #topics.tact button[data-p]{min-height:230px}
+  .hstrip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .hstrip button{min-height:96px}
+}
+.hstrip .crtile{align-items:center}
+.hstrip .crtile img{align-self:center;margin:0;translate:0 3px}   /* the cup sits high inside its picture */
+/* ---------- page before the race: big character on the left, all choices on the right; the start button says what is missing ---------- */
+#start #go:disabled{opacity:1;color:#5f5344!important;background:#e6dcc6!important;border-color:#cfc2a6!important}
+@media (min-width:1000px) and (min-height:600px){
+  #start .scols{display:flex;flex-direction:column;gap:16px;flex:1;align-items:stretch}
+  #start .sc-pic{flex:1 1 200px;min-height:190px;max-height:440px;display:flex;padding-top:4px}
+  #start .sc-pic .scene{flex:1;aspect-ratio:auto;min-width:0}
+  #start .sc-opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+  #start .sc-opt h2{margin-top:6px}
+  #start .sc-opt .howto,#start .sc-opt .bestline{margin:12px 0 0}
+  #start #levels button{min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+}
+@media (min-width:1000px) and (min-height:600px) and (max-height:790px){
+  #start .scols{gap:10px} #start .sc-pic{flex-basis:170px;min-height:170px}
+  #start #levels button{min-height:104px} #start #levels button .lvimg{height:46px}
+  #start .sc-opt .howto,#start .sc-opt .bestline{margin-top:8px}
+}
+@media (min-width:1000px) and (min-height:740px){#start .unitrow button{min-height:74px;font-size:1.1rem}}
+@media (min-width:700px) and (max-width:999px) and (min-height:1000px){
+  #start .scene{aspect-ratio:auto;height:clamp(290px,calc(100vh - 800px),400px)}
+  body.t-verbs #start .scene,body.t-listen #start .scene{height:clamp(200px,calc(100vh - 950px),400px)}
+}
+/* ---------- menu flow ---------- */
+/* one tap back into the last practice: a paper tag like "Running", with a round button like the arrows */
+#contgo[hidden],#practm[hidden]{display:none!important}
+html.paper #pick #contgo{position:absolute;right:16px;bottom:14px;z-index:6;width:auto;max-width:calc(100% - 190px);min-height:0;margin:0;padding:6px 22px 6px 7px;display:flex;align-items:center;gap:12px;text-align:left;
+  background:#fffdf6!important;color:var(--ink,#2b2233)!important;border:2.5px solid var(--inkl,#2b2233)!important;border-radius:999px!important;box-shadow:0 3px 0 rgba(43,34,51,.25)!important;transform:rotate(1deg)}
+#contgo svg{flex:none;width:46px;height:46px;padding:10px 9px 10px 11px;box-sizing:border-box;border-radius:50%;background:#3a8a0e;color:#fff}
+#contgo span{display:block;min-width:0}
+#contgo b{display:block;font:900 1.15rem/1.15 Nunito,sans-serif;background:none!important}
+#contgo small{display:block;font:800 .86rem/1.25 Nunito,sans-serif;color:#6b5a45}
+@media (max-width:640px){html.paper #pick #contgo{position:relative;right:auto;bottom:auto;width:100%;max-width:none;margin:16px 0 0;transform:none}}
+/* the page before a race, before a test and after a race end in the same place: main button at the bottom */
+html.paper body:not(.racing) main{display:flex;flex-direction:column}
+main>section{width:100%}
+#start:not(.hidden),#tset:not(.hidden),#end:not(.hidden){flex:1;display:flex;flex-direction:column}
+#start>.foot,#tset>.foot,#end>.foot{margin-top:auto}
+#start>.scols,#tset>.tcols,#end>.ecols{margin-bottom:18px}
+#start>.foot:not(:has(#tricky:not([style*="none"]))) .footrow{display:none}
+@media (min-width:700px) and (min-height:600px){
+  #start>.foot,#tset>.foot,#end>.foot{display:flex;flex-direction:row-reverse;gap:14px}
+  #start>.foot .primary,#tset>.foot .primary,#end>.foot .primary{flex:1 1 0;min-height:58px}
+  #start>.foot .footrow,#end>.foot .footrow{flex:0 0 auto;gap:14px}
+  #start>.foot .footrow button,#end>.foot .footrow button{min-height:58px;padding:11px 22px;white-space:nowrap}
+}
+/* vocab test: its own page */
+.tcols{display:grid;gap:18px}
+.tnote{display:flex;align-items:center;gap:20px;padding:16px 20px;background:#fffdf6;border-radius:4px;box-shadow:0 5px 12px -4px rgba(60,40,15,.35);color:#2b2233}
+.tnote img{flex:none;width:92px;height:auto}
+.tnote ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:1.08rem;text-align:left}
+#testpick .pickh{margin-top:4px}
+@media (min-width:700px) and (min-height:700px){#testpick .tunits button{min-height:74px;font-size:1.1rem}.prange input{min-height:56px}#testpick .prange{margin-top:18px}}
+@media (min-width:1000px) and (min-height:600px){
+  .tcols{grid-template-columns:minmax(0,10fr) minmax(0,12fr);gap:34px;align-items:start}
+  .tnote{flex-direction:column;justify-content:center;gap:26px;min-height:clamp(250px,calc(100vh - 360px),460px);rotate:-.6deg}
+  .tnote img{width:min(190px,24vh)}
+  .tnote ul{font-size:1.2rem;gap:12px}
+}
+#tset #tstart:disabled{opacity:1;color:#5f5344!important;background:#e6dcc6!important;border-color:#cfc2a6!important;text-shadow:none}
+#end.allok .miss p{text-align:center}
+/* result: podium and medal on the left, what you earned and what to practise on the right */
+#practm{margin-top:12px}
+html.paper #end #practm{width:100%;min-height:54px;font-size:1.05rem}
+@media (min-width:1000px) and (min-height:600px){
+  .ecols{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,12fr);gap:34px;flex:1;min-height:0}
+  .ecol-a{display:flex;flex-direction:column;justify-content:center}
+  .ecol-b{display:flex;flex-direction:column;min-height:0}
+  #end.allok .ecol-b{justify-content:center}
+  .ecol-a .podium{width:100%;max-width:min(430px,49vh);margin-inline:auto}
+  .ecol-a .next{width:100%}
+  .ecol-b .tiles{margin:10px 0}
+  .ecol-b .miss{margin-top:6px;max-height:calc(100vh - 480px);min-height:120px;overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 6px 2px;-webkit-overflow-scrolling:touch;align-content:start}
+}
+@media (max-width:699px){.ecol-b{display:flex;flex-direction:column}#practm{order:1;margin:4px 0 0}.ecol-b .miss{order:2}}
+@media (min-width:700px) and (max-width:999px) and (min-height:1000px){.ecol-b .miss{max-height:max(170px,calc(100vh - 952px));overflow-y:auto;overscroll-behavior:contain;padding-right:6px}}
+@media (max-width:480px){#tset .setbar{flex-wrap:wrap;row-gap:6px}#tset .setbar .settitle{order:5;flex:1 0 100%;min-width:0}}
+@media (min-width:1000px) and (min-height:1200px) and (orientation:portrait){.ecol-a{justify-content:flex-start}#end .ecols{flex:0 0 auto}}
+@media (max-height:500px){#end>.foot,#start>.foot{position:static}}
+/* the engine's logo plays once before the first race: nothing else is shown until it is over */
+body.rvintro #trk{background:#000}
+body.rvintro #play *,body.rvintro .sheet{visibility:hidden!important}
+body.rvintro #trk,body.rvintro #trk canvas.rvc{visibility:visible!important}
+/* pages hand over: names exist only while a change is running */
+html.vt main>section:not(.hidden){view-transition-name:vtpage}
+html.vt #pick .rcwrap .ttlpic,html.vt #start .scene,html.vt #trk:not(.hidden){view-transition-name:vtpic}
+::view-transition{pointer-events:none}
+::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+::view-transition-old(vtpage){animation:vtOut .16s ease-in both}
+::view-transition-new(vtpage){animation:vtIn .3s .07s cubic-bezier(.2,.7,.2,1) both}
+html.vt-back::view-transition-old(vtpage){animation-name:vtOutB}
+html.vt-back::view-transition-new(vtpage){animation-name:vtInB}
+::view-transition-old(vtpage),::view-transition-new(vtpage){height:auto;width:100%;object-fit:none;object-position:50% 0}
+::view-transition-group(vtpic){z-index:2}
+::view-transition-image-pair(vtpic){overflow:clip;border-radius:14px}
+::view-transition-old(vtpic),::view-transition-new(vtpic){width:100%;height:100%;object-fit:cover;object-position:50% 50%;animation-duration:.3s}
+@keyframes vtOut{to{opacity:0;translate:-34px 0}}
+@keyframes vtIn{from{opacity:0;translate:34px 0}}
+@keyframes vtOutB{to{opacity:0;translate:34px 0}}
+@keyframes vtInB{from{opacity:0;translate:-34px 0}}
+/* pop-ups also leave softly (browsers without allow-discrete close at once, as before) */
+@supports (transition-behavior:allow-discrete){
+  body .v3dlg[hidden],body .v3set[hidden],body .hpop[hidden],body #mywords[hidden],body .savem[hidden],body .modal.hidden{animation:none!important;opacity:0;pointer-events:none;transition:opacity .15s ease-in,display .15s allow-discrete!important}
+}
+/* ---------- design pass ---------- */
+/* vocab test: the words of the chosen pages on lined paper, the last marks on the note */
+.tpeek{margin-top:16px;background:#fffdf6;border-radius:4px;box-shadow:0 5px 12px -4px rgba(60,40,15,.35);color:#2b2233;display:flex;flex-direction:column;min-height:0;text-align:left}
+.tpeek.empty{align-items:center;justify-content:center;padding:26px;background:none;box-shadow:none;border:2.5px dashed #cdbd9d;border-radius:14px}
+.tpeek.empty p{margin:0;max-width:25em;text-align:center;font:800 1.05rem/1.45 Nunito,sans-serif;color:#5f5344}
+.tph{padding:12px 18px 10px;border-bottom:2px solid #e98a8a}
+.tph b{display:block;font:900 1.1rem/1.25 Nunito,sans-serif}
+.tph span{font:800 .92rem/1.3 Nunito,sans-serif;color:#6b5a45}
+.tpeek ul{list-style:none;margin:0;padding:0 18px 8px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tpeek li{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px 0;border-bottom:1.5px solid #d5e2ee;font:700 1rem/1.3 Nunito,sans-serif}
+.tpeek li b{font-weight:900}
+.tmarks{text-align:center}
+.tmarks[hidden]{display:none}
+.tmarks>b{font:900 1rem Nunito,sans-serif}
+.tmarks>div{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.tmarks span{display:grid;justify-items:center;gap:2px}
+.tmarks span>b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid #b3261e;color:#b3261e;font:900 1.15rem Nunito,sans-serif;rotate:-6deg}
+.tmarks span.g1>b,.tmarks span.g2>b{border-color:#2d7a0c;color:#2d7a0c}
+.tmarks span.g3>b,.tmarks span.g4>b{border-color:#a05a00;color:#a05a00}
+.tmarks small{font:800 .78rem Nunito,sans-serif;color:#6b5a45}
+@media (max-width:699px){.tnote{flex-wrap:wrap}.tmarks{flex:1 0 100%}}
+@media (min-width:1000px) and (min-height:600px){
+  #tset .tcols{flex:1 1 0;min-height:0;align-items:stretch}
+  #tset .tnote{min-height:0;gap:clamp(14px,3vh,26px)}
+  #tset #testpick{display:flex;flex-direction:column;min-height:0}
+  #tset .tpeek{flex:1 1 0;min-height:150px}
+  #tset .tpeek ul{flex:1 1 0;max-height:none;min-height:0}
+}
+@media (min-width:700px) and (max-width:999px) and (min-height:1000px){
+  #tset .tcols{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #tset #testpick{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #tset .tpeek{flex:1 1 0}
+  #tset .tpeek ul{flex:1 1 0;max-height:none;min-height:0}
+}
+/* first round of the day: a prize ticket inside the page */
+.coinsgot .daily{padding:5px 14px;border:2px dashed #d9a514;border-radius:10px;background:#fff3c4;color:#6b4700!important}
+@keyframes giftin{0%{transform:scale(.7) rotate(-5deg)}45%{transform:scale(1.14) rotate(2deg)}70%{transform:scale(.97)}100%{transform:none}}
+.giftin{animation:giftin .7s cubic-bezier(.3,.7,.3,1.2)}
+@media (prefers-reduced-motion:reduce){.giftin{animation:none}}
+/* shop: readable tab, bar instead of a sentence, pages that fill the sheet */
+html.paper .shoptabs button[aria-selected="true"]{background:#2862e0!important;border-color:#1f4fc0!important;color:#fff!important;box-shadow:none}
+.sitem .need{width:calc(100% - 16px);height:8px;margin:2px 0 0;border-radius:99px;background:#e6dcc6;overflow:hidden}
+.sitem .need i{display:block;height:100%;border-radius:99px;background:#e0a100}
+@media (min-width:1000px) and (min-height:600px){
+  #shopgrid:not([data-tab="hat"]){grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:14px}
+  #shopgrid:not([data-tab="hat"]) .sitem{padding:14px 14px 16px;gap:8px}
+  #shopgrid:not([data-tab="hat"]) .sitem b{font-size:1.1rem}
+  #shopgrid:not([data-tab="hat"]) .sitem svg{height:clamp(112px,calc(50vh - 258px),220px)}
+  #shopgrid[data-tab="char"] .sitem svg{height:clamp(160px,calc(100vh - 520px),300px)}
+}
+/* race on wide screens: the sheet ends above the edge, matching pairs fit without scrolling */
+@media (min-width:1000px) and (min-height:600px) and (max-height:999px){
+  html.paper body.racing main{min-height:calc(100vh - 50px)!important;margin-bottom:10px;padding-bottom:10px}
+  body.racing .v4pairs{gap:10px}
+  body.racing .v4pairs>div{gap:7px}
+  body.racing .v4pairs button{min-height:48px}
+}
+/* irregular verbs: three plain cards of one kind (only one of them had a picture) */
+#vforms button span{display:none}
+#vforms button{justify-content:center;min-height:56px}
+@media (min-width:1000px) and (min-height:600px) and (max-height:790px){
+  #start #vformw h2,#start .sc-opt .listen-only h2{margin:8px 0 6px}
+  #start #vforms button{min-height:46px;padding:6px}
+  #start #vfdesc,#start #voiceinfo{margin:6px 0 0}
+}
+@media (min-width:1000px) and (min-height:600px) and (max-height:730px){
+  body.t-verbs #start .sc-pic,body.t-listen #start .sc-pic{flex-basis:128px;min-height:128px}
+  #start>.scols{margin-bottom:6px}
+  #shopgrid:not([data-tab="hat"]){gap:12px;margin-top:8px}
+  #shopgrid:not([data-tab="hat"]):not([data-tab="char"]) .sitem{padding:8px 12px 10px;gap:6px}
+  #shopgrid:not([data-tab="hat"]):not([data-tab="char"]) .sitem svg{height:104px}
+}
+/* race on a laptop or an iPad held sideways: bigger answers use the free space below them */
+@media (min-width:1000px) and (min-height:800px) and (max-height:999px){
+  body.racing:not(.kb) .opts button{min-height:75px;font-size:1.4rem}
+  body.racing:not(.kb) #ans{min-height:calc(75px * 2 + 8px)}
+  body.rv.pp:not(.kb):not(.th-horse) #play .trk{--tkh:clamp(150px,calc(100vh - 530px),430px)}
+}
+body.rvintro #play .trkw{visibility:visible!important}
+/* the engine's logo sits in the same picture frame as the race, then the race fades in */
+@keyframes rvoutin{from{opacity:0}}
+body.rvout #play>*:not(#trk),body.rvout #trk>*:not(canvas.rvc){animation:rvoutin .5s ease-out}
+/* phones: the tape on the sheet corners must not make the page wider than the screen */
+@media (max-width:699px){html,body{overflow-x:clip;max-width:100vw}}
+
+/* ==== css/54-animal-rides.css ==== */
+/* v0.10.5: animal rides (js/101); v0.10.8: Baby elephant. Pose A = .prideimg, pose B = .prideb; both pictures have the same frame and swap.
+   Sizes: the riders are as big as on the paper horse (horse picture 453 px tall = 94 % of the slot). */
+.prideb{display:none}
+body.rv.pp.pride.pani .trk #runner .prideb{display:block;position:absolute;left:50%;bottom:-3%;height:96%;width:auto;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;z-index:3;pointer-events:none;opacity:0}
+body.rv.pp.pride.pani-unicorn .trk #runner :is(.prideimg,.prideb){height:122.2%;bottom:-5%;--sw:.44s}
+body.rv.pp.pride.pani-turtle .trk #runner :is(.prideimg,.prideb){height:126.6%;bottom:-4%;--sw:.62s}
+body.rv.pp.pride.pani-elephant .trk #runner :is(.prideimg,.prideb){height:128.1%;bottom:-4%;--sw:.6s}
+body.rv.pp.pride.pani-snail .trk #runner :is(.prideimg,.prideb){height:98.4%;bottom:-3%;--sw:.9s;transform-origin:20% 100%}
+/* first animation: the body moves; second animation: the two poses swap */
+body.rv.pp.pride.pani-unicorn .trk #runner .prideimg{animation:hgallop .44s ease-in-out infinite alternate,hfa .44s steps(1,end) infinite}
+body.rv.pp.pride.pani-unicorn .trk #runner .prideb{animation:hgallop .44s ease-in-out infinite alternate,hfb .44s steps(1,end) infinite}
+body.rv.pp.pride.pani-turtle .trk #runner .prideimg{animation:anitrot .31s ease-in-out infinite alternate,hfa .62s steps(1,end) infinite}
+body.rv.pp.pride.pani-turtle .trk #runner .prideb{animation:anitrot .31s ease-in-out infinite alternate,hfb .62s steps(1,end) infinite}
+body.rv.pp.pride.pani-snail .trk #runner .prideimg{animation:anicrawl .9s ease-in-out infinite,hfa .9s steps(1,end) infinite}
+body.rv.pp.pride.pani-snail .trk #runner .prideb{animation:anicrawl .9s ease-in-out infinite,hfb .9s steps(1,end) infinite}
+body.rv.pp.pride.pani-elephant .trk #runner .prideimg{animation:anitrot .3s ease-in-out infinite alternate,hfa .6s steps(1,end) infinite}
+body.rv.pp.pride.pani-elephant .trk #runner .prideb{animation:anitrot .3s ease-in-out infinite alternate,hfb .6s steps(1,end) infinite}
+@keyframes anitrot{from{transform:translateX(-50%) translateY(0) rotate(.6deg)}to{transform:translateX(-50%) translateY(-1.8%) rotate(-.8deg)}}
+@keyframes anicrawl{0%,100%{transform:translateX(-50%) scaleX(1) scaleY(1)}50%{transform:translateX(-50%) scaleX(.97) scaleY(1.03)}}
+/* standing at the start / resting: pose A, no swapping */
+body.rv.pp.pride.pani .trk:is(.ready,.rest) #runner .prideimg{animation:none;opacity:1}
+body.rv.pp.pride.pani .trk:is(.ready,.rest) #runner .prideb{animation:none;opacity:0}
+/* right answer: a burst of speed, the poses swap twice as fast */
+body.rv.pp.pride.pani .trk.sprint #runner .prideimg{animation:kturbo .9s ease-out,hfa calc(var(--sw)/2) steps(1,end) infinite}
+body.rv.pp.pride.pani .trk.sprint #runner .prideb{animation:kturbo .9s ease-out,hfb calc(var(--sw)/2) steps(1,end) infinite}
+/* hurdle (horse race): a jump in pose B */
+body.rv.pp.pride.pani .trk.jump #runner .prideimg{animation:hjump .7s ease-out;opacity:0}
+body.rv.pp.pride.pani .trk.jump #runner .prideb{animation:hjump .7s ease-out;opacity:1}
+/* wrong answer: a wobble in pose A */
+body.rv.pp.pride.pani .trk.trip #runner .prideimg{animation:kskid 1s ease-in-out;opacity:1}
+body.rv.pp.pride.pani .trk.trip #runner .prideb{animation:kskid 1s ease-in-out;opacity:0}
+/* calm: one pose, no movement */
+@media (prefers-reduced-motion:reduce){body.rv.pp.pride.pani .trk #runner .prideimg{animation:none!important;opacity:1!important}body.rv.pp.pride.pani .trk #runner .prideb{animation:none!important;opacity:0!important}}
+body.focus.rv.pp.pride.pani .trk #runner .prideimg{opacity:1!important}
+body.focus.rv.pp.pride.pani .trk #runner .prideb{opacity:0!important}
+
+/* unit runner on the menu (js/90) */
+.urun[data-k^="ani-"]{height:56px;animation:urbob .44s ease-in-out infinite alternate}
+.urun[data-k="ani-snail"]{height:44px;animation:urbob .9s ease-in-out infinite alternate}
+.urun[data-k="ani-unicorn"] .ua{animation:hfa .44s steps(1,end) infinite}.urun[data-k="ani-unicorn"] .ub{animation:hfb .44s steps(1,end) infinite}
+.urun[data-k="ani-turtle"] .ua{animation:hfa .62s steps(1,end) infinite}.urun[data-k="ani-turtle"] .ub{animation:hfb .62s steps(1,end) infinite}
+.urun[data-k="ani-elephant"] .ua{animation:hfa .6s steps(1,end) infinite}.urun[data-k="ani-elephant"] .ub{animation:hfb .6s steps(1,end) infinite}
+.urun[data-k="ani-snail"] .ua{animation:hfa .9s steps(1,end) infinite}.urun[data-k="ani-snail"] .ub{animation:hfb .9s steps(1,end) infinite}
+@media (max-width:640px){.urun[data-k^="ani-"]{height:44px}.urun[data-k="ani-snail"]{height:36px}}
+
+/* class race board (js/99-class-race-board) */
+.crfg[data-k="ani"]{height:calc(var(--fh)*1.2);aspect-ratio:1.27;animation:crgallop .44s ease-in-out infinite alternate;animation-delay:var(--d)}
+.crfg[data-k="ani"] .fa{animation:hfa .44s steps(1,end) infinite;animation-delay:var(--d)}
+.crfg[data-k="ani"] .fb{animation:hfb .44s steps(1,end) infinite;animation-delay:var(--d)}
+.crfg[data-k="ani"][data-a="turtle"]{height:calc(var(--fh)*1.2);aspect-ratio:1.05;animation-duration:.31s}
+.crfg[data-k="ani"][data-a="turtle"] :is(.fa,.fb){animation-duration:.62s}
+.crfg[data-k="ani"][data-a="elephant"]{height:calc(var(--fh)*1.22);aspect-ratio:1.12;animation-duration:.3s}
+.crfg[data-k="ani"][data-a="elephant"] :is(.fa,.fb){animation-duration:.6s}
+.crfg[data-k="ani"][data-a="snail"]{height:calc(var(--fh)*.93);aspect-ratio:1.6;animation:none}
+.crfg[data-k="ani"][data-a="snail"] :is(.fa,.fb){animation-duration:.9s}
+
+/* v0.10.9: riders that SIT in a paper vehicle (Soapbox car, Magic broom, Rocket, UFO) were small next to the runners:
+   their picture is 1.2 x bigger now. Standing rides (Skateboard, Hoverboard, Scooter, Flying carpet) keep 96 %. */
+body.rv.pp.pride.pseat .trk #runner .prideimg{height:115%}
+/* v0.10.10: new Magic broom (fox only so far): the rider fills most of the picture, so the picture is smaller */
+body.rv.pp.pride.pseat.pbroom .trk #runner .prideimg{height:95%}
+
+/* ==== css/55-unicorn-rainbow.css ==== */
+/* v0.10.6: the Unicorn is special – a rainbow trail instead of fire (js/101).
+   .unirb = rainbow behind the unicorn (after a right answer: a short rainbow for 0.9 s like the sprint; on a streak: it stays, with sparkles),
+   .unihorn = a small twinkle on the horn tip. Both boxes have exactly the size and movement of the unicorn picture.
+   No fire for the unicorn: no kart flame (car race), and the streak card glows in rainbow colours instead of burning. */
+.unirb,.unihorn{display:none}
+body.rv.pp.pride.pani-unicorn .trk #runner :is(.unirb,.unihorn){display:block;position:absolute;left:50%;bottom:-5%;height:98%;aspect-ratio:599/472;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;animation:hgallop .44s ease-in-out infinite alternate}
+body.rv.pp.pride.pani-unicorn .trk #runner .unirb{z-index:2}
+body.rv.pp.pride.pani-unicorn .trk #runner .unihorn{z-index:4}
+body.rv.pp.pride.pani-unicorn .trk:is(.ready,.rest) #runner :is(.unirb,.unihorn){animation:none}
+/* the rainbow: a window left of the tail; inside it a long strip that flows to the left */
+.unirb i{position:absolute;right:78%;top:37%;width:120%;height:22%;overflow:hidden;opacity:0;transform:scaleX(0);transform-origin:100% 50%;-webkit-mask:linear-gradient(to left,#000 65%,transparent);mask:linear-gradient(to left,#000 65%,transparent)}
+.unirb i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:200%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64' preserveAspectRatio='none'%3E%3Cpath d='M0 33.5 Q40 26.5 80 33.5 T160 33.5' stroke='rgba(90,60,90,.18)' stroke-width='48' fill='none' transform='translate(0 2)'/%3E%3Cpath d='M0 32.0 Q40 25.0 80 32.0 T160 32.0' stroke='%23fff' stroke-width='48' fill='none'/%3E%3Cpath d='M0 14.5 Q40 7.5 80 14.5 T160 14.5' stroke='%23ff9fb8' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 21.5 Q40 14.5 80 21.5 T160 21.5' stroke='%23ffc58f' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 28.5 Q40 21.5 80 28.5 T160 28.5' stroke='%23ffe680' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 35.5 Q40 28.5 80 35.5 T160 35.5' stroke='%23a8e6a1' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 42.5 Q40 35.5 80 42.5 T160 42.5' stroke='%239fd3ff' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 49.5 Q40 42.5 80 49.5 T160 49.5' stroke='%23c7a8ff' stroke-width='7.6' fill='none'/%3E%3C/svg%3E") 0 50%/25% 100% repeat-x;animation:uniflow .55s linear infinite}
+@keyframes uniflow{to{transform:translateX(-25%)}}
+body.pani-unicorn .trk.sprint #runner .unirb i{animation:unigrow .9s ease-out forwards}
+body.pani-unicorn .trk.fire #runner .unirb i{opacity:1;transform:scaleX(1);transition:transform .5s ease-out,opacity .3s;animation:none}
+@keyframes unigrow{0%{opacity:1;transform:scaleX(0)}16%{opacity:1;transform:scaleX(1)}72%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+/* sparkles over the rainbow */
+.unirb::after{content:"";position:absolute;right:74%;top:18%;width:150%;height:60%;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='80' viewBox='0 0 110 80'%3E%3Cpath d='M18 12Q19.44 18.56 26 20Q19.44 21.44 18 28Q16.56 21.44 10 20Q16.56 18.56 18 12Z' fill='%23ffe680' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M70 46Q71.08 50.92 76 52Q71.08 53.08 70 58Q68.92 53.08 64 52Q68.92 50.92 70 46Z' fill='%23ffb3d1' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M96 11.5Q96.81 15.19 100.5 16Q96.81 16.81 96 20.5Q95.19 16.81 91.5 16Q95.19 15.19 96 11.5Z' fill='%23bfe3ff' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/34% auto repeat;-webkit-mask:linear-gradient(to left,#000 40%,transparent);mask:linear-gradient(to left,#000 40%,transparent)}
+body.pani-unicorn .trk.sprint #runner .unirb::after{animation:unisparks .9s ease-out forwards}
+body.pani-unicorn .trk.fire #runner .unirb::after{opacity:1;animation:unitwinkle .9s ease-in-out infinite alternate}
+@keyframes unisparks{0%{opacity:0;transform:translateX(10%)}25%{opacity:1}100%{opacity:0;transform:translateX(-12%)}}
+@keyframes unitwinkle{from{opacity:.45;transform:translateX(0) scale(1)}to{opacity:1;transform:translateX(-4%) scale(1.04)}}
+/* horn twinkle: now and then, more often on a streak */
+.unihorn::before{content:"";position:absolute;left:83.5%;top:3%;width:9%;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-9Q1.6-1.6 9 0Q1.6 1.6 0 9Q-1.6 1.6-9 0Q-1.6-1.6 0-9Z' fill='%23fff7c2' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 3px #fff6a8);transform:scale(0);animation:unihorn 2.6s ease-in-out infinite}
+body.pani-unicorn .trk:is(.sprint,.fire) #runner .unihorn::before{animation-duration:1.1s}
+@keyframes unihorn{0%,62%,100%{transform:scale(0) rotate(0)}75%{transform:scale(1) rotate(25deg)}88%{transform:scale(.4) rotate(50deg)}}
+/* no fire for the unicorn */
+body.rv.pp.pani-unicorn.th-car .trk #runner::before{display:none!important}
+/* streak card: rainbow glow and sparkles instead of flames */
+body.pani-unicorn .burn .f2{display:none}
+body.pani-unicorn .burn .f1{height:calc(var(--fh,14%) * .55);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64' viewBox='0 0 160 64' preserveAspectRatio='none'%3E%3Cpath d='M0 33.5 Q40 26.5 80 33.5 T160 33.5' stroke='rgba(90,60,90,.18)' stroke-width='48' fill='none' transform='translate(0 2)'/%3E%3Cpath d='M0 32.0 Q40 25.0 80 32.0 T160 32.0' stroke='%23fff' stroke-width='48' fill='none'/%3E%3Cpath d='M0 14.5 Q40 7.5 80 14.5 T160 14.5' stroke='%23ff9fb8' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 21.5 Q40 14.5 80 21.5 T160 21.5' stroke='%23ffc58f' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 28.5 Q40 21.5 80 28.5 T160 28.5' stroke='%23ffe680' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 35.5 Q40 28.5 80 35.5 T160 35.5' stroke='%23a8e6a1' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 42.5 Q40 35.5 80 42.5 T160 42.5' stroke='%239fd3ff' stroke-width='7.6' fill='none'/%3E%3Cpath d='M0 49.5 Q40 42.5 80 49.5 T160 49.5' stroke='%23c7a8ff' stroke-width='7.6' fill='none'/%3E%3C/svg%3E");background-size:auto 100%;filter:none}
+body.pani-unicorn .burn .g{background:linear-gradient(to top,rgba(199,168,255,.30),rgba(255,159,184,.14) 45%,transparent)}
+body.pani-unicorn.burn3 .burn .g{background:linear-gradient(to top,rgba(199,168,255,.40),rgba(159,211,255,.18) 45%,transparent)}
+body.pani-unicorn .burn .e{background:radial-gradient(circle,#fff 0 1.8px,transparent 2.6px) 0 0/37px 53px,radial-gradient(circle,#ffc0dc 0 1.4px,transparent 2.2px) 18px 22px/51px 61px}
+body.pani-unicorn .word.hot .bubble{border-color:#c7a8ff}
+body.pani-unicorn .word.hot .bubble::before{border-right-color:#c7a8ff}
+body.pani-unicorn .word.fire .bubble{border-color:#a57dff;box-shadow:0 0 0 4px rgba(199,168,255,.3)}
+body.pani-unicorn .word.fire .bubble::before{border-right-color:#a57dff}
+/* after a right answer: sparkles fly back from the unicorn itself (visible even at the very start of the track) */
+.unihorn::after{content:"";position:absolute;left:-4%;top:22%;width:70%;height:55%;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='80' viewBox='0 0 110 80'%3E%3Cpath d='M18 12Q19.44 18.56 26 20Q19.44 21.44 18 28Q16.56 21.44 10 20Q16.56 18.56 18 12Z' fill='%23ffe680' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M70 46Q71.08 50.92 76 52Q71.08 53.08 70 58Q68.92 53.08 64 52Q68.92 50.92 70 46Z' fill='%23ffb3d1' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M96 11.5Q96.81 15.19 100.5 16Q96.81 16.81 96 20.5Q95.19 16.81 91.5 16Q95.19 15.19 96 11.5Z' fill='%23bfe3ff' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/48% auto repeat}
+body.pani-unicorn .trk.sprint #runner .unihorn::after{animation:unisparks .9s ease-out forwards}
+/* calm */
+body.focus .unirb,body.focus .unihorn{display:none!important}
+@media (prefers-reduced-motion:reduce){.unirb,.unihorn{display:none!important}}
+
+/* ==== css/56-ride-fx.css ==== */
+/* v0.10.11: streak effects for special rides (js/102). Only while the streak burns (.trk.fire), never in Focus mode
+   or with "reduce motion". .rfx has the size of the ride picture; --fx-x / --fx-b = where the trail starts (left end of the
+   vehicle, from the left / from the bottom, in % of the picture), set per ride in js/102. */
+.rfx{display:none}
+body.rv.pp.pride .trk.fire #runner .rfx{display:block;position:absolute;pointer-events:none;z-index:2}
+body.rv.pp.pride .trk.fire #runner .rfx.front{z-index:4}   /* rim lights and twinkles in front of the ride */
+.rfx i{position:absolute;display:block}
+/* the star trail: a window left of the vehicle, a long strip of stars flows to the left inside it */
+.rfx .tr{right:calc(100% - var(--fx-x));bottom:calc(var(--fx-b) - var(--fx-h) / 2);width:140%;height:var(--fx-h);overflow:hidden;-webkit-mask:linear-gradient(to left,#000 55%,transparent);mask:linear-gradient(to left,#000 55%,transparent);filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
+.rfx .tr::before,.rfx .tr::after{content:"";position:absolute;left:0;top:0;bottom:0;width:200%;background-repeat:repeat;animation:rfxflow 1.1s linear infinite}
+.rfx .tr::after{opacity:.75;animation:rfxflow 1.7s linear infinite,rfxtw .5s ease-in-out infinite alternate;background-position:37px 21px}
+@keyframes rfxflow{to{transform:translateX(-50%)}}
+@keyframes rfxtw{from{opacity:.35}to{opacity:1}}
+/* twinkles around the ride */
+.rfx .tw{left:-14%;right:-14%;top:-14%;bottom:4%;filter:drop-shadow(0 0 5px #fff);background-repeat:no-repeat;animation:rfxtw2 1.4s ease-in-out infinite}
+@keyframes rfxtw2{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+/* Magic broom: golden, white and violet stars from the bristles */
+body.pfx-broom .rfx{--fx-h:52%}
+body.pfx-broom .rfx .tr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M16 11Q17.4 16.6 23 18Q17.4 19.4 16 25Q14.6 19.4 9 18Q14.6 16.6 16 11Z' fill='%23ffe066' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M62 45Q63.0 49.0 67 50Q63.0 51.0 62 55Q61.0 51.0 57 50Q61.0 49.0 62 45Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M100 18Q100.8 21.2 104 22Q100.8 22.8 100 26Q99.2 22.8 96 22Q99.2 21.2 100 18Z' fill='%23c9a6ff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M40 62.5Q40.7 65.3 43.5 66Q40.7 66.7 40 69.5Q39.3 66.7 36.5 66Q39.3 65.3 40 62.5Z' fill='%23ffe066' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M88 65Q89.0 69.0 93 70Q89.0 71.0 88 75Q87.0 71.0 83 70Q87.0 69.0 88 65Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");background-size:153px 102px}
+body.pfx-broom .rfx .tr::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Ccircle cx='10' cy='12' r='2.2' fill='%23ffe066'/%3E%3Ccircle cx='44' cy='40' r='1.6' fill='%23ffffff'/%3E%3Ccircle cx='70' cy='14' r='2' fill='%23c9a6ff'/%3E%3Ccircle cx='30' cy='52' r='1.4' fill='%23ffe066'/%3E%3Ccircle cx='82' cy='46' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E");background-size:114px 76px}
+body.pfx-broom .rfx .tw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M8 4Q9.2 8.8 14 10Q9.2 11.2 8 16Q6.8 11.2 2 10Q6.8 8.8 8 4Z' fill='%23ffe066' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M110 7Q111.0 11.0 115 12Q111.0 13.0 110 17Q109.0 13.0 105 12Q109.0 11.0 110 7Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M60 4Q60.8 7.2 64 8Q60.8 8.8 60 12Q59.2 8.8 56 8Q59.2 7.2 60 4Z' fill='%23c9a6ff' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");background-size:100% 100%}
+
+/* Flying carpet: turquoise and gold stars, a shimmering dust wave */
+body.pfx-carpet .rfx{--fx-h:46%}
+body.pfx-carpet .rfx .tr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M16 11Q17.4 16.6 23 18Q17.4 19.4 16 25Q14.6 19.4 9 18Q14.6 16.6 16 11Z' fill='%2366e0d6' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M62 45Q63.0 49.0 67 50Q63.0 51.0 62 55Q61.0 51.0 57 50Q61.0 49.0 62 45Z' fill='%23ffd24a' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M100 18Q100.8 21.2 104 22Q100.8 22.8 100 26Q99.2 22.8 96 22Q99.2 21.2 100 18Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M40 62.5Q40.7 65.3 43.5 66Q40.7 66.7 40 69.5Q39.3 66.7 36.5 66Q39.3 65.3 40 62.5Z' fill='%2366e0d6' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M88 65Q89.0 69.0 93 70Q89.0 71.0 88 75Q87.0 71.0 83 70Q87.0 69.0 88 65Z' fill='%23ffd24a' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");background-size:142px 96px}
+body.pfx-carpet .rfx .tr::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Ccircle cx='10' cy='12' r='2.2' fill='%2366e0d6'/%3E%3Ccircle cx='44' cy='40' r='1.6' fill='%23ffd24a'/%3E%3Ccircle cx='70' cy='14' r='2' fill='%23ffffff'/%3E%3Ccircle cx='30' cy='52' r='1.4' fill='%2366e0d6'/%3E%3Ccircle cx='82' cy='46' r='2.4' fill='%23ffd24a'/%3E%3C/svg%3E");background-size:106px 70px}
+body.pfx-carpet .rfx .tw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M10 65Q11.0 69.0 15 70Q11.0 71.0 10 75Q9.0 71.0 5 70Q9.0 69.0 10 65Z' fill='%2366e0d6' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M112 58Q113.2 62.8 118 64Q113.2 65.2 112 70Q110.8 65.2 106 64Q110.8 62.8 112 58Z' fill='%23ffd24a' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M64 2Q64.8 5.2 68 6Q64.8 6.8 64 10Q63.2 6.8 60 6Q63.2 5.2 64 2Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");background-size:100% 100%}
+
+/* UFO: neon stars, blinking rim lights and a pulsing light beam */
+body.pfx-ufo .rfx{--fx-h:56%}
+body.pfx-ufo .rfx .tr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M16 11Q17.4 16.6 23 18Q17.4 19.4 16 25Q14.6 19.4 9 18Q14.6 16.6 16 11Z' fill='%23b8ff6a' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M62 45Q63.0 49.0 67 50Q63.0 51.0 62 55Q61.0 51.0 57 50Q61.0 49.0 62 45Z' fill='%2379e6ff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M100 18Q100.8 21.2 104 22Q100.8 22.8 100 26Q99.2 22.8 96 22Q99.2 21.2 100 18Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M40 62.5Q40.7 65.3 43.5 66Q40.7 66.7 40 69.5Q39.3 66.7 36.5 66Q39.3 65.3 40 62.5Z' fill='%23ff9cf0' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M88 65Q89.0 69.0 93 70Q89.0 71.0 88 75Q87.0 71.0 83 70Q87.0 69.0 88 65Z' fill='%23b8ff6a' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");background-size:147px 102px}
+body.pfx-ufo .rfx .tr::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Ccircle cx='10' cy='12' r='2.2' fill='%23b8ff6a'/%3E%3Ccircle cx='44' cy='40' r='1.6' fill='%2379e6ff'/%3E%3Ccircle cx='70' cy='14' r='2' fill='%23ffffff'/%3E%3Ccircle cx='30' cy='52' r='1.4' fill='%23ff9cf0'/%3E%3Ccircle cx='82' cy='46' r='2.4' fill='%23b8ff6a'/%3E%3C/svg%3E");background-size:111px 76px}
+body.pfx-ufo .rfx .beam{left:24%;width:52%;top:84%;height:60%;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);background:linear-gradient(to bottom,rgba(214,255,140,.75),rgba(214,255,140,.18) 70%,transparent);animation:rfxbeam 1.1s ease-in-out infinite alternate}
+@keyframes rfxbeam{from{opacity:.45;transform:scaleX(.9)}to{opacity:1;transform:scaleX(1.06)}}
+body.pfx-ufo .rfx .tw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M6 8Q7.2 12.8 12 14Q7.2 15.2 6 20Q4.8 15.2 0 14Q4.8 12.8 6 8Z' fill='%23b8ff6a' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M114 13Q115.0 17.0 119 18Q115.0 19.0 114 23Q113.0 19.0 109 18Q113.0 17.0 114 13Z' fill='%2379e6ff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M60 -1Q61.0 3.0 65 4Q61.0 5.0 60 9Q59.0 5.0 55 4Q59.0 3.0 60 -1Z' fill='%23ffffff' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M20 56Q20.8 59.2 24 60Q20.8 60.8 20 64Q19.2 60.8 16 60Q19.2 59.2 20 56Z' fill='%23ff9cf0' stroke='%23fff' stroke-width='.9'/%3E%3Cpath d='M100 54Q100.8 57.2 104 58Q100.8 58.8 100 62Q99.2 58.8 96 58Q99.2 57.2 100 54Z' fill='%23b8ff6a' stroke='%23fff' stroke-width='.9'/%3E%3C/svg%3E");background-size:100% 100%;animation-duration:1s}
+
+/* no kart flame for these rides – they have their own effect */
+body.rv.pp.pfx .trk #runner::before{display:none!important}
+body.focus .rfx{display:none!important}
+@media (prefers-reduced-motion:reduce){.rfx{display:none!important}}
+
+/* v0.10.12 Rocket: the kart flame (fx_fire0/1) always burns at the nozzle (the flame painted in the picture was removed).
+   In a streak it turns blue and sparkles. --w = picture width (js/102); nozzle at 24 % of the width, 27 % of the width above the bottom. */
+body.rv.pp.pride .trk #runner .rfx.always{display:block;position:absolute;pointer-events:none;z-index:2}
+body.pfx-rocket .rfx .kfl{width:calc(var(--w) * .46);height:calc(var(--w) * .294);left:calc(var(--w) * -.128);bottom:calc(var(--w) * .144);
+  background:url(img/fx_fire0.webp) right center/contain no-repeat;transform-origin:82% 50%;animation:kflame .53s steps(1) infinite,kflick .27s ease-in-out infinite alternate}
+body.pfx-rocket .rfx .kfl::after{content:"";position:absolute;inset:-25% -5% -25% -10%;opacity:0;background-repeat:no-repeat;background-size:100% 100%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Cpath d='M14 14Q15.2 18.8 20 20Q15.2 21.2 14 26Q12.8 21.2 8 20Q12.8 18.8 14 14Z' fill='%23ffffff'/%3E%3Cpath d='M52 58Q53.0 62.0 57 63Q53.0 64.0 52 68Q51.0 64.0 47 63Q51.0 62.0 52 58Z' fill='%23ffffff'/%3E%3Cpath d='M70 4Q70.8 7.2 74 8Q70.8 8.8 70 12Q69.2 8.8 66 8Q69.2 7.2 70 4Z' fill='%23ffffff'/%3E%3Cpath d='M30 38Q30.8 41.2 34 42Q30.8 42.8 30 46Q29.2 42.8 26 42Q29.2 41.2 30 38Z' fill='%23ffffff'/%3E%3Cpath d='M96 66Q96.8 69.2 100 70Q96.8 70.8 96 74Q95.2 70.8 92 70Q95.2 69.2 96 66Z' fill='%23ffffff'/%3E%3C/svg%3E")}
+body.pfx-rocket .trk.fire .rfx .kfl{filter:hue-rotate(185deg) saturate(1.4) brightness(1.15) drop-shadow(0 0 7px rgba(120,210,255,.95))}
+body.pfx-rocket .trk.fire .rfx .kfl::after{animation:rfxtw2 .7s ease-in-out infinite}
+/* the rocket flame is part of the ride now: it stays in Focus mode and with "reduce motion", just without movement */
+body.focus.pfx-rocket .rfx.always{display:block!important}
+body.focus .rfx .kfl,body.focus .rfx .kfl::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){body.pfx-rocket .rfx.always{display:block!important}.rfx .kfl,.rfx .kfl::after{animation:none!important}}
+
+/* v0.10.13: with the rocket, the streak flames on the question card are blue too (like its flame) */
+body.pfx-rocket .burn .f1,body.pfx-rocket .burn .f2{filter:hue-rotate(185deg) saturate(1.35) brightness(1.1) drop-shadow(0 -2.5px 0 rgba(255,255,255,.95)) drop-shadow(0 -2px 4px rgba(60,160,255,.35))}
+body.pfx-rocket .burn .g{background:linear-gradient(to top,rgba(40,150,255,.32),rgba(120,200,255,.14) 45%,transparent)}
+body.pfx-rocket.burn3 .burn .g{background:linear-gradient(to top,rgba(30,130,255,.42),rgba(120,200,255,.18) 45%,transparent)}
+body.pfx-rocket .burn .e{background:radial-gradient(circle,#fff 0 1.8px,transparent 2.6px) 0 0/37px 53px,radial-gradient(circle,#9fdcff 0 1.4px,transparent 2.2px) 18px 22px/51px 61px}
+
+/* ==== css/57-ride-sizes.css ==== */
+/* v0.10.17: riders as big as the runners. All six pictures of a ride now share one canvas height (padded at the top),
+   so the vehicle has the same size for every figure; the standing rides got bigger figures (fox x1.12, frog x1.2),
+   so their pictures are taller – these heights keep the board/carpet at its old size. */
+body.rv.pp.pride.pr-skate .trk #runner .prideimg{height:104.1%}
+body.rv.pp.pride.pr-hover .trk #runner .prideimg{height:105.2%}
+body.rv.pp.pride.pr-carpet .trk #runner .prideimg{height:104.4%}
+/* old broom pictures (all figures except the fox, which has the riding pose): the seated figure was much bigger than the runners */
+body.rv.pp.pride.pr-broom:not(.pbroom) .trk #runner .prideimg{height:100%}
