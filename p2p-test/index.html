@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Sprint – connection test</title>
+<style>
+/* Connection test for the class race: can the iPads in the school WLAN reach the teacher's iPad directly (peer to peer)?
+   Nothing is stored. Only a random test code and a device label travel between the iPads. */
+:root{--ink:#2b2233;--paper:#fbf3e0;--line:#e2d6c2;--ok:#2fa35b;--bad:#d64531;--blue:#2862e0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#bfe0ef;color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:18px}
+.sheet{width:min(720px,100%);background:var(--paper);border-radius:18px;box-shadow:0 0 0 2.5px var(--ink),0 18px 36px -14px rgba(0,0,0,.4);padding:18px 20px 24px}
+h1{margin:0 0 4px;font-size:1.5rem}
+.sub{margin:0 0 16px;color:#5c5266}
+.card{background:#fffdf6;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+button{font:800 1.05rem system-ui,sans-serif;min-height:52px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);border-bottom-width:4px;background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);color:#fff;border-color:#1a46b0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font:800 1.6rem system-ui,sans-serif;letter-spacing:.2em;width:11ch;min-height:56px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.code{font:900 clamp(3rem,12vw,5.5rem)/1 system-ui,sans-serif;letter-spacing:.06em;color:#ffd23f;background:var(--ink);border-radius:16px;padding:12px 18px;text-align:center}
+.big{font-size:1.25rem;font-weight:800}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:1.5px solid #eee3d0;border-radius:10px;padding:8px 12px}
+li small{color:#5c5266}
+.tag{font-weight:800;padding:2px 10px;border-radius:999px;background:#e3f6e8;color:#1d7a40;white-space:nowrap}
+.tag.warn{background:#fff1c7;color:#7a5500}.tag.bad{background:#fde2dd;color:#a3271a}
+.de{margin-top:14px;padding:10px 12px;border-radius:10px;background:#fff6d6;border:2px dashed #e7c75a;font-size:.95rem}
+details{margin-top:14px;font-size:.85rem}pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:#fff;border-radius:8px;padding:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Class race · connection test</h1>
+  <p class="sub">Can the pupils' iPads reach the teacher's iPad directly in this WLAN?</p>
+
+  <div id="pick" class="card">
+    <p class="big">Which iPad is this?</p>
+    <div class="row"><button class="main" id="asTeacher">Teacher’s iPad</button><button id="asPupil">Pupil’s iPad</button></div>
+    <div class="de"><b>Für die Lehrkraft:</b> Zuerst auf dem Lehrer-iPad „Teacher’s iPad“ tippen – es zeigt einen Code. Dann auf 2–3 Schüler-iPads im Schul-WLAN „Pupil’s iPad“ tippen und den Code eingeben. Grün mit „direct“ = Peer-to-Peer klappt im Schulnetz.</div>
+  </div>
+
+  <div id="teacher" hidden>
+    <div class="card">
+      <p class="big" style="margin-top:0">Code for the pupils</p>
+      <div class="code" id="tcode">······</div>
+      <p id="tstate">Connecting to the matchmaker…</p>
+    </div>
+    <div class="card">
+      <p class="big" style="margin:0">Pupils’ iPads: <span id="tcount">0</span></p>
+      <ul id="tlist"></ul>
+      <p id="tverdict" class="big"></p>
+    </div>
+  </div>
+
+  <div id="pupil" hidden>
+    <div class="card">
+      <p class="big" style="margin-top:0">Enter the code from the teacher’s iPad</p>
+      <div class="row"><input id="pcode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off"><button class="main" id="pgo">Connect</button></div>
+      <p id="pstate"></p>
+    </div>
+  </div>
+
+  <details><summary>Details for the teacher (log)</summary><pre id="log"></pre></details>
+</div>
+<script src="peerjs.min.js"></script>
+<script>
+{
+  const $=id=>document.getElementById(id), T0=performance.now();
+  const log=(...a)=>{ $("log").textContent+=((performance.now()-T0)/1000).toFixed(1)+"s  "+a.join(" ")+"\n"; };
+  const PREFIX="vs6p2p-";
+  // matchmaker: the free PeerJS server (only for the first hello); ?server=host:port for a local test
+  const q=new URLSearchParams(location.search), srv=q.get("server");
+  const OPTS=Object.assign({debug:1,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"}]}},
+    srv?{host:srv.split(":")[0],port:+srv.split(":")[1]||9000,path:"/",secure:false}:{});
+  const label=()=>{ const ua=navigator.userAgent; return /iPad|Macintosh/.test(ua)&&"ontouchend" in document?"iPad":/iPhone/.test(ua)?"iPhone":/Android/.test(ua)?"Android":"Computer"; };
+
+  // How does the connection run? host = direct in the WLAN, srflx/prflx = via the router's internet address, relay = through a relay server
+  async function route(conn){
+    try{ const pc=conn.peerConnection; if(!pc) return "?"; const st=await pc.getStats(); let pair=null; const c={};
+      st.forEach(r=>{ if(r.type==="candidate-pair" && (r.nominated||r.selected) && r.state==="succeeded") pair=r; if(r.type==="local-candidate"||r.type==="remote-candidate") c[r.id]=r; });
+      if(!pair) return "?"; const l=c[pair.localCandidateId], r=c[pair.remoteCandidateId], t=[l&&l.candidateType,r&&r.candidateType];
+      return t.includes("relay")?"relay":t.every(x=>x==="host")?"direct":"internet"; }catch(e){ return "?"; } }
+  const ROUTE={direct:["direct (school WLAN)",""],internet:["via internet address","warn"],relay:["via relay","warn"],"?":["connected","warn"]};
+
+  // ---------- teacher ----------
+  $("asTeacher").onclick=()=>{ $("pick").hidden=true; $("teacher").hidden=false; host(); };
+  function host(tries){ const code=String(100000+Math.floor(Math.random()*900000));
+    const peer=new Peer(PREFIX+code,OPTS), pupils=new Map();
+    peer.on("open",()=>{ $("tcode").textContent=code.replace(/(\d{3})(\d{3})/,"$1 $2"); $("tstate").textContent="Ready. Waiting for pupils’ iPads…"; $("tstate").className="ok"; log("open as",code); });
+    peer.on("error",e=>{ log("error",e.type,e.message); if(e.type==="unavailable-id" && (tries||0)<3){ peer.destroy(); host((tries||0)+1); return; }
+      $("tstate").textContent="Problem: "+e.type+" – the matchmaker can’t be reached. Is the internet blocked in this WLAN?"; $("tstate").className="bad"; });
+    peer.on("connection",conn=>{ const p={conn,name:"?",ping:null,route:"?",el:document.createElement("li")}; pupils.set(conn.connectionId,p); $("tlist").append(p.el); draw(p);
+      conn.on("open",async()=>{ log("pupil open"); p.open=true; setTimeout(async()=>{ p.route=await route(conn); log("route",p.route); draw(p); verdict(); },600); draw(p); });
+      conn.on("data",m=>{ if(m&&m.t==="hi"){ p.name=String(m.name||"?").slice(0,20); draw(p); }
+        if(m&&m.t==="pong"){ p.ping=Math.round(performance.now()-m.at); draw(p); } });
+      conn.on("close",()=>{ p.open=false; p.gone=true; draw(p); verdict(); });
+      conn.on("error",e=>{ log("conn error",e.type||e); }); });
+    setInterval(()=>{ pupils.forEach(p=>{ if(p.open) try{ p.conn.send({t:"ping",at:performance.now()}); }catch(e){} }); },2000);
+    function draw(p){ const [txt,cls]=p.gone?["left","bad"]:p.open?ROUTE[p.route]:["connecting…","warn"]; p.el.innerHTML="";
+      const a=document.createElement("span"); a.textContent=p.name; const b=document.createElement("small"); b.textContent=p.ping!=null?p.ping+" ms":""; const c=document.createElement("span"); c.className="tag "+cls; c.textContent=txt;
+      p.el.append(a,b,c); $("tcount").textContent=[...pupils.values()].filter(x=>x.open).length; }
+    function verdict(){ const open=[...pupils.values()].filter(x=>x.open), direct=open.filter(x=>x.route==="direct").length; const v=$("tverdict");
+      if(!open.length){ v.textContent=""; return; }
+      if(direct===open.length){ v.textContent="✓ Peer to peer works: all "+open.length+" iPads are connected directly."; v.className="big ok"; }
+      else { v.textContent="Connected, but "+(open.length-direct)+" of "+open.length+" not directly (see list)."; v.className="big"; } }
+  }
+
+  // ---------- pupil ----------
+  $("asPupil").onclick=()=>{ $("pick").hidden=true; $("pupil").hidden=false; $("pcode").focus(); };
+  $("pcode").onkeydown=e=>{ if(e.key==="Enter") $("pgo").click(); };
+  let busy=false;
+  $("pgo").onclick=()=>{ const code=$("pcode").value.replace(/\D/g,""); const st=$("pstate");
+    if(code.length!==6){ st.textContent="Please enter the 6-digit code."; st.className="bad"; return; } if(busy) return; busy=true;
+    st.textContent="Connecting…"; st.className=""; const peer=new Peer(undefined,OPTS); let done=false;
+    const fail=msg=>{ if(done) return; done=true; busy=false; st.textContent=msg; st.className="big bad"; try{ peer.destroy(); }catch(e){} };
+    const timer=setTimeout(()=>fail("✕ No connection after 20 seconds. The WLAN probably blocks direct connections between iPads."),20000);
+    peer.on("error",e=>{ log("error",e.type,e.message); if(e.type==="peer-unavailable") { clearTimeout(timer); fail("No teacher’s iPad with this code. Check the code."); } else if(e.type==="network"||e.type==="server-error"||e.type==="socket-error") { clearTimeout(timer); fail("The matchmaker can’t be reached. Is the internet blocked in this WLAN?"); } });
+    peer.on("open",()=>{ log("pupil open"); const conn=peer.connect(PREFIX+code,{reliable:true});
+      conn.on("open",async()=>{ clearTimeout(timer); done=true; conn.send({t:"hi",name:label()});
+        st.textContent="✓ Connected! Look at the teacher’s iPad."; st.className="big ok";
+        setTimeout(async()=>{ const r=await route(conn); log("route",r); st.textContent="✓ Connected ("+ROUTE[r][0]+"). Look at the teacher’s iPad."; },600); });
+      conn.on("data",m=>{ if(m&&m.t==="ping") conn.send({t:"pong",at:m.at}); });
+      conn.on("close",()=>{ st.textContent="The connection was closed."; st.className="bad"; busy=false; });
+      conn.on("error",e=>log("conn error",e.type||e)); });
+  };
+}
+</script>
+</body>
+</html>
