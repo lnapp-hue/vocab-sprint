@@ -2871,7 +2871,7 @@ let RIV64=null;
       RV.v=(RV.v||0)+(tv-(RV.v||0))*Math.min(1,dt*5); RV.sx=((RV.sx||0)+RV.v*dt)%1e6;
       setNum(RV.vm,"trackX",-(RV.sx%426.713)); setNum(RV.vm,"foreX",-((RV.sx*1.6)%1365.556)); setNum(RV.vm,"backX",-((RV.sx*.125)%951.11)); if(window.WBSCROLL) WBSCROLL(RV.sx*.1*(RV.s||1)); }
     // kart race: the karts are HTML pictures above the canvas, so the foreground row is drawn as an HTML strip above them
-    { const car=document.body.classList.contains("th-car")||document.body.classList.contains("th-phorse"); let fd=trk.querySelector(".kfore");
+    { const car=document.body.classList.contains("th-car")||document.body.classList.contains("th-phorse")||!!(window.prideOn&&prideOn()); let fd=trk.querySelector(".kfore");   // v0.10.19: also with a ride in the running race, so the ride stays behind the foreground
       if(car){ if(!fd){ fd=document.createElement("div"); fd.className="kfore"; trk.appendChild(fd); }
         const m=(window.PAPERMAP&&PAPERMAP())||"meadow", u="url(img/"+m+"_fore.webp)"; if(fd.dataset.u!==u){ fd.dataset.u=u; fd.style.backgroundImage=u; }
         const S=RV.s||1, z=RV.z||1; fd.style.top=(46.12*S)+"px"; fd.style.height=(77.78*S)+"px"; fd.style.backgroundSize=(1365.556*S)+"px 100%";
