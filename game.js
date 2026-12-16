@@ -4694,13 +4694,36 @@ window.GOLDIFY=function(src,keep2x){
     if(m.type==="welcome"){ clearTimeout(P.wait); P.in=true; P.name=m.name; jset("vs6_crjoin",{code:P.code,name:P.name,t:Date.now()});
       const hp=document.getElementById("hp-class"); if(hp) hp.hidden=true; openLay(playLay()); try{ MUSIC.stop(); }catch(e){} pMsg(m.state); return; }
     if(!P.in) return;
-    if(m.type==="lobby"){ clearInterval(P.timer); const b=pScreen(), w=el("div","crwait"); w.append(fig(me,myRide(),myRt()),el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon.")); b.append(w); return; }
+    if(m.type==="lobby"){ clearInterval(P.timer); P.lobby=true; if(P.looking) return; pWait(); return; }
     if(m.type==="count"){ clearInterval(P.timer); const b=pScreen(), w=el("div","crwait"); w.append(el("div","crcd pop","Get ready!"),el("p",null,"The first question is coming.")); b.append(w); snd("beep",false); return; }
+    if(m.type!=="lobby") P.lobby=P.looking=false;
     if(m.type==="q") return pQuestion(m.q,m.done);
     if(m.type==="reveal") return pReveal(m);
     if(m.type==="final") return pFinal(m);
     if(m.type==="kicked"||m.type==="closed"){ clearInterval(P.timer); P.net.close(); P=null; jset("vs6_crjoin",null); closeLay(playLay()); show("pick"); toast(m.type==="kicked"?"Your teacher removed you from the race.":"The class race has ended."); }
   }
+  // waiting in the lobby: the pupil's figure, and a way to change it without leaving the race
+  function pWait(){ const b=pScreen(), w=el("div","crwait");
+    w.append(fig(me,myRide(),myRt()),el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon."),
+      btn("ghost crlookbtn","Change my racer",()=>{ P.looking=true; pLook(); }));
+    b.append(w); }
+  // character, race type and ride – only what this iPad owns; saved like in the main menu and sent to the board at once
+  function pLook(){ const b=pScreen(), card=el("div","crcard crlook");
+    const tell=()=>{ store("vs6_char",me); saveShop(); try{ applyChar(); }catch(e){} if(P && P.hello) P.hello(); pLook(); };
+    card.append(el("h2","crh2","Change my racer"));
+    const prev=el("div","crlookprev"); prev.append(fig(me,myRide(),myRt())); card.append(prev);
+    const row=(label,items)=>{ const r=el("div","crrow"); r.append(el("span","crlab",label)); const g=el("div","crpickrow"); items.forEach(x=>g.append(x)); r.append(g); card.append(r); };
+    const opt=(on,img,txt,fn,locked)=>{ const o=btn("crpick"+(on?" on":"")+(locked?" locked":""),null,locked?null:fn); o.setAttribute("aria-pressed",String(on)); o.disabled=!!locked;
+      if(img){ const i=el("img"); i.alt=""; i.src=img; o.append(i); } o.append(el("span",null,txt)); return o; };
+    const BP={fox:"f",hare:"h",panda:"p",frog:"r",cat:"c",penguin:"g"};
+    row("Character",FIGS.map(c=>opt(c===me,"img/"+(BP[c]||"f")+"b_smile.webp",CHARS[c].name||c,()=>{ me=c; tell(); },!charOwned(c))));
+    row("Race",Object.entries(RACES).map(([v,t])=>opt(v===myRt(),null,t,()=>{ store("vs6_crrt",v); tell(); })));
+    const rides=SHOP.ride.filter(([id])=>OWN.has("ride:"+id) && safeRide(id));
+    if(myRt()==="horse") card.append(el("p","crsmall","In the horse race everybody rides a horse."));
+    else row("Ride",[opt(!myRide(),null,"No ride",()=>{ EQ.ride=""; tell(); })].concat(rides.map(([id,name])=>opt(myRide()===id,"img/ride_"+id+"_"+me+".webp",name,()=>{ EQ.ride=id; tell(); }))));
+    if(myRt()!=="horse" && !rides.length) card.append(el("p","crsmall","Buy rides in the shop to race with them."));
+    card.append(btn("primary crlookdone","Done",()=>{ P.looking=false; if(P.lobby) pWait(); }));
+    b.append(card); }
   function pQuestion(q,done){ clearInterval(P.timer); P.q=q;
     const b=pScreen(), card=el("div","crcard crpq");
     const tag=el("div","crqtag"); tag.append(el("span",null,"Question "+(q.n+1)+" of "+q.total)); card.append(tag);
