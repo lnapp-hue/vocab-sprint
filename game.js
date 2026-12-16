@@ -4190,15 +4190,34 @@ window.GOLDIFY=function(src,keep2x){
   const FIGS=["fox","hare","panda","frog","cat","penguin"], RACES={run:1,car:1,horse:1};
   const safeChar=c=>FIGS.includes(c)?c:"fox", safeRide=r=>(window.PRIDES||[]).includes(r)?r:"", safeRt=r=>RACES[r]?r:"run";
   const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // outfit items (hat, face, neck): only known items, one per slot, drawn neck → face → hat like everywhere else
+  const safeWear=w=>{ const S=(typeof OSLOT!=="undefined"&&OSLOT)||{}, by={}; (Array.isArray(w)?w:[]).slice(0,6).forEach(k=>{ if(typeof k==="string"&&S[k]&&!by[S[k]]) by[S[k]]=k; });
+    return ["neck","face","hat"].map(sl=>by[sl]).filter(Boolean); };
 
   // ---------- pictures ----------
   // still picture (lobby, pupil's result): runner, kart, horse or paper ride
-  function pic(c,ride,rt,cls){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt); const i=el("img",cls||"crfig"); i.alt=""; i.decoding="async";
-    i.src=rt==="horse"?"img/horse_"+c+".webp":ride?"img/ride_"+ride+"_"+c+".webp":"img/"+(rt==="car"?"kart_":"run_")+c+".webp";
+  // one picture: a plain <img>, or – with outfit items – an <svg> with the picture and the items on top (same class, so the
+  // same size, position and stop-motion animation; positions from window.CROUT / window.RIDEOUT like the normal race)
+  const IV=document.documentElement.dataset.imgv||"1", F2=v=>(+v).toFixed(2);
+  function dressed(name,cls,wear){ const D=(window.CROUT||{})[name]||(window.RIDEOUT||{})[name], O=D&&(window.OUTFIT||{})[D[0]];
+    const list=O?wear.filter(k=>O.o[k]):[];
+    if(!list.length){ const i=el("img",cls); i.alt=""; i.decoding="async"; i.src="img/"+name+".webp"; return i; }
+    const [,Ws,W,H,m,hd,nk]=D, sc=Math.hypot(m[0],m[3]), ang=Math.atan2(m[3],m[0])*180/Math.PI;
+    let h=`<image href="img/${name}.webp" width="${W}" height="${H}"/>`;
+    list.forEach(k=>{ const e=O.o[k]; let c,s,r,href;
+      if(e.c){ c=e.c; s=e.s; r=e.r; href="img/it_"+e.k+".png?v="+IV; } else { const b=e.b; c=[(b[0]+b[2])/2,(b[1]+b[3])/2]; s=[b[2]-b[0],b[3]-b[1]]; r=0; href="img/"+e.f+".png?v="+IV; }
+      const off=(k==="scarf"||k==="bowtie")?nk:hd, qx=c[0]*Ws+off[0], qy=c[1]*Ws+off[1], x=m[0]*qx+m[1]*qy+m[2], y=m[3]*qx+m[4]*qy+m[5];
+      const w=s[0]*Ws*sc*off[2], hh=s[1]*Ws*sc*off[2];
+      h+=`<image href="${href}" x="${F2(-w/2)}" y="${F2(-hh/2)}" width="${F2(w)}" height="${F2(hh)}" preserveAspectRatio="none" transform="translate(${F2(x)} ${F2(y)}) rotate(${F2(r+ang)})"/>`; });
+    const v=document.createElementNS("http://www.w3.org/2000/svg","svg"); v.setAttribute("class",(cls?cls+" ":"")+"crpic"); v.setAttribute("viewBox","0 0 "+W+" "+H);
+    v.setAttribute("aria-hidden","true"); v.style.aspectRatio=W+"/"+H; v.innerHTML=h; return v; }
+  // still picture (lobby, pupil's result): runner, kart, horse or paper ride
+  function pic(c,ride,rt,cls,wear){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt);
+    const i=dressed(rt==="horse"?"horse_"+c:ride?"ride_"+ride+"_"+c:(rt==="car"?"kart_":"run_")+c, cls||"crfig", safeWear(wear));
     i.dataset.k=rt==="horse"?"horse":ride?"ride":rt; return i; }
   // moving figure: two stop-motion poses (runner, horse), a bobbing kart or a paper ride – like the normal race
-  function fig(c,ride,rt){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt);
-    const w=el("div","crfg"), im=(src,cls)=>{ const i=el("img",cls); i.alt=""; i.decoding="async"; i.src=src; return i; };
+  function fig(c,ride,rt,wear){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt); wear=safeWear(wear);
+    const w=el("div","crfg"), im=(src,cls)=>dressed(src.slice(4,-5),cls||"",wear);
     w.style.setProperty("--d",(-Math.random()).toFixed(2)+"s");
     if(rt==="horse"){ w.dataset.k="horse"; w.append(im("img/horse_"+c+".webp","fa"),im("img/horse_"+c+"_b.webp","fb")); }
     else if(ride && (window.ANIRIDES||{})[ride]){ w.dataset.k="ani"; w.dataset.a=ride; w.append(im("img/ride_"+ride+"_"+c+".webp","fa"),im("img/ride_"+ride+"_"+c+"_b.webp","fb")); }
@@ -4238,7 +4257,7 @@ window.GOLDIFY=function(src,keep2x){
     SLOTS.forEach(slot=>{ const R=B.slot[slot], sv=vm.viewModel(slot);
       FIGS.forEach(c=>N(kitKey(slot,c),R && R.char===c?1:0));
       if(!R || !R.box.isConnected) return;
-      if(B.look[slot]!==R.char){ B.look[slot]=R.char; K.look(sv,R.char,{}); }
+      const lk=R.char+"|"+R.wear.join(); if(B.look[slot]!==lk){ B.look[slot]=lk; K.look(sv,R.char,{wear:R.wear}); }
       N("mode",MODE[R.pose]||2,sv);
       // where the HTML figure stands, in artboard units (same box maths as the normal race: an 80x92 runner box)
       const b=R.box.getBoundingClientRect(); if(!b.width) return;
@@ -4272,8 +4291,8 @@ window.GOLDIFY=function(src,keep2x){
       // racers: [{id,name,tag,char,ride,rt,x,ln,lead}] – x 0..1 along the track, ln = depth row 0 (front) … 3
       racers(list){ const seen=new Set();
         list.forEach(p=>{ seen.add(p.id); let R=B.racers.get(p.id);
-          if(!R){ const w=el("div","crrun enter"), f=fig(p.char,p.ride,p.rt);
-            w.append(el("span","crtag",p.name),f); lanes.append(w); R={id:p.id,el:w,box:f,char:safeChar(p.char),pose:"run",runner:!safeRide(p.ride)&&safeRt(p.rt)==="run"}; B.racers.set(p.id,R);
+          if(!R){ const w=el("div","crrun enter"), f=fig(p.char,p.ride,p.rt,p.wear);
+            w.append(el("span","crtag",p.name),f); lanes.append(w); R={id:p.id,el:w,box:f,char:safeChar(p.char),wear:safeWear(p.wear),pose:"run",runner:!safeRide(p.ride)&&safeRt(p.rt)==="run"}; B.racers.set(p.id,R);
             w.style.setProperty("--x","-0.15"); void w.offsetWidth; w.classList.remove("enter"); }
           R.el.style.setProperty("--x",(+p.x).toFixed(4)); R.el.style.setProperty("--ln",p.ln); R.el.style.zIndex=10+(3-p.ln)*2; R.rive=R.runner && p.ln===BACK;
           R.el.classList.toggle("lead",!!p.lead); R.el.querySelector(".crtag").textContent=p.tag||p.name; });
@@ -4284,7 +4303,7 @@ window.GOLDIFY=function(src,keep2x){
         const st=el("div","crstage"), steps={}, order=[3,2,1].filter(k=>win[k-1]); let t=[], ended=false;
         [2,1,3].forEach(k=>{ const p=win[k-1]; if(!p) return;
           const col=el("div","crstep p"+k), stand=el("div","crpodfig"), block=el("div","crblock"), plate=el("div","crplate"), pts=el("small","crpts","0");
-          stand.append(pic(p.char,"","run","crpodpic")); plate.append(el("b",null,p.name),pts); block.append(el("span","crnum1",String(k)),plate);
+          stand.append(pic(p.char,"","run","crpodpic",p.wear)); plate.append(el("b",null,p.name),pts); block.append(el("span","crnum1",String(k)),plate);
           col.append(el("div","crplace",["","1st","2nd","3rd"][k]),stand,block); st.append(col);
           steps[k]={col,stand,pts,p}; });
         const hush=el("div","crhush"), ban=el("div","crban"); st.append(hush,ban); box.append(st);
@@ -4292,7 +4311,7 @@ window.GOLDIFY=function(src,keep2x){
         const show=k=>{ const s=steps[k]; if(!s || s.col.classList.contains("up")) return;
           s.col.classList.add("up"); snd(k===1?"medal":"whoosh"); count(s.pts,s.p.score);
           setTimeout(()=>{ s.col.classList.add("on"); snd(k===1?"cheer":"bell"); try{ confetti(k===1?90:25); }catch(e){}
-            B.slot[{1:"me",2:"r1",3:"r2"}[k]]={id:"pod"+k,box:s.stand,char:safeChar(s.p.char),pose:"cheer"}; },450);   // the winner gets the "me" runner (the one with the cheer animation)
+            B.slot[{1:"me",2:"r1",3:"r2"}[k]]={id:"pod"+k,box:s.stand,char:safeChar(s.p.char),wear:safeWear(s.p.wear),pose:"cheer"}; },450);   // the winner gets the "me" runner (the one with the cheer animation)
           if(k===1){ hush.classList.add("on"); box.classList.add("winner"); } };
         const finish=()=>{ if(ended) return; ended=true; t.forEach(clearTimeout); order.forEach(show); ban.textContent=""; ban.classList.remove("on"); setTimeout(()=>done&&done(),order.length?900:0); };
         let at=500; order.forEach(k=>{
@@ -4306,6 +4325,11 @@ window.GOLDIFY=function(src,keep2x){
   const riveRunner=(ride,rt)=>!safeRide(ride)&&safeRt(rt)==="run";
   window.CRBOARD={create,fig,pic,riveRunner,BACK,SLOTS:SLOTS.length};
 }catch(e){ console.log("class race board",e); } })();
+
+/* ==== js/99-class-race-outfit-data.js ==== */
+// v0.10.22: where the outfit items sit on the class-race pictures (run_, runk_ a/b, kart_) – made like js/103 (head of the
+// outfit pose matched onto the picture, /home/claude/outfit2/match.py). Same format as window.RIDEOUT.
+window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.1506,-0.3939],[0,0,1],[0,0,1]],"runk_fox_a":["fm_stand",171,118,137,[0.5851,-0.0051,14.5918,0.0051,0.5851,-0.4542],[0,0,1],[0,0,1]],"runk_fox_b":["fm_stand",171,107,130,[0.5264,0.0092,6.3066,-0.0092,0.5264,3.3195],[0,0,1],[0,0,1]],"kart_fox":["fm_stand",171,364,225,[0.7957,0.0069,76.266,-0.0069,0.7957,1.12],[0,0,1],[0,0,1]],"run_hare":["hm_stand",123,203,282,[0.9267,0.0974,53.6381,-0.0974,0.9267,23.7293],[0,0,1],[0,0,1]],"runk_hare_a":["hm_stand",123,99,142,[0.5939,0.0104,15.9558,-0.0104,0.5939,1.1418],[0,0,1],[0,0,1]],"runk_hare_b":["hm_stand",123,92,140,[0.5503,0.024,6.7669,-0.024,0.5503,6.4889],[0,0,1],[0,0,1]],"kart_hare":["hm_stand",123,364,233,[0.7599,0.0332,100.7777,-0.0332,0.7599,3.5668],[0,0,1],[0,0,1]],"run_panda":["pm_stand",128,249,298,[1.3081,0.0114,73.8967,-0.0114,1.3081,1.2313],[0,0,1],[0,0,1]],"runk_panda_a":["pm_stand",128,125,156,[0.6681,-0.0058,30.3114,0.0058,0.6681,-0.3695],[0,0,1],[0,0,1]],"runk_panda_b":["pm_stand",128,113,146,[0.6464,0.0056,19.7005,-0.0056,0.6464,0.3591],[0,0,1],[0,0,1]],"kart_panda":["pm_stand",128,364,225,[0.76,0.0066,98.6484,-0.0066,0.76,0.4248],[0,0,1],[0,0,1]],"run_frog":["rm_stand",180,308,201,[1.0594,-0.0463,115.587,0.0463,1.0594,-2.7366],[0,0,1],[0,0,1]],"runk_frog_a":["rm_stand",180,124,127,[0.5781,0.0202,19.1472,-0.0202,0.5781,3.319],[0,0,1],[0,0,1]],"runk_frog_b":["rm_stand",180,143,128,[0.5596,-0.0098,33.8918,0.0098,0.5596,-0.614],[0,0,1],[0,0,1]],"kart_frog":["rm_stand",180,364,225,[0.8748,0.0229,42.8944,-0.0229,0.8748,3.6343],[0,0,1],[0,0,1]],"run_cat":["cm_stand",199,300,197,[0.972,0.0765,95.1164,-0.0765,0.972,14.8298],[0,0,1],[0,0,1]],"runk_cat_a":["cm_stand",199,120,110,[0.4801,0.089,16.3051,-0.089,0.4801,19.3796],[0,0,1],[0,0,1]],"runk_cat_b":["cm_stand",199,151,103,[0.4205,0.0704,56.5138,-0.0704,0.4205,16.8009],[0,0,1],[0,0,1]],"kart_cat":["cm_stand",199,364,225,[0.6252,0.1559,57.1485,-0.1559,0.6252,30.6217],[0,0,1],[0,0,1]],"run_penguin":["gb_smile",180,223,283,[0.8562,0.0149,69.7955,-0.0149,0.8562,4.3476],[0,0,1],[0,0,1]],"runk_penguin_a":["gb_smile",180,111,141,[0.4299,0.0038,34.8886,-0.0038,0.4299,1.3359],[0,0,1],[0,0,1]],"runk_penguin_b":["gb_smile",180,121,138,[0.4514,0.0079,37.0796,-0.0079,0.4514,1.2097],[0,0,1],[0,0,1]],"kart_penguin":["gm_stand",157,364,233,[0.7161,-0.0062,105.9015,0.0062,0.7161,0.509],[0,0,1],[0,0,1]]};
 
 /* ==== js/99-class-race.js ==== */
 // ===== v0.10: Class race – a Kahoot-style race for the whole class (board drawing: js/99-class-race-board.js) =====
@@ -4372,6 +4396,8 @@ window.GOLDIFY=function(src,keep2x){
   const FIGS=Object.keys(CHARS);
   const safeChar=c=>FIGS.includes(c)?c:"fox", safeRide=r=>(window.PRIDES||[]).includes(r)?r:"";
   const safeRt=r=>RACES[r]?r:"run";
+  const safeWear=w=>{ const S=(typeof OSLOT!=="undefined"&&OSLOT)||{}, by={}; (Array.isArray(w)?w:[]).slice(0,6).forEach(k=>{ if(typeof k==="string"&&S[k]&&!by[S[k]]) by[S[k]]=k; });
+    return ["neck","face","hat"].map(sl=>by[sl]).filter(Boolean); };
   const {fig,pic}=window.CRBOARD;
   const BAD=["fick","fuck","shit","scheis","scheiß","hure","nazi","hitler","wichs","penis","fotze","schlampe","spast","behindert","nutte","kack","missgeburt","cunt","porn","hurensohn","bastard","pimmel","titten","muschi","vagina","schwuchtel","neger","nigg","whore","slut","bitch","dick","arsch","sex","opfer","idiot","depp","loser"];
   const cleanName=s=>String(s||"").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim().slice(0,12);
@@ -4468,9 +4494,9 @@ window.GOLDIFY=function(src,keep2x){
       if(!p){ if(people().length>=MAXP) return send(id,{type:"reject",why:"full"});
         let name=cleanName(m.name); if(!name) return send(id,{type:"reject",why:"name"}); if(rude(name)) return send(id,{type:"reject",why:"rude"});
         const taken=new Set(people().map(x=>x.name.toLowerCase())); if(taken.has(name.toLowerCase())){ let k=2; while(taken.has((name.slice(0,9)+" "+k).toLowerCase())) k++; name=name.slice(0,9)+" "+k; }
-        p=H.players[id]={id,name,typed:cleanName(m.name).toLowerCase(),char:safeChar(m.char),ride:safeRide(m.ride),rt:safeRt(m.rt),score:0,streak:0,right:0,ans:{},joined:Date.now(),lane:H.order.length%4}; H.order.push(id);
+        p=H.players[id]={id,name,typed:cleanName(m.name).toLowerCase(),char:safeChar(m.char),ride:safeRide(m.ride),rt:safeRt(m.rt),wear:safeWear(m.wear),score:0,streak:0,right:0,ans:{},joined:Date.now(),lane:H.order.length%4}; H.order.push(id);
         if(H.phase==="lobby") snd("tap");
-      } else { p.gone=false; p.char=safeChar(m.char); p.ride=safeRide(m.ride); p.rt=safeRt(m.rt); }
+      } else { p.gone=false; p.char=safeChar(m.char); p.ride=safeRide(m.ride); p.rt=safeRt(m.rt); p.wear=safeWear(m.wear); }
       send(id,Object.assign({type:"welcome",name:p.name,code:H.code},{state:stateFor(p)})); refresh(); saveHost(); return; }
     const p=H.players[m.from]; if(!p) return;
     if(m.type==="leave"){ p.gone=true; refresh(); saveHost(); return; }
@@ -4547,7 +4573,7 @@ window.GOLDIFY=function(src,keep2x){
     top.append(how,big,nick,sum); body.append(top);
     const n=people().length, cnt=el("h2","crh2",n?(n===1?"1 player":n+" players"):"Waiting for players…"); body.append(cnt);
     const grid=el("div","crgrid");
-    people().forEach(p=>{ const b=btn("crpl"); b.append(pic(p.char,p.ride,p.rt),el("span",null,p.name)); b.setAttribute("aria-label","Remove "+p.name);
+    people().forEach(p=>{ const b=btn("crpl"); b.append(pic(p.char,p.ride,p.rt,null,p.wear),el("span",null,p.name)); b.setAttribute("aria-label","Remove "+p.name);
       b.onclick=()=>v3ask("Remove "+p.name+"?","They can’t join this race again.","Keep","Remove",()=>kick(p.id)); grid.appendChild(b); });
     if(!n) grid.append(el("p","crempty","Players appear here as soon as they join. Tap a player to remove them."));
     body.append(grid);
@@ -4586,7 +4612,7 @@ window.GOLDIFY=function(src,keep2x){
     H.board.racers(show.map(p=>{ if(p.ln==null || !p.onTrack){ p.ln=lane(p); used[p.ln]++; }
       // places on the screen follow the ranking (leader in front, one step per place); a big gap in points adds a little distance
       const k=r.indexOf(p), j=byRank.indexOf(p), x=best>0?.8-j*.088-Math.min(.05,(best-p.score)/5000):.12+show.indexOf(p)*.075;
-      return {id:p.id,name:p.name,tag:(p.score>0?(k+1)+". ":"")+p.name,char:p.char,ride:p.ride,rt:p.rt,x,ln:p.ln,lead:k===0&&p.score>0}; }));
+      return {id:p.id,name:p.name,tag:(p.score>0?(k+1)+". ":"")+p.name,char:p.char,ride:p.ride,rt:p.rt,wear:p.wear,x,ln:p.ln,lead:k===0&&p.score>0}; }));
     people().forEach(p=>{ p.onTrack=show.includes(p); }); }
   // the question card (no sending, no timer)
   function drawQ(n){
@@ -4647,7 +4673,7 @@ window.GOLDIFY=function(src,keep2x){
     const keep=H.board && H.board.el.isConnected && H.board, body=frame("Class race");
     if(keep) body.append(keep.el); else H.board=CRBOARD.create(body,(window.PAPERMAP&&PAPERMAP())||"meadow");
     const after=el("div","crafter"); body.append(after);
-    H.board.podium(r.slice(0,3).map(p=>({name:p.name,char:p.char,score:p.score})),()=>{ if(H!==h) return;
+    H.board.podium(r.slice(0,3).map(p=>({name:p.name,char:p.char,wear:p.wear,score:p.score})),()=>{ if(H!==h) return;
       people().forEach(p=>{ if(!p.bot) send(p.id,finalFor(p)); });
       const tw=H.qs.map((q,k)=>[q,H.miss[k]||0]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,5), card=el("div","crcard");
       card.append(el("h3",null,"Tricky words of the class"));
@@ -4673,6 +4699,7 @@ window.GOLDIFY=function(src,keep2x){
     s.append(head); const body=el("div","crbody"); s.append(body); return body; }
   const myRt=()=>safeRt(store("vs6_crrt")||(typeof theme!=="undefined"?theme:"run"));
   const myRide=()=>(typeof rideOn==="function"&&rideOn()&&safeRide(EQ.ride))||"";
+  const myWear=()=>{ try{ return safeWear(["neck","face","hat"].map(sl=>EQ[sl]).filter(k=>k&&OWN.has("hat:"+k))); }catch(e){ return []; } };
   function pJoin(code,name,status){
     code=String(code||"").replace(/\D/g,""); name=cleanName(name);
     if(code.length!==6){ status("Enter the 6-digit code from the board."); return; }
@@ -4681,7 +4708,7 @@ window.GOLDIFY=function(src,keep2x){
     if(P && P.net) P.net.close();
     const id=myId(), net=NET.open(code,id,pMsg); if(!net){ status("This device can’t join class races."); return; }
     P={code,name,id,net,wait:0,done:{}}; status("Connecting…");
-    const hello=()=>net.send({to:"host",type:"join",name,char:me,ride:myRide(),rt:myRt()});
+    const hello=()=>net.send({to:"host",type:"join",name,char:me,ride:myRide(),rt:myRt(),wear:myWear()});
     hello(); P.hello=hello; store("vs6_crname",name);
     P.wait=setTimeout(()=>{ if(P && !P.in){ net.close(); P=null; status("No class race found with code "+code+". Check the code and try again."); } },NET===LOCAL?3500:20000);
     P.status=status;
@@ -4704,14 +4731,14 @@ window.GOLDIFY=function(src,keep2x){
   }
   // waiting in the lobby: the pupil's figure, and a way to change it without leaving the race
   function pWait(){ const b=pScreen(), w=el("div","crwait");
-    w.append(fig(me,myRide(),myRt()),el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon."),
+    w.append(fig(me,myRide(),myRt(),myWear()),el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon."),
       btn("ghost crlookbtn","Change my racer",()=>{ P.looking=true; pLook(); }));
     b.append(w); }
-  // character, race type and ride – only what this iPad owns; saved like in the main menu and sent to the board at once
+  // character, race type, ride and outfit – only what this iPad owns; saved like in the main menu and sent to the board at once
   function pLook(){ const b=pScreen(), card=el("div","crcard crlook");
     const tell=()=>{ store("vs6_char",me); saveShop(); try{ applyChar(); }catch(e){} if(P && P.hello) P.hello(); pLook(); };
     card.append(el("h2","crh2","Change my racer"));
-    const prev=el("div","crlookprev"); prev.append(fig(me,myRide(),myRt())); card.append(prev);
+    const prev=el("div","crlookprev"); prev.append(fig(me,myRide(),myRt(),myWear())); card.append(prev);
     const row=(label,items)=>{ const r=el("div","crrow"); r.append(el("span","crlab",label)); const g=el("div","crpickrow"); items.forEach(x=>g.append(x)); r.append(g); card.append(r); };
     const opt=(on,img,txt,fn,locked)=>{ const o=btn("crpick"+(on?" on":"")+(locked?" locked":""),null,locked?null:fn); o.setAttribute("aria-pressed",String(on)); o.disabled=!!locked;
       if(img){ const i=el("img"); i.alt=""; i.src=img; o.append(i); } o.append(el("span",null,txt)); return o; };
@@ -4722,6 +4749,14 @@ window.GOLDIFY=function(src,keep2x){
     if(myRt()==="horse") card.append(el("p","crsmall","In the horse race everybody rides a horse."));
     else row("Ride",[opt(!myRide(),null,"No ride",()=>{ EQ.ride=""; tell(); })].concat(rides.map(([id,name])=>opt(myRide()===id,"img/ride_"+id+"_"+me+".webp",name,()=>{ EQ.ride=id; tell(); }))));
     if(myRt()!=="horse" && !rides.length) card.append(el("p","crsmall","Buy rides in the shop to race with them."));
+    // outfit: one item per slot (hat, face, neck), only items this iPad owns – the picture is the item on the own bust, like in the shop
+    const itemPic=id=>{ let v=""; try{ HAT_OVR=id; v=`<svg viewBox="23 -30 64 84" aria-hidden="true">${bustSVG(me)}</svg>`; }catch(e){} try{ HAT_OVR=null; }catch(e){} return v; };
+    const wopt=(on,id,txt,fn)=>{ const o=opt(on,null,txt,fn); if(id){ const d=el("span","crpickbust"); d.innerHTML=itemPic(id); o.prepend(d); } return o; };
+    [["hat","Hat"],["face","Face"],["neck","Neck"]].forEach(([sl,lab])=>{
+      const mine=SHOP.hat.filter(([id])=>OSLOT[id]===sl && OWN.has("hat:"+id)); if(!mine.length) return;
+      const cur=OWN.has("hat:"+EQ[sl])?EQ[sl]:"";
+      row(lab,[wopt(!cur,"","Nothing",()=>{ EQ[sl]=""; tell(); })].concat(mine.map(([id,name])=>wopt(cur===id,id,name,()=>{ EQ[sl]=id; tell(); })))); });
+    if(!SHOP.hat.some(([id])=>OWN.has("hat:"+id))) card.append(el("p","crsmall","Buy outfits in the shop to wear them in the race."));
     card.append(btn("primary crlookdone","Done",()=>{ P.looking=false; if(P.lobby) pWait(); }));
     b.append(card); }
   function pQuestion(q,done){ clearInterval(P.timer); P.q=q;
@@ -4752,7 +4787,7 @@ window.GOLDIFY=function(src,keep2x){
     w.append(el("p","crnext",m.last?"Last question! Look at the board.":"Look at the board for the next question."));
     b.append(w); snd(m.ok===1?"ok":"bad"); }
   function pFinal(m){ clearInterval(P.timer); const b=pScreen(), w=el("div","crrev final");
-    w.append(pic(me,myRide(),myRt(),"crbigfig"), el("h2",null,m.rank===1?"You won the class race!":m.rank<=3?"You came "+ord(m.rank)+" of "+m.of+"!":"You came "+ord(m.rank)+" of "+m.of+"."));
+    w.append(pic(me,myRide(),myRt(),"crbigfig",myWear()), el("h2",null,m.rank===1?"You won the class race!":m.rank<=3?"You came "+ord(m.rank)+" of "+m.of+"!":"You came "+ord(m.rank)+" of "+m.of+"."));
     w.append(el("p","crplace",m.score.toLocaleString("en")+" points · "+m.right+" of "+m.total+" right"));
     const done=jget("vs6_crdone")||[]; let got=0;
     if(!done.includes(m.rid)){ got=addCoins(Math.round(m.right*10)+(PODIUM[m.rank-1]||0)); jset("vs6_crdone",done.concat(m.rid).slice(-20)); jset("vs6_crgot",{rid:m.rid,got}); snd("coins"); }
