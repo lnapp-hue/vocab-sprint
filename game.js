@@ -4314,8 +4314,10 @@ window.GOLDIFY=function(src,keep2x){
 // Every question starts for everybody at the same time; right and fast answers move a pupil forward.
 // Hosting needs the teacher unlock (the teacher's save code). Nothing about the pupils is stored:
 // nicknames live only in the host's memory (and its local race backup) while the room is open.
-// Connection: NET below. The test version connects tabs of the same browser (BroadcastChannel);
-// a relay over the internet will plug in here later. "Add test pupils" simulates a class on the host.
+// Connection: NET below. On the class website (GitHub Pages) the iPads connect over the internet with WebRTC
+// (PeerJS: lib/peerjs.min.js, first contact via the free PeerJS matchmaker, relay via Metered TURN because school
+// WLANs block direct connections). Inside claude.ai (test artifact) WebRTC is blocked: there tabs of the same
+// browser connect (BroadcastChannel). "Add test pupils" simulates a class on the host.
 (function(){ try{
   const VERSION=1, ROOMLIFE=2*3600e3, MAXP=40;
   const el=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
@@ -4331,9 +4333,39 @@ window.GOLDIFY=function(src,keep2x){
   // ---------- connection ----------
   // open(code, myId, onMessage) → {send(msg), close()} or null when this device cannot connect.
   // Messages carry "to": "host", "all" or a pupil id; everybody else ignores them.
-  const NET={ open(code,id,on){ let bc=null; try{ bc=new BroadcastChannel("vs6cr-"+code); }catch(e){ return null; }
-      bc.onmessage=e=>{ const m=e.data; if(!m || typeof m!=="object" || m.v!==VERSION) return; if(m.to!==id && !(m.to==="all" && id!=="host")) return; try{ on(m); }catch(err){ console.log("class race",err); } };
+  // A pupil gets {type:"nohost"} from the connection itself when no room has this code.
+  const deliver=(id,on)=>m=>{ if(!m || typeof m!=="object" || m.v!==VERSION) return; if(m.to!==id && !(m.to==="all" && id!=="host")) return; try{ on(m); }catch(err){ console.log("class race",err); } };
+  const LOCAL={ open(code,id,on){ let bc=null; try{ bc=new BroadcastChannel("vs6cr-"+code); }catch(e){ return null; }
+      const get=deliver(id,on); bc.onmessage=e=>get(e.data);
       return { send(m){ m.v=VERSION; m.from=id; try{ bc.postMessage(m); }catch(e){} }, close(){ try{ bc.close(); }catch(e){} } }; } };
+  // over the internet: the host is the PeerJS peer "vs6cr-<code>", every pupil opens one data connection to it
+  const TURN="https://vocabsprint.metered.live/api/v1/turn/credentials?apiKey=24d1d29d327b131fa97930422a0a40ad7331";
+  let LIB=null, ICE=null;
+  const lib=()=>LIB||(LIB=new Promise((ok,no)=>{ if(window.Peer) return ok(); const sc=document.createElement("script"); sc.src="lib/peerjs.min.js"; sc.onload=()=>ok(); sc.onerror=()=>{ LIB=null; no(); }; document.head.appendChild(sc); }));
+  const ice=()=>ICE||(ICE=fetch(TURN).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>[{urls:"stun:stun.l.google.com:19302"}].concat(Array.isArray(list)?list:[])));
+  const WEB={ open(code,id,on){
+      const get=deliver(id,on), conns=new Map(), queue=[]; let peer=null, link=null, closed=false;
+      const out=(c,m)=>{ try{ if(c && c.open) c.send(m); }catch(e){} };
+      const connectHost=()=>{ if(closed || !peer || peer.disconnected) return; link=peer.connect("vs6cr-"+code,{reliable:true});
+        link.on("open",()=>{ while(queue.length) out(link,queue.shift()); });
+        link.on("data",get); link.on("close",()=>{ link=null; }); };
+      Promise.all([lib(),ice()]).then(([,servers])=>{ if(closed) return;
+        const own=QS.get("peer"), opt=Object.assign({config:{iceServers:servers}},own?{host:own.split(":")[0],port:+own.split(":")[1]||9000,path:"/",secure:false}:{});
+        peer=new Peer(id==="host"?"vs6cr-"+code:undefined,opt);
+        peer.on("open",()=>{ if(id!=="host") connectHost(); });
+        peer.on("disconnected",()=>{ if(!closed) try{ peer.reconnect(); }catch(e){} });    // lost the matchmaker: open connections keep working
+        peer.on("error",e=>{ if(e.type==="peer-unavailable" && id!=="host") get({v:VERSION,to:id,type:"nohost"}); else console.log("class race net",e.type); });
+        if(id==="host") peer.on("connection",c=>{
+          c.on("data",m=>{ if(m && typeof m.from==="string") conns.set(m.from,c); get(m); });
+          c.on("close",()=>{ conns.forEach((x,k)=>{ if(x===c) conns.delete(k); }); }); });
+      }).catch(()=>{ if(id!=="host") get({v:VERSION,to:id,type:"nohost",why:"offline"}); });
+      return { send(m){ m.v=VERSION; m.from=id;
+          if(id==="host"){ if(m.to==="all") conns.forEach(c=>out(c,m)); else out(conns.get(m.to),m); return; }
+          if(link && link.open) out(link,m); else { queue.push(m); if(!link) connectHost(); } },     // the pupil's iPad slept: connect again
+        close(){ closed=true; try{ peer && peer.destroy(); }catch(e){} } }; } };
+  // the class website uses the internet connection; claude.ai (WebRTC blocked) and local tests use tabs of one browser.
+  // Tests: ?net=web forces the internet connection, &peer=host:port uses an own PeerJS matchmaker.
+  const QS=new URLSearchParams(location.search), NET=/github\.io$/i.test(location.hostname) || QS.get("net")==="web" ? WEB : LOCAL;
 
   // ---------- shared helpers ----------
   const RACES={run:"Running",car:"Car race",horse:"Horse race"};
@@ -4495,7 +4527,8 @@ window.GOLDIFY=function(src,keep2x){
     card.append(info);
     const go=btn("primary crgo","Open the room",()=>{ hostOpen(); }); go.disabled=!enough; card.append(go);
     body.append(card);
-    const note=el("div","crnote"); note.append(el("b",null,"Test version: "),el("span",null,"Pupils can only join from another tab in this browser for now. To try it out, open the room and add test pupils."));
+    const note=el("div","crnote"); if(NET===LOCAL) note.append(el("b",null,"Test version: "),el("span",null,"Pupils can only join from another tab in this browser here. On the class website they join from their own iPads. To try it out, open the room and add test pupils."));
+    else note.append(el("span",null,"Pupils join on their own iPads (internet needed). “Add test pupils” in the room adds pretend pupils for a try-out."));
     body.append(note);
     body.append(btn("crlink","Lock teacher mode on this iPad",()=>v3ask("Lock teacher mode?","You need your teacher code again to host a class race.","Keep it","Lock",()=>{ try{ localStorage.removeItem("vs6_teacher"); }catch(e){} closeLay(hostLay()); show("pick"); renderJoin(); })));
   }
@@ -4650,13 +4683,14 @@ window.GOLDIFY=function(src,keep2x){
     P={code,name,id,net,wait:0,done:{}}; status("Connecting…");
     const hello=()=>net.send({to:"host",type:"join",name,char:me,ride:myRide(),rt:myRt()});
     hello(); P.hello=hello; store("vs6_crname",name);
-    P.wait=setTimeout(()=>{ if(P && !P.in){ net.close(); P=null; status("No class race found with code "+code+". Check the code and try again."); } },3500);
+    P.wait=setTimeout(()=>{ if(P && !P.in){ net.close(); P=null; status("No class race found with code "+code+". Check the code and try again."); } },NET===LOCAL?3500:20000);
     P.status=status;
   }
   function pLeave(){ if(!P) return; P.net.send({to:"host",type:"leave"}); P.net.close(); clearInterval(P.timer); P=null; jset("vs6_crjoin",null); closeLay(playLay()); show("pick"); }
   function pMsg(m){ if(!P) return;
+    if(m.type==="nohost"){ if(P.in) return; m={type:"reject",why:m.why||"nohost"}; }
     if(m.type==="reject"){ clearTimeout(P.wait); const st=P.status; P.net.close(); P=null;
-      st(m.why==="removed"?"You were removed from this race.":m.why==="full"?"This race is full.":m.why==="rude"?"Please choose a different nickname.":"Please enter a nickname."); return; }
+      st(m.why==="offline"?"No connection. Is this iPad online?":m.why==="nohost"?"No class race found with this code. Check the code and try again.":m.why==="removed"?"You were removed from this race.":m.why==="full"?"This race is full.":m.why==="rude"?"Please choose a different nickname.":"Please enter a nickname."); return; }
     if(m.type==="welcome"){ clearTimeout(P.wait); P.in=true; P.name=m.name; jset("vs6_crjoin",{code:P.code,name:P.name,t:Date.now()});
       const hp=document.getElementById("hp-class"); if(hp) hp.hidden=true; openLay(playLay()); try{ MUSIC.stop(); }catch(e){} pMsg(m.state); return; }
     if(!P.in) return;
@@ -4735,8 +4769,7 @@ window.GOLDIFY=function(src,keep2x){
     pop=makePopup("hp-class","ic_trophy","Class race");
     const tile=btn("crtile"); tile.dataset.p="class"; tile.innerHTML='<img src="img/ic_trophy.webp" alt=""><span><b>Class race</b><small>Join with a code</small></span>';
     tile.onclick=openPop;
-    // v0.10.18: on the GitHub page the class race stays hidden until pupils can join from their own iPads (internet connection still missing)
-    if(!/github\.io$/i.test(location.hostname)) strip.appendChild(tile);
+    strip.appendChild(tile);
   }
   window.CLASSRACE={ host:()=>H, pupil:()=>P, open:openPop, hostOpen, addBots, makeQs, NET };
 }catch(e){ console.log("class race",e); } })();
