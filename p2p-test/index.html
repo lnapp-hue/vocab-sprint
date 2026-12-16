@@ -39,7 +39,7 @@ details{margin-top:14px;font-size:.85rem}pre{white-space:pre-wrap;max-height:240
   <div id="pick" class="card">
     <p class="big">Which iPad is this?</p>
     <div class="row"><button class="main" id="asTeacher">Teacher’s iPad</button><button id="asPupil">Pupil’s iPad</button></div>
-    <div class="de"><b>Für die Lehrkraft:</b> Zuerst auf dem Lehrer-iPad „Teacher’s iPad“ tippen – es zeigt einen Code. Dann auf 2–3 Schüler-iPads im Schul-WLAN „Pupil’s iPad“ tippen und den Code eingeben. Grün mit „direct“ = Peer-to-Peer klappt im Schulnetz.</div>
+    <div class="de"><b>Für die Lehrkraft:</b> Zuerst auf dem Lehrer-iPad „Teacher’s iPad“ tippen – es zeigt einen Code. Dann auf 2–3 Schüler-iPads im Schul-WLAN „Pupil’s iPad“ tippen und den Code eingeben. Grün mit „direct“ oder „via relay“ = Verbindung klappt (über die Weiterleitung, wenn das WLAN direkte Verbindungen sperrt).</div>
   </div>
 
   <div id="teacher" hidden>
@@ -75,6 +75,13 @@ details{margin-top:14px;font-size:.85rem}pre{white-space:pre-wrap;max-height:240
   const q=new URLSearchParams(location.search), srv=q.get("server");
   const OPTS=Object.assign({debug:1,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"}]}},
     srv?{host:srv.split(":")[0],port:+srv.split(":")[1]||9000,path:"/",secure:false}:{});
+  // relay (TURN, Metered free plan): used only when the iPads can't reach each other directly (school WLAN)
+  const TURN="https://vocabsprint.metered.live/api/v1/turn/credentials?apiKey=24d1d29d327b131fa97930422a0a40ad7331";
+  let relayOk=null;
+  if(q.get("force")==="relay") OPTS.config.iceTransportPolicy="relay";   // test at home: ?force=relay uses only the relay, like a WLAN that blocks direct connections
+  const ready=q.get("relay")==="off" ? Promise.resolve() : fetch(TURN).then(r=>r.ok?r.json():Promise.reject(r.status)).then(list=>{
+      if(Array.isArray(list) && list.length){ OPTS.config.iceServers=OPTS.config.iceServers.concat(list); relayOk=true; log("relay ready:",list.length,"servers"); } })
+    .catch(e=>{ relayOk=false; log("relay not available:",e); });
   const label=()=>{ const ua=navigator.userAgent; return /iPad|Macintosh/.test(ua)&&"ontouchend" in document?"iPad":/iPhone/.test(ua)?"iPhone":/Android/.test(ua)?"Android":"Computer"; };
 
   // How does the connection run? host = direct in the WLAN, srflx/prflx = via the router's internet address, relay = through a relay server
@@ -83,10 +90,11 @@ details{margin-top:14px;font-size:.85rem}pre{white-space:pre-wrap;max-height:240
       st.forEach(r=>{ if(r.type==="candidate-pair" && (r.nominated||r.selected) && r.state==="succeeded") pair=r; if(r.type==="local-candidate"||r.type==="remote-candidate") c[r.id]=r; });
       if(!pair) return "?"; const l=c[pair.localCandidateId], r=c[pair.remoteCandidateId], t=[l&&l.candidateType,r&&r.candidateType];
       return t.includes("relay")?"relay":t.every(x=>x==="host")?"direct":"internet"; }catch(e){ return "?"; } }
-  const ROUTE={direct:["direct (school WLAN)",""],internet:["via internet address","warn"],relay:["via relay","warn"],"?":["connected","warn"]};
+  const ROUTE={direct:["direct (school WLAN)",""],internet:["via internet address",""],relay:["via relay",""],"?":["connected","warn"]};
 
   // ---------- teacher ----------
-  $("asTeacher").onclick=()=>{ $("pick").hidden=true; $("teacher").hidden=false; host(); };
+  const relayNote=el=>{ if(relayOk===false){ const p=document.createElement("p"); p.className="bad"; p.textContent="Relay not available – only direct connections are tried."; el.append(p); } };
+  $("asTeacher").onclick=()=>{ $("pick").hidden=true; $("teacher").hidden=false; ready.then(()=>{ relayNote($("teacher").firstElementChild); host(); }); };
   function host(tries){ const code=String(100000+Math.floor(Math.random()*900000));
     const peer=new Peer(PREFIX+code,OPTS), pupils=new Map();
     peer.on("open",()=>{ $("tcode").textContent=code.replace(/(\d{3})(\d{3})/,"$1 $2"); $("tstate").textContent="Ready. Waiting for pupils’ iPads…"; $("tstate").className="ok"; log("open as",code); });
@@ -104,15 +112,15 @@ details{margin-top:14px;font-size:.85rem}pre{white-space:pre-wrap;max-height:240
       p.el.append(a,b,c); $("tcount").textContent=[...pupils.values()].filter(x=>x.open).length; }
     function verdict(){ const open=[...pupils.values()].filter(x=>x.open), direct=open.filter(x=>x.route==="direct").length; const v=$("tverdict");
       if(!open.length){ v.textContent=""; return; }
-      if(direct===open.length){ v.textContent="✓ Peer to peer works: all "+open.length+" iPads are connected directly."; v.className="big ok"; }
-      else { v.textContent="Connected, but "+(open.length-direct)+" of "+open.length+" not directly (see list)."; v.className="big"; } }
+      v.textContent="✓ All "+open.length+" iPads are connected"+(direct===open.length?" directly.":" ("+direct+" directly, "+(open.length-direct)+" via relay or internet).")+" The class race can work here."; v.className="big ok"; }
   }
 
   // ---------- pupil ----------
   $("asPupil").onclick=()=>{ $("pick").hidden=true; $("pupil").hidden=false; $("pcode").focus(); };
   $("pcode").onkeydown=e=>{ if(e.key==="Enter") $("pgo").click(); };
   let busy=false;
-  $("pgo").onclick=()=>{ const code=$("pcode").value.replace(/\D/g,""); const st=$("pstate");
+  $("pgo").onclick=()=>ready.then(join);
+  function join(){ const code=$("pcode").value.replace(/\D/g,""); const st=$("pstate");
     if(code.length!==6){ st.textContent="Please enter the 6-digit code."; st.className="bad"; return; } if(busy) return; busy=true;
     st.textContent="Connecting…"; st.className=""; const peer=new Peer(undefined,OPTS); let done=false;
     const fail=msg=>{ if(done) return; done=true; busy=false; st.textContent=msg; st.className="big bad"; try{ peer.destroy(); }catch(e){} };
@@ -125,7 +133,7 @@ details{margin-top:14px;font-size:.85rem}pre{white-space:pre-wrap;max-height:240
       conn.on("data",m=>{ if(m&&m.t==="ping") conn.send({t:"pong",at:m.at}); });
       conn.on("close",()=>{ st.textContent="The connection was closed."; st.className="bad"; busy=false; });
       conn.on("error",e=>log("conn error",e.type||e)); });
-  };
+  }
 }
 </script>
 </body>
