@@ -3249,3 +3249,4 @@ html.paper #pick #contgo:active{filter:drop-shadow(0 0 14px rgba(140,195,100,.9)
 .crrun.fire::before{opacity:1;transform:scaleX(1);animation:kflame .53s steps(1) infinite,kflick .27s ease-in-out infinite alternate}
 body.focus .crrun::before{display:none}
 @media (prefers-reduced-motion:reduce){.crrun.fire::before{animation:none}}
+.crrun.rvfl::before{display:none}

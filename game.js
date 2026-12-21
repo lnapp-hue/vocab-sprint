@@ -4317,6 +4317,8 @@ window.GOLDIFY=function(src,keep2x){
       if(!R || !R.box.isConnected) return;
       const lk=R.char+"|"+R.wear.join(); if(B.look[slot]!==lk){ B.look[slot]=lk; K.look(sv,R.char,{wear:R.wear}); }
       N("mode",MODE[R.pose]||2,sv);
+      // v1.0.22: a racer Rive draws (back row) gets Rive's own streak flame, drawn behind the figure; the HTML flame would lie on top of it
+      let rf=false; try{ rf=!!sv.number("fireO"); }catch(e){} N("fireO",R.fire?1:0,sv); if(R.el) R.el.classList.toggle("rvfl",rf && R.box.classList.contains("rv"));
       // where the HTML figure stands, in artboard units (same box maths as the normal race: an 80x92 runner box)
       const b=R.box.getBoundingClientRect(); if(!b.width) return;
       const u=Math.min(b.width/80,b.height/92), fx=b.left-tr.left+b.width/2, fy=b.top-tr.top+(b.height+92*u)/2-3*u, k=u*.86/B.s;
@@ -4353,7 +4355,7 @@ window.GOLDIFY=function(src,keep2x){
             w.append(el("span","crtag",p.name),f); lanes.append(w); R={id:p.id,el:w,box:f,char:safeChar(p.char),wear:safeWear(p.wear),pose:"run",runner:!safeRide(p.ride)&&safeRt(p.rt)==="run"}; B.racers.set(p.id,R);
             w.style.setProperty("--x",p.from!=null?String(p.from):"-0.15"); void w.offsetWidth; w.classList.remove("enter"); }
           R.el.style.setProperty("--x",(+p.x).toFixed(4)); R.el.style.setProperty("--ln",p.ln); R.el.style.zIndex=10+(3-p.ln)*2; R.rive=R.runner && p.ln===BACK;
-          R.el.classList.toggle("lead",!!p.lead); R.el.classList.toggle("fire",!!p.fire && !calm()); R.el.classList.toggle("me",!!p.me); R.el.querySelector(".crtag").textContent=p.tag||p.name; R.x=+p.x; });
+          R.el.classList.toggle("lead",!!p.lead); R.fire=!!p.fire && !calm(); R.el.classList.toggle("fire",R.fire); R.el.classList.toggle("me",!!p.me); R.el.querySelector(".crtag").textContent=p.tag||p.name; R.x=+p.x; });
         B.racers.forEach((R,id)=>{ if(seen.has(id)) return; B.racers.delete(id); R.el.classList.add("leave"); R.el.style.setProperty("--x",(R.x||0)>.5?"1.25":"-0.25"); setTimeout(()=>R.el.remove(),1200); });
         assignSlots(B,list.map(p=>B.racers.get(p.id)).filter(R=>R&&R.rive)); },
       // the winners' podium: 3rd, 2nd, then the winner – one after the other; done() when all stand
