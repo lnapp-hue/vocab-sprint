@@ -4293,7 +4293,7 @@ window.GOLDIFY=function(src,keep2x){
     const K=window.RIVEKIT; if(!K || calm()) return;
     K.load().then(riv=>{ if(!riv || !B.box.isConnected || typeof rive==="undefined") return;
       if(!BUF){ const bin=atob(riv); BUF=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) BUF[i]=bin.charCodeAt(i); }
-      const c=el("canvas","crrvc"); c.setAttribute("aria-hidden","true"); B.box.prepend(c);
+      const c=el("canvas","crrvc"); c.setAttribute("aria-hidden","true"); (B.world||B.box).prepend(c);
       try{
         B.r=new rive.Rive({buffer:BUF.slice().buffer, canvas:c, artboard:"Race", stateMachine:"Scroll", autoplay:true, autoBind:true,
           // the three paper layers show the teacher's map
@@ -4307,11 +4307,13 @@ window.GOLDIFY=function(src,keep2x){
   }
   function riveFrame(B){
     const K=window.RIVEKIT, vm=B.vm; if(!vm) return; const N=(k,v,m)=>K.setNum(m||vm,k,v);
-    const h=B.box.clientHeight; if(h && h!==B.h){ B.h=h; B.s=h/118; try{ B.r.layout=new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:B.s}); B.r.resizeDrawingSurfaceToCanvas(); }catch(e){} }
+    // v1.0.23: the camera scales the world; Rive draws inside it, so figure positions are taken in world units –
+    // and the drawing surface is only measured while the camera shows the whole track (else it would be measured zoomed)
+    const tr=(B.world||B.box).getBoundingClientRect(), z=(tr.width/((B.world||B.box).offsetWidth||1))||1;
+    const h=B.box.clientHeight; if(h && h!==B.h && Math.abs(z-1)<.01){ B.h=h; B.s=h/118; try{ B.r.layout=new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:B.s}); B.r.resizeDrawingSurfaceToCanvas(); }catch(e){} }
     if(!B.s) return;
     N("paperO",1); N("vecO",0); N("trackX",-(B.sx%426.713)); N("backX",-((B.sx*.125)%951.11)); N("foreX",100000); N("finX",-9000);
     N("pace",B.v>20?1:0); N("meO",0); N("r1O",0); N("r2O",0);
-    const tr=B.box.getBoundingClientRect();
     SLOTS.forEach(slot=>{ const R=B.slot[slot], sv=vm.viewModel(slot);
       FIGS.forEach(c=>N(kitKey(slot,c),R && R.char===c?1:0));
       if(!R || !R.box.isConnected) return;
@@ -4320,8 +4322,9 @@ window.GOLDIFY=function(src,keep2x){
       // v1.0.22: a racer Rive draws (back row) gets Rive's own streak flame, drawn behind the figure; the HTML flame would lie on top of it
       let rf=false; try{ rf=!!sv.number("fireO"); }catch(e){} N("fireO",R.fire?1:0,sv); if(R.el) R.el.classList.toggle("rvfl",rf && R.box.classList.contains("rv"));
       // where the HTML figure stands, in artboard units (same box maths as the normal race: an 80x92 runner box)
-      const b=R.box.getBoundingClientRect(); if(!b.width) return;
-      const u=Math.min(b.width/80,b.height/92), fx=b.left-tr.left+b.width/2, fy=b.top-tr.top+(b.height+92*u)/2-3*u, k=u*.86/B.s;
+      const r0=R.box.getBoundingClientRect(); if(!r0.width) return;
+      const b={left:(r0.left-tr.left)/z,top:(r0.top-tr.top)/z,width:r0.width/z,height:r0.height/z};
+      const u=Math.min(b.width/80,b.height/92), fx=b.left+b.width/2, fy=b.top+(b.height+92*u)/2-3*u, k=u*.86/B.s;
       N(slot+"X",fx/B.s-48*k); N(slot+"Y",fy/B.s-112*k); N(slot+"S",k);
       if(B.live) R.box.classList.add("rv"); });
     // the canvas shows Rive's own start screen for a moment: keep the HTML board until the scenery is really drawn
@@ -4336,7 +4339,9 @@ window.GOLDIFY=function(src,keep2x){
   function create(parent,map){
     const B={map:map||"meadow",sx:0,v:0,tv:0,slot:{},racers:new Map(),r:null,vm:null};
     const box=B.box=el("div","crtrk"), lay=(cls,f)=>{ const d=el("div",cls); d.style.backgroundImage="url(img/"+B.map+"_"+f+".webp)"; return d; };
-    const lanes=el("div","crlanes"); box.append(lay("crback","back"),lay("crroad","track"),lanes,lay("crfore","fore")); parent.append(box);
+    // v1.0.23: everything on the track lives in a "world" the camera can pan and zoom; banner and vignette stay on the screen
+    const world=B.world=el("div","crworld"), lanes=el("div","crlanes");
+    world.append(lay("crback","back"),lay("crroad","track"),lanes,lay("crfore","fore")); box.append(world,el("div","crvig"),el("div","crcall")); parent.append(box);
     const L=[[box.querySelector(".crback"),.125,951.11],[box.querySelector(".crroad"),1,426.713],[box.querySelector(".crfore"),1.6,1365.556]];
     let tl=0;
     (function step(now){ if(!box.isConnected){ try{ if(B.r) B.r.cleanup(); }catch(e){} return; } requestAnimationFrame(step);
@@ -4354,12 +4359,25 @@ window.GOLDIFY=function(src,keep2x){
           if(!R){ const w=el("div","crrun enter"), f=fig(p.char,p.ride,p.rt,p.wear);
             w.append(el("span","crtag",p.name),f); lanes.append(w); R={id:p.id,el:w,box:f,char:safeChar(p.char),wear:safeWear(p.wear),pose:"run",runner:!safeRide(p.ride)&&safeRt(p.rt)==="run"}; B.racers.set(p.id,R);
             w.style.setProperty("--x",p.from!=null?String(p.from):"-0.15"); void w.offsetWidth; w.classList.remove("enter"); }
-          R.el.style.setProperty("--x",(+p.x).toFixed(4)); R.el.style.setProperty("--ln",p.ln); R.el.style.zIndex=10+(3-p.ln)*2; R.rive=R.runner && p.ln===BACK;
+          R.el.style.setProperty("--x",(+p.x).toFixed(4)); R.el.style.setProperty("--ln",p.ln); R.ln=+p.ln||0; R.el.style.zIndex=10+(3-p.ln)*2; R.rive=R.runner && p.ln===BACK;
           R.el.classList.toggle("lead",!!p.lead); R.fire=!!p.fire && !calm(); R.el.classList.toggle("fire",R.fire); R.el.classList.toggle("me",!!p.me); R.el.querySelector(".crtag").textContent=p.tag||p.name; R.x=+p.x; });
         B.racers.forEach((R,id)=>{ if(seen.has(id)) return; B.racers.delete(id); R.el.classList.add("leave"); R.el.style.setProperty("--x",(R.x||0)>.5?"1.25":"-0.25"); setTimeout(()=>R.el.remove(),1200); });
         assignSlots(B,list.map(p=>B.racers.get(p.id)).filter(R=>R&&R.rive)); },
+      // v1.0.23 camera: cam(id, zoom, secs) zooms onto a racer (where it is heading), cam(null) shows the whole track again.
+      // secs sets how long the move takes (a slow drift or a quick cut); calm() keeps the camera still.
+      cam(id,z,secs){ const W=box.clientWidth, H=box.clientHeight, R=id&&B.racers.get(id);
+        world.style.transitionDuration=(secs==null?1.2:secs)+"s";
+        if(!R || !(z>1) || calm() || !W){ world.style.transform=""; box.classList.remove("zoomed"); B.camId=null; return api; }
+        const fh=R.box.offsetHeight||H*.3, px=(R.x||0)*W, py=H*(1-.03-R.ln*.095)-fh*.5;
+        const tx=Math.min(0,Math.max(W-W*z,W*.5-px*z)), ty=Math.min(0,Math.max(H-H*z,H*.56-py*z));
+        world.style.transform="translate("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px) scale("+z+")"; box.classList.toggle("zoomed",z>1.25); B.camId=id; return api; },
+      // a cut: jump to a shot at once (no move), e.g. close on the pack before the start
+      cut(id,z){ api.cam(id,z,0); void world.offsetWidth; return api; },
+      // a paper banner across the top of the track for a moment ("New leader: Mia!")
+      call(txt,ms,kind){ const c=box.querySelector(".crcall"); if(!c) return api; c.textContent=txt; c.dataset.k=kind||""; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on");
+        clearTimeout(B.callT); B.callT=setTimeout(()=>c.classList.remove("on"),ms||2400); return api; },
       // the winners' podium: 3rd, 2nd, then the winner – one after the other; done() when all stand
-      podium(win,done){ api.racers([]); api.motion("still"); box.classList.add("final");
+      podium(win,done){ api.racers([]); api.motion("still"); api.cam(null,1,0); box.classList.add("final");
         const st=el("div","crstage"), steps={}, order=[3,2,1].filter(k=>win[k-1]); let t=[], ended=false;
         [2,1,3].forEach(k=>{ const p=win[k-1]; if(!p) return;
           const col=el("div","crstep p"+k), stand=el("div","crpodfig"), block=el("div","crblock"), plate=el("div","crplate"), pts=el("small","crpts","0");
@@ -4459,6 +4477,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   const safeWear=w=>{ const S=(typeof OSLOT!=="undefined"&&OSLOT)||{}, by={}; (Array.isArray(w)?w:[]).slice(0,6).forEach(k=>{ if(typeof k==="string"&&S[k]&&!by[S[k]]) by[S[k]]=k; });
     return ["neck","hat","face"].map(sl=>by[sl]).filter(Boolean); };
   const {fig,pic}=window.CRBOARD;
+  const BP={fox:"f",hare:"h",panda:"p",frog:"r",cat:"c",penguin:"g"}, bust=(c,pose)=>"img/"+(BP[c]||"f")+"b_"+(pose||"smile")+".webp";
   const BAD=["fick","fuck","shit","scheis","scheiß","hure","nazi","hitler","wichs","penis","fotze","schlampe","spast","behindert","nutte","kack","missgeburt","cunt","porn","hurensohn","bastard","pimmel","titten","muschi","vagina","schwuchtel","neger","nigg","whore","slut","bitch","dick","arsch","sex","opfer","idiot","depp","loser"];
   const cleanName=s=>String(s||"").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim().slice(0,12);
   const rude=s=>{ const t=s.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e"); return BAD.some(b=>t.includes(b)); };
@@ -4510,7 +4529,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
       } else {
         const T=CRT[c.lvl], list=shuffle(wordPool(c)).slice(0,c.n);
         list.forEach((w,k)=>{ let t=T[k%T.length]; if(!okT(w,t)) t=c.lvl==="hard"&&typable(w)?"type":"mcEnDe"; const q=build({w,t});
-          out.push(pack(q,t,{wi:WORDS.indexOf(w),en:disp(w.en),de:w.de})); });
+          out.push(pack(q,t,{wi:WORDS.indexOf(w),en:disp(w.en),de:w.de,em:w.em||""})); });
       }
       return shuffle(out).map((q,k)=>Object.assign(q,{n:k}));
     } finally { L=keep.L; lvl=keep.lvl; vform=keep.vform; topic=keep.topic; }
@@ -4578,7 +4597,8 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   function addBots(k){ const used=new Set(people().map(p=>p.name)); let added=0;
     shuffle(BOTN).forEach(n=>{ if(added>=k || used.has(n) || people().length>=MAXP) return; added++;
       const id="bot"+rnd(1e9); setTimeout(()=>{ if(!H) return; const ch=FIGS[rnd(FIGS.length)];
-        H.players[id]={id,name:n,char:ch,rt:["run","car","horse"][rnd(3)],ride:Math.random()<.25?(window.PRIDES||[])[rnd(8)]||"":"",score:0,streak:0,right:0,ans:{},joined:Date.now(),lane:H.order.length%4,bot:true,skill:.45+Math.random()*.5};
+        const S=(typeof OSLOT!=="undefined"&&OSLOT)||{}, pickW=sl=>{ const l=Object.keys(S).filter(k=>S[k]===sl); return Math.random()<.5&&l.length?l[rnd(l.length)]:""; };   // v1.0.23: test pupils wear outfits too
+        H.players[id]={id,name:n,char:ch,wear:safeWear(["neck","hat","face"].map(pickW).filter(Boolean)),rt:["run","car","horse"][rnd(3)],ride:Math.random()<.25?(window.PRIDES||[])[rnd(8)]||"":"",score:0,streak:0,right:0,ans:{},joined:Date.now(),lane:H.order.length%4,bot:true,skill:.45+Math.random()*.5};
         H.order.push(id); if(H.phase==="lobby"){ snd("tap"); renderLobby(); } saveHost(); }, added*140); }); }
   function botsAnswer(){ const q=H.qs[H.n], lim=q.secs*1000;
     people().filter(p=>p.bot).forEach(p=>{ if(Math.random()<.06) return;
@@ -4649,6 +4669,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   function startRace(){ if(!people().length) return;
     H.qs=makeQs(H.cfg); H.miss=H.qs.map(()=>0); H.rid=Date.now().toString(36); people().forEach(p=>{ p.score=0; p.streak=0; p.right=0; p.ans={}; });
     H.phase="count"; saveHost(); sendEach(p=>({type:"count",near:nearFor(p)})); raceFrame(); H.board.motion("slow",0); try{ MUSIC.race(); }catch(e){}
+    H.lastRank=null; { const s0=H.shown&&H.shown[Math.floor(H.shown.length/2)]; setTimeout(()=>{ if(!H||!H.board) return; H.board.cut(s0,1.7); setTimeout(()=>H&&H.board&&H.board.cam(null,1,2.6),400); },60); }
     const box=hostLay().querySelector(".crq"); box.innerHTML=""; const cd=el("div","crcd"); box.append(cd);
     const W=THEMES.run.cd; let k=0;
     (function step(){ if(!H||H.phase!=="count") return; cd.textContent=W[k]; cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
@@ -4656,8 +4677,22 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   }
   // board during the race: the big track on top, the question card below (controls in its footer)
   function raceFrame(){ const body=frame("Class race"); hostLay().querySelector(".crsheet").classList.remove("setup");
-    H.board=CRBOARD.create(body,(window.PAPERMAP&&PAPERMAP())||"meadow");
+    const arena=el("div","crarena"); body.append(arena);
+    H.board=CRBOARD.create(arena,(window.PAPERMAP&&PAPERMAP())||"meadow");
+    const lb=el("div","crlive"); lb.setAttribute("aria-label","Ranking"); arena.append(lb);
     body.append(el("div","crq")); H.shown=null; renderTrack(); }
+  // v1.0.23: the live ranking next to the track – top 6 with their points; an arrow shows who moved up or down
+  function renderLive(){ const lb=hostLay().querySelector(".crlive"); if(!lb||!H) return; const r=ranked(), old=H.lastShown||{};
+    lb.innerHTML=""; lb.append(el("b","crlivet","Ranking"));
+    const ol=el("ol","crlivel");
+    r.slice(0,6).forEach((p,k)=>{ const li=el("li",k===0&&p.score>0?"top":null), o=old[p.id], mv=o==null||!p.score?0:o-k;
+      const im=el("img"); im.alt=""; im.src=bust(p.char);
+      li.append(el("span","crlr",p.score>0?String(k+1):"·"),im,el("span","crln",p.name),el("span","crlp",p.score>0?p.score.toLocaleString("en"):""));
+      if(mv) li.append(el("i",mv>0?"up":"down",mv>0?"▲":"▼"));
+      if((p.streak||0)>=FIRE_AT) li.classList.add("fire");
+      ol.appendChild(li); });
+    lb.append(ol);
+    const meCount=r.length>6?el("small","crlmore","+ "+(r.length-6)+" more"):null; if(meCount) lb.append(meCount); }
   // 7 racers on the track: random at the start, then the best 7 after every answer
   const SHOWN=7;
   function pickShown(order){ const live=people(), byId=Object.fromEntries(live.map(p=>[p.id,p]));
@@ -4675,14 +4710,27 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
       // places on the screen follow the ranking (leader in front, one step per place); a big gap in points adds a little distance
       const k=r.indexOf(p), j=byRank.indexOf(p), x=best>0?.8-j*.088-Math.min(.05,(best-p.score)/5000):.12+show.indexOf(p)*.075;
       return {id:p.id,name:p.name,tag:(p.score>0?(k+1)+". ":"")+p.name,char:p.char,ride:p.ride,rt:p.rt,wear:p.wear,x,ln:p.ln,lead:k===0&&p.score>0,fire:(p.streak||0)>=FIRE_AT}; }));
-    people().forEach(p=>{ p.onTrack=show.includes(p); }); }
+    people().forEach(p=>{ p.onTrack=show.includes(p); }); renderLive(); }
+  // v1.0.23 the director: after an answer the camera goes to the moment of the question – a new leader, somebody
+  // who caught fire (5 right in a row), the biggest climb – or else the leader; then back to the whole track.
+  function moment(){ const r=ranked(), old=H.lastRank, shown=new Set(H.shown||[]), lead=r[0]&&r[0].score>0?r[0]:null;
+    const mem=Object.fromEntries(r.map((p,k)=>[p.id,k])), oldLead=H.lastLead; H.lastRank=mem; H.lastLead=lead&&lead.id;
+    if(!lead) return null;
+    if(oldLead && oldLead!==lead.id) return {id:lead.id,txt:"New leader: "+lead.name+"!",k:"lead"};
+    const hot=r.find(p=>p.streak===FIRE_AT && shown.has(p.id)); if(hot) return {id:hot.id,txt:hot.name+" is on fire – 5 in a row!",k:"fire"};
+    if(old){ let best=1, who=null; r.forEach((p,k)=>{ const o=old[p.id]; if(o!=null && shown.has(p.id) && o-k>best){ best=o-k; who=p; } });
+      if(who) return {id:who.id,txt:who.name+" moves up "+best+" places!",k:"up"}; }
+    const second=r[1]; if(oldLead && second && second.score>0 && lead.score-second.score<40 && shown.has(second.id)) return {id:second.id,txt:second.name+" is right behind "+lead.name+"!",k:"up"};
+    return {id:lead.id,txt:(oldLead?lead.name+" stays in front":lead.name+" takes the lead!"),k:"lead"}; }
   // the question card (no sending, no timer)
   function drawQ(n){
     if(!H.board || !H.board.el.isConnected) raceFrame();
     const q=H.qs[n], box=hostLay().querySelector(".crq"); box.innerHTML=""; box.classList.remove("shown");
     const tag=el("div","crqtag"); tag.append(el("span",null,"Question "+(n+1)+" of "+H.qs.length),el("b","cranswered","")); box.append(tag);
     const bar=el("div","crbar"); const fill=el("i"); bar.append(fill); box.append(bar);
-    box.append(el("p","crdir",q.dir)); box.append(el("div","crword"+(q.long||String(q.q).length>26?" long":""),q.q));
+    const dir=el("h3","crdir dir"), de=taskHead(dir,q.dir), tu=dir.querySelector(".tku"); if(tu) tu.textContent="";
+    const wd=el("div","crword"+(q.long||String(q.q).length>26?" long":"")); if(q.em) wd.append(el("span","crem",q.em)); wd.append(String(q.q)); if(de) wd.append(el("small","qde","("+de+")"));
+    box.append(dir,wd);
     if(q.kind==="mc"){ const g=el("div","cropts"+(q.opts.length===2?" two":"")); q.opts.forEach((o,k)=>{ const d=el("div","cropt"); d.dataset.k="ABCD"[k]; d.append(el("span",null,o),el("em")); g.appendChild(d); }); box.append(g); }
     else box.append(el("p","crtype","Type the answer on your iPad"+(q.pat?"  ·  "+q.pat:"")));
     const foot=el("div","crfoot"); foot.append(el("div","crres"),el("div","crctl")); box.append(foot);
@@ -4691,7 +4739,9 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   function ask(n,resume){
     if(!H) return; clearInterval(H.timer); H.n=n; H.phase="q"; const q=H.qs[n];
     if(!resume || !H.qEnd || H.qEnd<Date.now()) H.qEnd=Date.now()+q.secs*1000;
-    const fill=drawQ(n); H.board.motion("run",n/H.qs.length);
+    const fill=drawQ(n); H.board.motion("run",n/H.qs.length); H.board.cam(null,1,1);
+    clearTimeout(H.camT); H.camT=setTimeout(()=>{ const r=ranked(); if(H && H.board && H.phase==="q" && r[0] && r[0].score>0) H.board.cam(r[0].id,1.12,6); },1600);
+    if(n===H.qs.length-1) setTimeout(()=>{ if(H && H.board) H.board.call("Final question!",2200,"final"); },300);
     hostLay().querySelector(".crctl").append(btn("ghost","End question",()=>reveal()));
     sendEach(p=>({type:"q",q:publicQ(q,H.qEnd-Date.now()),near:nearFor(p)})); if(!resume) botsAnswer(); else people().filter(p=>p.bot && !p.ans[n]).forEach(p=>{ const ok=Math.random()<p.skill?1:0; take(p,{n,ok,ms:q.secs*600,given:ok?(q.correct||q.answer):q.opts?q.opts.find(o=>o!==q.correct):""}); });
     renderCount(); renderTrack(); saveHost();
@@ -4720,7 +4770,11 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     setTimeout(()=>{ bi.style.width=(live.length?right/live.length*100:0)+"%"; },60);
     box.querySelector(".cranswered").textContent="";
     live.forEach(p=>{ if(!p.bot) send(p.id,revealFor(p)); });
-    renderCount(); setTimeout(()=>{ renderTrack(true); snd("swish"); },350);
+    clearTimeout(H.camT); H.lastShown=H.lastRank||{};
+    renderCount(); setTimeout(()=>{ if(!H||!H.board) return; renderTrack(true); snd("swish");
+      const m=moment(); if(!m) return;
+      H.camT=setTimeout(()=>{ if(!H||!H.board||H.phase!=="reveal") return; H.board.cam(m.id,1.75,1.1).call(m.txt,2700,m.k); if(m.k==="lead"||m.k==="fire") snd("whoosh");
+        H.camT=setTimeout(()=>{ if(H && H.board && H.phase==="reveal") H.board.cam(null,1,1.4); },3000); },650); },350);
     // next question – or the podium after the last one; "Next by itself" goes on after 6 s
     const last=H.n>=H.qs.length-1, ctl=hostLay().querySelector(".crctl"); ctl.innerHTML="";
     const go=()=>{ clearTimeout(H.autoT); if(last) final(); else ask(H.n+1); }, nx=btn("primary",last?"Show the winners":"Next question",go);
@@ -4733,7 +4787,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     return {type:"final",rid:H.rid,rank:r.indexOf(p)+1,of:r.length,score:p.score,right:p.right,total:q,wrong:wrongW.slice(0,12)}; }
   // the end: the winners come onto the podium one by one (3rd, 2nd, 1st); then the class's tricky words.
   // The pupils get their own result once the winner stands, so the board keeps the surprise.
-  function final(){ if(!H) return; clearInterval(H.timer); clearTimeout(H.autoT); H.phase="final"; saveHost();
+  function final(){ if(!H) return; clearInterval(H.timer); clearTimeout(H.autoT); clearTimeout(H.camT); H.phase="final"; saveHost();
     const h=H, r=ranked(); try{ MUSIC.stop(); }catch(e){}
     // the podium stands on the race track (same board, no second Rive start-up)
     const keep=H.board && H.board.el.isConnected && H.board, body=frame("Class race");
@@ -4759,10 +4813,19 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   const myId=()=>{ let d=store("vs6_crid"), t=null; if(!d || !/^[a-z0-9]{8,16}$/.test(d)){ d=rid36(10); store("vs6_crid",d); }
     try{ t=sessionStorage.getItem("vs6_crtab"); if(!t){ t=rid36(4); sessionStorage.setItem("vs6_crtab",t); } }catch(e){ t="t0"; }
     return d+"-"+t; };
-  function pScreen(){ const s=playLay().querySelector(".crsheet"); s.innerHTML="";
-    const head=el("div","crhead"); head.append(el("b","crtitle","Class race")); if(P){ head.append(el("span","crme",P.name)); }
-    head.append(el("span","crsp"), btn("crx","Leave",()=>v3ask("Leave the class race?","You can join again with the code.","Stay","Leave",pLeave)));
-    s.append(head); const body=el("div","crbody"); s.append(body); return body; }
+  // v1.0.23: the pupil's screen looks like the normal race – a close button, the progress through the questions, my place
+  function pScreen(prog){ const s=playLay().querySelector(".crsheet"); s.innerHTML="";
+    const top=el("div","top crtop"), x=btn("iconbtn","✕",()=>v3ask("Leave the class race?","You can join again with the code.","Stay","Leave",pLeave));
+    x.setAttribute("aria-label","Leave the class race");
+    const pr=el("div","prog"), pi=el("i"); pr.setAttribute("aria-hidden","true"); pr.append(pi); if(prog!=null && P) P.prog=prog; pi.style.width=((P&&P.prog)||0)*100+"%";
+    const rk=el("span","crrank"); if(P && P.rank){ rk.append(el("b",null,ord(P.rank)),el("small",null," of "+P.of)); rk.setAttribute("aria-label","You are "+ord(P.rank)+" of "+P.of); } else rk.append(el("b",null,P?P.name:""));
+    top.append(x,pr,rk); s.append(top); const body=el("div","crbody"); s.append(body); return body; }
+  // the question as in the normal race: task chip, the own character with a speech bubble (its colour runs down as the time)
+  function pCard(q){ const card=el("div","word crqc"), dir=el("h3","dir"), de=taskHead(dir,q.dir), tu=dir.querySelector(".tku");
+    if(tu) tu.textContent="Question "+(q.n+1)+" of "+q.total;
+    const ask=el("div","ask"), bud=el("img","crbud"); bud.alt=""; bud.src=bust(me);
+    const bub=el("div","bubble"), wd=el("b",null,String(q.q)); if(de){ wd.append(" "); wd.append(el("small","qde","("+de+")")); }
+    bub.append(el("span","em",q.em||""),wd); ask.append(bud,bub); card.append(dir,ask); return card; }
   const myRt=()=>safeRt(store("vs6_crrt")||(typeof theme!=="undefined"?theme:"run"));
   const myRide=()=>(typeof rideOn==="function"&&rideOn()&&safeRide(EQ.ride))||"";
   const myWear=()=>{ try{ return safeWear(["neck","hat","face"].map(sl=>EQ[sl]).filter(k=>k&&OWN.has("hat:"+k))); }catch(e){ return []; } };
@@ -4809,8 +4872,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     const row=(label,items)=>{ const r=el("div","crrow"); r.append(el("span","crlab",label)); const g=el("div","crpickrow"); items.forEach(x=>g.append(x)); r.append(g); card.append(r); };
     const opt=(on,img,txt,fn,locked)=>{ const o=btn("crpick"+(on?" on":"")+(locked?" locked":""),null,locked?null:fn); o.setAttribute("aria-pressed",String(on)); o.disabled=!!locked;
       if(img){ const i=el("img"); i.alt=""; i.src=img; o.append(i); } o.append(el("span",null,txt)); return o; };
-    const BP={fox:"f",hare:"h",panda:"p",frog:"r",cat:"c",penguin:"g"};
-    row("Character",FIGS.map(c=>opt(c===me,"img/"+(BP[c]||"f")+"b_smile.webp",CHARS[c].name||c,()=>{ me=c; tell(); },!charOwned(c))));
+    row("Character",FIGS.map(c=>opt(c===me,bust(c),CHARS[c].name||c,()=>{ me=c; tell(); },!charOwned(c))));
     row("Race",Object.entries(RACES).map(([v,t])=>opt(v===myRt(),null,t,()=>{ store("vs6_crrt",v); tell(); })));
     const rides=SHOP.ride.filter(([id])=>OWN.has("ride:"+id) && safeRide(id));
     if(myRt()==="horse") card.append(el("p","crsmall","In the horse race everybody rides a horse."));
@@ -4827,29 +4889,27 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     card.append(btn("primary crlookdone","Done",()=>{ P.looking=false; if(P.lobby) pWait(); }));
     b.append(card); }
   function pQuestion(q,done){ clearInterval(P.timer); P.q=q;
-    const b=pScreen(); pTrack(b,"q",q.n/(q.total||1)); const card=el("div","crcard crpq");
-    const tag=el("div","crqtag"); tag.append(el("span",null,"Question "+(q.n+1)+" of "+q.total)); card.append(tag);
-    const bar=el("div","crbar"); const fill=el("i"); bar.append(fill); card.append(bar);
-    card.append(el("p","crdir",q.dir), el("div","crword"+(q.long||String(q.q).length>26?" long":""),q.q));
-    const ans=el("div","crans"); card.append(ans); b.append(card);
+    const b=pScreen(q.n/(q.total||1)); pTrack(b,"q",q.n/(q.total||1)); const card=pCard(q), qa=el("div","crqa");
+    const ans=el("div","crans"); qa.append(card,ans); b.append(qa);
+    const fill={style:{set transform(v){ const k=parseFloat(String(v).slice(7))||0; card.style.setProperty("--tl",k.toFixed(3)); }},classList:{toggle:(c,on)=>card.classList.toggle("tlow",!!on)}};
     if(done || P.done[q.n]) return pSent(ans);
     const lim=q.secs*1000, startAt=performance.now()-(lim-q.left);
     let sent=false; const go=(ok,given,el2)=>{ if(sent) return; sent=true; clearInterval(P.timer); const ms=Math.round(performance.now()-startAt);
       P.done[q.n]={ok,given}; P.net.send({to:"host",type:"ans",n:q.n,ok,ms,given:String(given||"").slice(0,40)});
-      learn(q,ok); if(el2) el2.classList.add("picked"); snd("tap"); setTimeout(()=>pSent(ans),250); };
-    if(q.kind==="mc"){ const g=el("div","cropts"+(q.opts.length===2?" two":"")); q.opts.forEach((o,k)=>{ const x=btn("cropt"); x.dataset.k="ABCD"[k]; x.append(el("span",null,o)); x.onclick=()=>go(o===q.correct?1:0,o,x); g.appendChild(x); }); ans.append(g); }
+      learn(q,ok); if(el2) el2.classList.add("picked"); snd("tap"); setTimeout(()=>pSent(ans),200); };
+    if(q.kind==="mc"){ const g=el("div","opts"+(q.opts.length===2?" two":"")); q.opts.forEach((o,k)=>{ const x=btn("",o); x.dataset.k="ABCD"[k]; x.style.setProperty("--i",k); x.onclick=()=>go(o===q.correct?1:0,o,x); g.appendChild(x); }); ans.append(g); }
     else { const box=el("div","crtypebox"); if(q.pat) box.append(el("div","crpat",q.pat)); const inp=el("input"); inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","none"); inp.setAttribute("autocorrect","off"); inp.spellcheck=false; inp.enterKeyHint="go"; inp.setAttribute("aria-label","Your answer");
       const ck=btn("primary","Send",()=>{ if(!inp.value.trim()){ inp.classList.remove("v4shake"); void inp.offsetWidth; inp.classList.add("v4shake"); inp.focus(); return; } go(typeCheck(q,inp.value),inp.value.trim()); });
       inp.onkeydown=e=>{ if(e.key==="Enter") ck.click(); }; box.append(inp,ck); ans.append(box); setTimeout(()=>{ try{ inp.focus({preventScroll:true}); }catch(e){} },80); }
     P.timer=setInterval(()=>{ const left=Math.max(0,lim-(performance.now()-startAt)); fill.style.transform="scaleX("+(left/lim)+")"; fill.classList.toggle("low",left<lim*.3);
-      if(left<=0){ clearInterval(P.timer); if(!sent){ ans.querySelectorAll("button,input").forEach(x=>x.disabled=true); ans.append(el("p","crlate","Time’s up!")); } } },100);
+      if(left<=0){ clearInterval(P.timer); card.classList.add("tout"); if(!sent){ ans.querySelectorAll("button,input").forEach(x=>x.disabled=true); ans.append(el("p","crlate","Time’s up!")); } } },100);
   }
   // the pupil's own track (iteration 33): the class race board with three racers – you and your neighbours in the
   // ranking, with names. The camera keeps you at 42 %: a right answer pushes you ahead and the camera catches up, a
   // mistake throws you back for a moment; the others stand by their points ahead of or behind you. Somebody who drops
   // out of your view runs off to their side, somebody new comes in from theirs.
   const ME_X=.42, GAP=900;
-  function pTrack(body,mode,prog){ if(!P || !window.CRBOARD) return;
+  function pTrack(body,mode,prog,streak){ if(!P || !window.CRBOARD) return;
     if(!P.board || !P.board.el) P.board=CRBOARD.create(body,(window.PAPERMAP&&PAPERMAP())||"meadow"); else body.prepend(P.board.el);
     body.prepend(P.board.el); P.board.el.classList.add("crmine");
     P.board.motion(mode==="count"?"slow":"run",prog||0);
@@ -4860,16 +4920,39 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     let ln=1; const list=near.map(o=>({id:o.id,name:o.name,tag:(o.score>0?o.rank+". ":"")+o.name,char:o.char,ride:o.ride,rt:o.rt,wear:o.wear,
       x:xs(o),from:o.rank<mine.rank?1.2:-0.2,ln:o===mine?0:ln++,me:o===mine,lead:o.rank===1&&o.score>0,fire:(o.streak||0)>=5}));
     P.board.racers(list);
-    clearTimeout(P.back); if(mode==="push"||mode==="knock") P.back=setTimeout(()=>{ if(P && P.board) P.board.racers(list.map(r=>r.me?Object.assign({},r,{x:X0}):r)); },700); }
+    clearTimeout(P.back); if(mode==="push"||mode==="knock") P.back=setTimeout(()=>{ if(P && P.board) P.board.racers(list.map(r=>r.me?Object.assign({},r,{x:X0}):r)); },700);
+    // v1.0.23 camera: a right answer zooms in on me for a moment, a wrong one shakes the picture; 5 in a row gets a banner
+    const B=P.board; clearTimeout(P.camT); B.el.classList.remove("shake");
+    if(mode==="push"){ B.cam(id,1.4,.7); P.camT=setTimeout(()=>{ if(P && P.board===B) B.cam(null,1,1.2); },1700); }
+    else { B.cam(null,1,.8); if(mode==="knock"){ void B.el.offsetWidth; B.el.classList.add("shake"); } }
+    if(mode==="push" && streak===5) B.call("You’re on fire – 5 in a row!",2400,"fire");
+    else if(mode==="push" && streak>=3) B.call(streak+" in a row!",1800,"up"); }
   function learn(q,ok){ try{ const w=q.wi!=null?WORDS[q.wi]:q.vi!=null&&VERBS[q.vi]?{verb:VERBS[q.vi],f:q.f}:null; if(!w) return;
       boxMark(w,ok>=.5,q.kind==="type"); if(!w.verb) trickyMark(w,ok>=.5); }catch(e){} }
-  function pSent(ans){ ans.innerHTML=""; const s=el("div","crsent"); s.append(el("b",null,"Answer sent!"),el("span",null,"Wait for the others…")); ans.append(s); }
-  function pReveal(m){ clearInterval(P.timer); const b=pScreen(); pTrack(b,m.ok===1?"push":m.ok?"run":"knock",(m.n+1)/(m.total||1)); const w=el("div","crrev crrev2 "+(m.ok===1?"ok":m.ok?"half":"bad"));
+  function pSent(ans){ const mine=P && P.q && P.done[P.q.n];
+    if(P && P.q && P.q.kind==="mc" && ans.querySelector(".opts")){ ans.classList.add("sent"); ans.querySelectorAll(".opts button").forEach(b=>{ b.disabled=true; if(mine && b.textContent===mine.given) b.classList.add("picked"); }); }
+    else { ans.innerHTML=""; if(mine && mine.given) ans.append(el("div","crmytype",mine.given)); }
+    const old=ans.querySelector(".crsent"); if(old) old.remove();
+    const s=el("p","crsent"); s.append(el("b",null,"Answer sent!"),el("span",null," Wait for the others…")); ans.append(s); }
+  function pReveal(m){ clearInterval(P.timer); P.rank=m.rank; P.of=m.of;
+    if(P.q && P.q.n===m.n) return pReveal2(m);
+    const b=pScreen((m.n+1)/(m.total||1)); pTrack(b,m.ok===1?"push":m.ok?"run":"knock",(m.n+1)/(m.total||1)); const w=el("div","crrev crrev2 "+(m.ok===1?"ok":m.ok?"half":"bad"));
     w.append(el("div","crbadge",m.ok===1?"✓":m.ok?"½":"✕"), el("h2",null,m.ok===1?(m.streak>=3?m.streak+" in a row!":"Correct!"):m.ok?"Almost! Watch the spelling.":(P.done[m.n]?"Not quite":"Time’s up")));
     if(m.ok<1) w.append(el("p","crcorr","Correct: "+m.correct));
     w.append(el("p","crpts","+"+m.pts+" points"), el("p","crplace","You are "+ord(m.rank)+" of "+m.of+" · "+m.score.toLocaleString("en")+" points"));
     w.append(el("p","crnext",m.last?"Last question! Look at the board.":"Look at the board for the next question."));
     b.append(w); snd(m.ok===1?"ok":"bad"); }
+  function pReveal2(m){ const q=P.q, mine=P.done[m.n], b=pScreen((m.n+1)/(m.total||1)), ok=m.ok===1, half=m.ok&&!ok;
+    pTrack(b,ok?"push":m.ok?"run":"knock",(m.n+1)/(m.total||1),m.streak);
+    const card=pCard(q), qa=el("div","crqa"), ans=el("div","crans shown"); card.classList.add(ok?"fok":"fbad","tout"); card.style.setProperty("--tl","0");
+    const bud=card.querySelector(".crbud"); bud.src=bust(me,ok?"cheer":half?"shrug":"sad");
+    if(q.kind==="mc"){ const g=el("div","opts"+(q.opts.length===2?" two":""));
+      q.opts.forEach((o,k)=>{ const x=btn("",o); x.dataset.k="ABCD"[k]; x.disabled=true; if(o===m.correct||o===q.correct) x.classList.add("ok"); else if(mine && mine.given===o) x.classList.add("bad"); g.appendChild(x); }); ans.append(g); }
+    else { const t=el("div","crtyperes"); if(mine && mine.given) t.append(el("span",ok?"ok":half?"half":"bad",mine.given)); if(!ok) t.append(el("b",null,m.correct)); ans.append(t); }
+    const res=el("div","crres2 "+(ok?"ok":half?"half":"bad")), head=el("div","crr2h");
+    head.append(el("span","crbadge",ok?"✓":half?"½":"✕"),el("b",null,ok?(m.streak>=3?m.streak+" in a row!":"Correct!"):half?"Almost! Watch the spelling.":(mine?"Not quite":"Time’s up")));
+    res.append(head,el("span","crr2p","+"+m.pts),el("span","crr2r",m.last?"Last question – look at the board!":ord(m.rank)+" of "+m.of));
+    qa.append(card,ans,res); b.append(qa); snd(ok?"ok":"bad"); }
   function pFinal(m){ clearInterval(P.timer); P.board=null; const b=pScreen(), w=el("div","crrev final");
     w.append(pic(me,myRide(),myRt(),"crbigfig",myWear()), el("h2",null,m.rank===1?"You won the class race!":m.rank<=3?"You came "+ord(m.rank)+" of "+m.of+"!":"You came "+ord(m.rank)+" of "+m.of+"."));
     w.append(el("p","crplace",m.score.toLocaleString("en")+" points · "+m.right+" of "+m.total+" right"));
