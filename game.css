@@ -3509,3 +3509,23 @@ body.mpp #page::placeholder{font-size:.8em}
 #class .mpbtns .mpclose:only-child{flex:0 1 320px}
 #class .mplobby .mpsmall:empty{display:none}
 #class .prhead h1,#class #clh{color:#2458c8!important}
+/* ==== css/76-friend-cpu-rides.css ==== */
+/* v1.0.27: the host adds the computer runner on a free place; a race of two hides the third lane;
+   the other players' rides are pictures in their lanes */
+#class button.mpr{background:none;border:0;padding:0 0 12px;cursor:pointer;width:auto;min-height:0;box-shadow:none;font:inherit}
+#class .mpr.add i{border-style:dashed;border-color:#fff;background:rgba(47,111,224,.55);color:#fff;font-size:2.6rem;font-weight:900}
+#class .mpr.add .tag{background:#2f6fe0!important;color:#fff!important}
+#class .mpr.add:active i,#class .mpr.cpu:active img{scale:.95}
+#class .mpr.cpu .tag{background:#e6edf9;color:#1d4fb0}
+#class .mpr .mpx{position:absolute;top:10%;right:16%;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fffdf6;color:#b0402c;font:900 1.1rem/1 Nunito,sans-serif;box-shadow:0 2px 4px rgba(60,40,15,.3)}
+body.mp1 #trk #o2{visibility:hidden!important}
+.rvri{display:none}
+body.rv.pp .trk .rvride .rvri.rva{display:block;position:absolute;left:50%;bottom:-3%;height:96%;width:auto;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;z-index:3;pointer-events:none;animation:kbob .34s ease-in-out infinite alternate}
+body.rv.pp .trk .rvride.rvani .rvri{display:block;position:absolute;left:50%;bottom:-4%;height:128%;width:auto;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;z-index:3;pointer-events:none}
+body.rv.pp .trk .rvride.rvani .rvri.rva{animation:anitrot .3s ease-in-out infinite alternate,hfa .6s steps(1,end) infinite}
+body.rv.pp .trk .rvride.rvani .rvri.rvb{animation:anitrot .3s ease-in-out infinite alternate,hfb .6s steps(1,end) infinite}
+body.rv.pp .trk:is(.ready,.rest) .rvride .rvri.rva{animation:none;opacity:1}
+body.rv.pp .trk:is(.ready,.rest) .rvride.rvani .rvri.rvb{animation:none;opacity:0}
+body.rv.pp .trk .rvride > svg{visibility:hidden}
+@media (prefers-reduced-motion:reduce){body.rv.pp .trk .rvride .rvri.rva{animation:none!important;opacity:1!important}body.rv.pp .trk .rvride .rvri.rvb{animation:none!important;opacity:0!important}}
+body.rv.pp .trk .rvride.rvr-unicorn .rvri{height:122%}body.rv.pp .trk .rvride.rvr-turtle .rvri{height:126%}body.rv.pp .trk .rvride.rvr-snail .rvri{height:98%}

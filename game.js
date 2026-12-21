@@ -2428,7 +2428,7 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
     if(NM) NM.forEach((e,k)=>{ order[k]=e.k; }); else { const rs=[[R[0],oppD[0]],[R[1],oppD[1]]].sort((a,b)=>b[1]-a[1]).map(a=>a[0]); let j=0; for(let k=0;k<3;k++) if(!order[k]) order[k]=rs[j++]; }
     const nm=(id,k)=>NM ? (NM[k].me?"You":NM[k].n) : id===me?"You":CHARS[id].name, esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     const win=order[0], wme=NM?NM[0].me:win===me, line=wme?pick(SAY_ME):pick(SAY_RIVAL);
-    const svg=`<svg viewBox="0 20 300 200" class="still pd" role="img" aria-label="1st: ${esc(nm(order[0],0))}, 2nd: ${esc(nm(order[1],1))}, 3rd: ${esc(nm(order[2],2))}">
+    const svg=`<svg viewBox="0 20 300 200" class="still pd" role="img" aria-label="1st: ${esc(nm(order[0],0))}, 2nd: ${esc(nm(order[1],1))}, 3rd: ${NM&&!NM[2]?"–":esc(nm(order[2],2))}">
       <defs><pattern id="pdcard" width="6" height="40" patternUnits="userSpaceOnUse"><rect width="6" height="40" fill="#d9a066"/><rect width="2.2" height="40" fill="#c98f55" opacity=".7"/></pattern>
       <filter id="pdsh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#3a2a10" flood-opacity=".35"/></filter>
       <pattern id="pdgrain" width="5" height="40" patternUnits="userSpaceOnUse"><rect width="1.6" height="40" fill="#fff" opacity=".35"/></pattern>
@@ -2441,8 +2441,8 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
       <radialGradient id="pdray" cx="150" cy="74" r="120" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#ffe27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
       ${glory()}
       <ellipse cx="150" cy="216" rx="150" ry="7" fill="#7cb342" opacity=".45"/><ellipse cx="150" cy="216" rx="128" ry="4" fill="#3a2a10" opacity=".18"/>
-      ${block(18,132,86,2,esc(nm(order[1],1)),"#8d9bb0","pd-2")}${block(196,156,86,3,esc(nm(order[2],2)),"#b8622a","pd-3")}${block(107,104,86,1,esc(nm(order[0],0)),"#e09a00","pd-1")}
-      ${bustAt(order[2],["shrug"],239,156,62,"pd-b3")}${bustAt(order[1],["stand"],61,132,66,"pd-b2")}${bustAt(order[0],["cheer0"],150,104,82,"pd-b1")}
+      ${block(18,132,86,2,esc(nm(order[1],1)),"#8d9bb0","pd-2")}${NM&&!NM[2]?"":block(196,156,86,3,esc(nm(order[2],2)),"#b8622a","pd-3")}${block(107,104,86,1,esc(nm(order[0],0)),"#e09a00","pd-1")}
+      ${NM&&!NM[2]?"":bustAt(order[2],["shrug"],239,156,62,"pd-b3")}${bustAt(order[1],["stand"],61,132,66,"pd-b2")}${bustAt(order[0],["cheer0"],150,104,82,"pd-b1")}
     </svg>`;
     return `<div class="pd-bub" aria-live="polite"><b>${esc(line)}</b><span>${esc(NM?NM[0].n:CHARS[win].name)}${wme?" (you)":""}</span></div>`+svg;
   }catch(e){ return ""; } };
@@ -2844,6 +2844,8 @@ let RIV64=null;
     if(document.body.classList.contains("th-car")||document.body.classList.contains("th-phorse")){ ["foxO","hareMeO","pandaMeO","frogMeO","catMeO","pengMeO","foxR1O","foxR2O","hareR1O","hareR2O","pandaR1O","pandaR2O","frogR1O","frogR2O","catR1O","catR2O","pengR1O","pengR2O","r1O","r2O"].forEach(k=>setNum(RV.vm,k,0)); if(!RV.ride) setNum(RV.vm,"meO",0); }
     // setting "Race without rivals": the rivals are not drawn (they still race, so places and medals stay the same)
     if(document.body.classList.contains("norivals")) ["foxR1O","foxR2O","hareR1O","hareR2O","pandaR1O","pandaR2O","frogR1O","frogR2O","catR1O","catR2O","pengR1O","pengR2O","r1O","r2O"].forEach(k=>setNum(RV.vm,k,0));
+    // v1.0.27: friend race – a lane without a player, or a rival on a ride picture (js/115), hides that Rive runner
+    if(window.RVOFF) RVOFF().forEach(k=>["foxR","hareR","pandaR","frogR","catR","pengR","r"].forEach(n=>setNum(RV.vm,n+k+"O",0)));
     { const cf=window.CAMFIN?CAMFIN():null; setNum(RV.vm,"finX",cf!=null?cf/RV.s:(tr.width/(RV.z||1)-48)/RV.s); }
   }
   function boot(){
@@ -5842,7 +5844,8 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
   const MPR=window.MPR={ on:false,
     opps(){ return F ? F.players.filter(p=>p.id!==F.id).slice(0,2) : []; },
     rv(){ const o=MPR.opps(); return [0,1].map(k=>o[k]?o[k].char:"hare"); },
-    nm(){ const o=MPR.opps(); return [0,1].map(k=>o[k]?o[k].name:"?"); },
+    nm(){ return MPR.opps().map(p=>p.name); },
+    ride(k){ const p=MPR.opps()[k], r=p&&p.ride; return r && (window.PRIDES||[]).includes(r) && !document.body.classList.contains("th-horse") && document.body.classList.contains("pp") ? r : ""; },
     wear(){ const o=MPR.opps(); return [0,1].map(k=>o[k]&&o[k].wear||[]); },
     place(){ return F && F.final ? F.final.indexOf(F.id)+1 : 0; },
     podium(){ if(!F || !F.final) return null; return F.final.map(id=>{ const p=F.players.find(x=>x.id===id)||{}; return {k:p.char||"fox", n:p.name||"?", me:id===F.id}; }); } };
@@ -5924,12 +5927,29 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     const humans=F.players.filter(p=>!p.bot);
     if(humans.length<2) return;
     F.players=humans.slice(0,MAXP);
-    if(F.players.length===2){ const used=F.players.map(p=>p.char), c=["hare","panda","fox","cat","frog","penguin"].find(k=>!used.includes(k))||"hare";
-      F.players.push({id:"bot",name:CHARS[c].name,char:c,wear:[],ride:"",bot:true}); }
+    if(F.players.length===2 && F.cfg.cpu){ const c=botChar(F.players); F.players.push({id:"bot",name:CHARS[c].name,char:c,wear:[],ride:"",bot:true}); }
     begin(); }
+  const botChar=P=>{ const used=P.map(p=>p.char); return ["hare","panda","fox","cat","frog","penguin"].find(k=>!used.includes(k))||"hare"; };
+  // v1.0.27: the race runs on the host's map. A map this iPad doesn't own is lent for the race only and never saved.
+  let MAPK=null;
+  function mapSwap(m){ EQ.track=m; if(m && !MAPK.had) OWN.add("track:"+m); }
+  function mapBack(){ const m=EQ.track; if(m && !MAPK.had) OWN.delete("track:"+m); EQ.track=MAPK.t; }
+  function mapOn(m){ mapOff(true); if(m==null) return; if(m===(trackOn()?EQ.track:"")) return; MAPK={t:EQ.track,had:!m||OWN.has("track:"+m),m}; mapSwap(m); }
+  function mapOff(quiet){ if(!MAPK) return; mapBack(); MAPK=null; if(!quiet) try{ applyChar(); }catch(e){} }
+  { const ss=saveShop; saveShop=function(){ if(!MAPK) return ss.apply(this,arguments); mapBack(); try{ return ss.apply(this,arguments); } finally{ mapSwap(MAPK.m); } }; }
+  // the other players' rides (unicorn, elephant, broom …) are pictures in their lanes, like your own (js/80, js/101)
+  function rideLanes(){ [0,1].forEach(k=>{ const o=$("o"+(k+1)); if(!o) return; const p=MPR.on?MPR.opps()[k]:null, r=p?MPR.ride(k):"";
+      const sig=r?r+"_"+p.char:""; if(o.dataset.rr===sig) return; o.dataset.rr=sig;
+      o.querySelectorAll("img.rvri").forEach(x=>x.remove()); o.className=o.className.replace(/\s*\brv(ride|r-\w+|ani)\b/g,"");
+      if(!r) return; const ani=!!(window.ANIRIDES||{})[r];
+      o.classList.add("rvride","rvr-"+r); if(ani) o.classList.add("rvani");
+      (ani?["","_b"]:[""]).forEach(x=>{ const i=el("img","rvri"+(x?" rvb":" rva")); i.alt=""; i.decoding="async"; i.src="img/ride_"+r+"_"+p.char+x+".webp"; o.append(i); }); }); }
+  window.RVOFF=()=>{ if(!MPR.on) return []; const o=MPR.opps(), r=[]; [0,1].forEach(k=>{ if(!o[k] || MPR.ride(k)) r.push(k+1); }); try{ rideLanes(); }catch(e){} return r; };
   function begin(){
     const c=F.cfg; F.phase="race"; F.final=null; F.prog={}; F.applied={}; F.waiting=false; F.hostGone=false; F.players.forEach(p=>{ F.prog[p.id]={d:0,s:0,st:0,done:false,ft:0,gone:!!p.gone}; });
     if(!F.keep) F.keep={topic,vform,lvl,L,page};
+    if(!F.host) mapOn(c.map==null?null:c.map);
+    document.body.classList.toggle("mp1",F.players.filter(p=>p.id!==F.id).length<2);
     topic=c.topic; vform=c.vform; lvl=c.lvl; L=LV[c.lvl]; page=c.page;
     const last=store("vs6_last"); MPR.on=true; F.coinF=dayCount()>DAYFULL?.25:1;
     hidePanels();
@@ -5982,7 +6002,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     p.textContent=left.length?"Waiting for "+left.join(" and ")+"…":"Everybody is through!"; }
   // coins: a quarter after the first 5 races with friends of the day
   const ac0=addCoins; addCoins=function(n){ if(MPR.on && F && F.coinF<1) n=n*F.coinF; return ac0.call(this,n); };
-  function endRace(){ MPR.on=false; if(F && F.keep){ ({topic,vform,lvl,L,page}=F.keep); F.keep=null; } else if(MPR.keep){ ({topic,vform,lvl,L,page}=MPR.keep); }
+  function endRace(){ MPR.on=false; mapOff(true); document.body.classList.remove("mp1"); try{ rideLanes(); }catch(e){} if(F && F.keep){ ({topic,vform,lvl,L,page}=F.keep); F.keep=null; } else if(MPR.keep){ ({topic,vform,lvl,L,page}=MPR.keep); }
     try{ applyChar(); updRules(); }catch(e){} document.body.classList.remove("mpend");
     const a=$("again"), a2=$("again2"), ch=$("change"); if(a){ a.textContent=TXT.again; a.disabled=false; } if(a2) a2.textContent=TXT.again2; if(ch) ch.textContent=TXT.change; }
   const TXT={}; ["again","again2","change"].forEach(k=>{ const b=$(k); TXT[k]=b?b.textContent:""; });
@@ -6042,6 +6062,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     if(PM==="look"){ const runImg=(document.querySelector('#pick .rc-s[data-t="run"] img')||{}).src||"img/card_run.webp";
       row("Race",[["run","Running"],["car","Car race"],["horse","Horse race"]].map(([t,n])=>opt(theme===t,t==="run"?runImg:"img/card_"+t+".webp",n,()=>{
         const pc=document.querySelector(`.pickc[data-t="${t}"]`); if(pc) pc.click(); else { theme=t; store("vs6_theme",t); applyTheme(); } }))); }
+    if(F && !F.host){ const m=(F.cfg&&F.cfg.map)||"classic", n=(SHOP.track.find(([id])=>id===m)||[0,"Meadow"])[1]; row("Map",[opt(true,"img/"+MAPIMG[m]+"_scene.webp",n,()=>{})],((F.players[0]||{}).name||"The host")+" chooses the map."); return; }
     const own=SHOP.track.filter(([id])=>id==="classic"||OWN.has("track:"+id));
     row("Map",own.map(([id,n])=>opt(id==="classic"?!trackOn():EQ.track===id,"img/"+MAPIMG[id]+"_scene.webp",n,()=>{
       EQ.track=id==="classic"?"":id; saveShop(); try{ applyChar(); }catch(e){} try{ updRules(); }catch(e){} try{ pickFox(); }catch(e){} })),own.length<2?"More maps in the shop.":""); }
@@ -6065,12 +6086,12 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
   window.RACERLOOK=(cb,abort)=>pmEnter("look",cb,abort);
   window.RACERLOOK_END=()=>{ const r=pmClear(); if(r && r[1]) r[1](); };
   if(goB) goB.addEventListener("click",e=>{ if(!PM) return; e.stopImmediatePropagation(); e.preventDefault();
-    if(PM==="host"){ if(goB.disabled) return; const c={topic:topic==="verbs"?"verbs":"vocab",vform,lvl,page}; pmDone(true,()=>openRoom(c)); }
+    if(PM==="host"){ if(goB.disabled) return; const c={topic:topic==="verbs"?"verbs":"vocab",vform,lvl,page,map:trackOn()?EQ.track:"",cpu:false}; pmDone(true,()=>openRoom(c)); }
     else pmDone(true); },true);
   { const bk=$("back"); if(bk) bk.addEventListener("click",e=>{ if(PM!=="look") return; e.stopImmediatePropagation(); e.preventDefault(); pmDone(false); },true); }
   if(bar) bar.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-tab]"); if(!b||!PM) return; const r=pmClear(); if(r && r[1]) r[1](); },true);
   function changeRacer(){ pmEnter("look",()=>{ show("class"); view="friends";
-      if(F){ const p=F.players.find(x=>x.id===F.id); if(p){ p.char=me; p.wear=myWear(); p.ride=myRide(); } if(F.host) lobbyAll(); else if(F.hello) F.hello(); }
+      if(F){ const p=F.players.find(x=>x.id===F.id); if(p){ p.char=me; p.wear=myWear(); p.ride=myRide(); } if(F.host){ if(F.cfg) F.cfg.map=trackOn()?EQ.track:""; lobbyAll(); } else if(F.hello) F.hello(); }
       draw(); }); }
 
   const unitOf=pg=>Math.max(...WORDS.filter(w=>w.vp<=pg).map(w=>w.b));
@@ -6095,11 +6116,16 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     else { chip("img/ic_book.webp","Vocabulary"); chip(null,"Unit "+unitOf(c.page)+" · up to p. "+c.page); }
     chip(null,LV[c.lvl].name); return w; }
   function lobby(box){ const w=el("div","mplobby"), P=F.players.filter(p=>!p.bot);
-    const sc=el("div","mpscene"); sc.style.backgroundImage="url(img/"+mapNow()+"_scene.webp)";
-    for(let k=0;k<MAXP;k++){ const p=P[k], s=el("div","mpr"+(p?"":" free")+(p&&p.id===F.id?" me":""));
-      if(p){ const i=el("img"); i.src=C.bust(p.char); i.alt=""; s.append(i,el("span","tag",p.name+(p.id===F.id?" (you)":""))); }
-      else { s.append(el("i",null,"?"),el("span","tag",k===2&&P.length===2?"Computer":"Free")); }
-      sc.append(s); }
+    const sc=el("div","mpscene"); sc.style.backgroundImage="url(img/"+(F.cfg?MAPIMG[F.cfg.map||"classic"]||"pp":mapNow())+"_scene.webp)";
+    const cpu=!!(F.cfg&&F.cfg.cpu) && P.length<MAXP; let plus=false;
+    for(let k=0;k<MAXP;k++){ const p=P[k];
+      if(p){ const s=el("div","mpr"+(p.id===F.id?" me":"")); const i=el("img"); i.src=C.bust(p.char); i.alt=""; s.append(i,el("span","tag",p.name+(p.id===F.id?" (you)":""))); sc.append(s); continue; }
+      if(cpu && k===P.length){ const c=botChar(P), s=F.host?btn("mpr cpu"):el("div","mpr cpu"); const i=el("img"); i.src=C.bust(c); i.alt=""; s.append(i,el("span","tag","Computer"));
+        if(F.host){ s.append(el("b","mpx","×")); s.setAttribute("aria-label","Remove the computer runner"); s.onclick=()=>{ F.cfg.cpu=false; try{ sfx.tap(); }catch(e){} lobbyAll(); render(); }; }
+        sc.append(s); continue; }
+      if(F.host && !cpu && !plus){ plus=true; const s=btn("mpr free add"); s.append(el("i",null,"+"),el("span","tag","Add CPU")); s.setAttribute("aria-label","Add a computer runner");
+        s.onclick=()=>{ F.cfg.cpu=true; try{ sfx.tap(); }catch(e){} lobbyAll(); render(); }; sc.append(s); continue; }
+      const s=el("div","mpr free"); s.append(el("i",null,"?"),el("span","tag","Free")); sc.append(s); }
     const ch=btn("mpchange",null,changeRacer); ch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>My racer</span>'; ch.setAttribute("aria-label","Change my racer"); sc.append(ch);
     w.append(sc);
     const info=el("div","mpinfo");
