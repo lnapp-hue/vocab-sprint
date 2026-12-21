@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Vocab Sprint">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#3478d6">
-<link rel="stylesheet" href="game.css?v=5b8ad8ad55">
+<link rel="stylesheet" href="game.css?v=c70beda710">
 </head>
 <body>
 <div id="worldbg" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
 <feFlood flood-color="#ffffff"/><feComposite in2="a2" operator="in" result="pap"/>
 <feGaussianBlur in="a2" stdDeviation="2.2"/><feOffset dy="3" result="b"/><feFlood flood-color="#3a2a10" flood-opacity=".3"/><feComposite in2="b" operator="in" result="sh"/>
 <feMerge><feMergeNode in="sh"/><feMergeNode in="pap"/><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="unimane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4b4b"/><stop offset=".22" stop-color="#ff9f1c"/><stop offset=".42" stop-color="#ffd23f"/><stop offset=".62" stop-color="#3dbb5e"/><stop offset=".82" stop-color="#2f9bf6"/><stop offset="1" stop-color="#9b5cf6"/></linearGradient>
+
 <filter id="pgold" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
 <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="gr"/><feComponentTransfer in="gr" result="gd"><feFuncR type="table" tableValues=".34 .78 .98 1 1"/><feFuncG type="table" tableValues=".2 .5 .76 .9 .98"/><feFuncB type="table" tableValues=".02 .08 .22 .45 .78"/></feComponentTransfer>
 <feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="a1"/><feMorphology in="SourceAlpha" operator="dilate" radius="4.4" result="a2"/>
@@ -137,7 +137,7 @@
 
 <section id="shop" class="hidden">
   <div class="setbar"><button class="iconbtn" id="shback" aria-label="Back">←</button><div class="settitle"><b>Shop</b></div><button class="coinpill" type="button" aria-label="Coins – open the shop"><span aria-hidden="true">🪙</span><b>0</b></button></div>
-  <div class="shoptabs" id="shoptabs" role="tablist"><button type="button" role="tab" data-tab="ride">🛹 Rides</button><button type="button" role="tab" data-tab="hat">🎩 Outfits</button><button type="button" role="tab" data-tab="trail">✨ Trails</button><button type="button" role="tab" data-tab="track">🏞️ Tracks</button><button type="button" role="tab" data-tab="char">🐾 Characters</button></div>
+  <div class="shoptabs" id="shoptabs" role="tablist"><button type="button" role="tab" data-tab="ride">🛹 Rides</button><button type="button" role="tab" data-tab="hat">🎩 Outfits</button><button type="button" role="tab" data-tab="track">🏞️ Tracks</button><button type="button" role="tab" data-tab="char">🐾 Characters</button></div>
   <p class="hint" id="shopnote"></p>
   <div class="shopgrid" id="shopgrid"></div>
 </section>
@@ -188,6 +188,6 @@
 </main>
 <div class="sheet" id="sheet" aria-live="polite"><div class="sh-in"><div class="sh-ic" id="shic" aria-hidden="true"></div><div class="sh-tx"><b id="sht"></b><span id="msg"></span></div></div></div>
 <div class="modal hidden" id="quitm" role="dialog" aria-modal="true" aria-labelledby="qt"><div class="mbox"><b id="qt">Quit the race?</b><p>Your points from this race will be lost.</p><button class="primary" id="keep">Keep racing</button><button class="ghost" id="doquit">Quit</button></div></div>
-<script src="game.js?v=561975cb6b"></script>
+<script src="game.js?v=12909324e3"></script>
 </body>
 </html>

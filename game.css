@@ -2,8 +2,7 @@
 
 @keyframes glow{to{opacity:.55}}
 @keyframes sec{from{opacity:0;transform:translateY(14px)}}
-@keyframes shine{to{transform:translateX(120%)}}
-.s-sun{fill:var(--sunfill)}.s-halo{fill:var(--sunfill);opacity:.3}.s-cloud{fill:#fff;opacity:var(--cloud)}.s-stand{fill:var(--stand)}.s-roof{fill:var(--roof)}.s-pole{fill:var(--pole)}.s-lamp{fill:#fff7cf}.s-glow{fill:#fff3b0;opacity:var(--glow)}.s-grass{fill:var(--grass)}.s-track{fill:var(--track)}.s-lane{fill:#fff;opacity:.85}.s-shadow{fill:#000;opacity:.18}.s-dust{fill:#fff;opacity:.7}
+@keyframes shine{to{transform:translateX(120%)}}.s-track{fill:var(--track)}.s-lane{fill:#fff;opacity:.85}.s-shadow{fill:#000;opacity:.18}.s-dust{fill:#fff;opacity:.7}
 .shelf .medal{margin:0 auto 6px}
 .medal{--c1:#f2b07a;--c2:#a0521d;width:130px;height:130px;border-radius:50%;margin:0 auto;position:relative;background:radial-gradient(circle at 30% 25%,var(--c1),var(--c2));box-shadow:inset 0 0 0 7px rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.25),0 10px 24px rgba(0,0,0,.25);display:grid;place-items:center;font-size:3.4rem;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);overflow:hidden}
 .medal::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.7) 50%,transparent 58%);transform:translateX(-120%);animation:shine 2.8s 1s infinite}
@@ -14,7 +13,6 @@
 @keyframes medalIn{from{transform:scale(0) rotate(-200deg);opacity:0}}
 @keyframes bump{40%{transform:scale(1.25)}}
 @keyframes hb{20%{transform:scale(1.5)}60%{transform:scale(.6) rotate(-20deg)}}
-@keyframes flick{to{transform:scale(1.12) rotate(5deg)}}
 @keyframes pulse{to{filter:brightness(1.3)}}
 @keyframes enter{from{opacity:0;transform:translateX(40px) rotate(2deg)}}
 @keyframes fok{30%{transform:scale(1.04);border-color:var(--ok)}}
@@ -393,8 +391,6 @@ body.racing main{padding-bottom:180px}
 .sh-tx b{display:block;font:900 1.35rem/1.2 Nunito,sans-serif;color:var(--ok)}
 .sh-tx span{display:block;font-weight:800;font-size:1rem;color:var(--ok)}
 .sheet.bad .sh-tx b,.sheet.bad .sh-tx span{color:var(--bad)}
-.sheet #shbtn{grid-column:1/-1}
-.sheet.bad #shbtn{background:var(--bad);border-color:var(--badd)}
 .sheet{cursor:pointer}
 /* quit dialog */
 .modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end;justify-items:center}
@@ -409,7 +405,7 @@ body.racing main{padding-bottom:180px}
 .brk button{margin-top:14px}
 .cd{text-align:center;padding:24px 8px}
 .cd b{display:block;font:900 clamp(2rem,9vw,2.7rem)/1.1 Nunito,sans-serif;color:var(--green);text-shadow:none}
-.cd b.pop{animation:cdpop .5s cubic-bezier(.3,1.6,.5,1)}
+.cd b.pop{animation:cdpop .35s cubic-bezier(.3,1.6,.5,1)}
 .cd p{margin-top:12px;font-weight:800}
 /* toast */
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:35;transform:translate(-50%,-16px);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility .2s;background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:8px 18px;font-weight:900;white-space:nowrap;box-shadow:0 8px 20px var(--shadow)}
@@ -559,7 +555,6 @@ html.paper .tk-name{border:2.5px solid var(--inkl);box-shadow:0 0 0 2.5px #fff,0
 html.paper .hurdle svg{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 html.paper .pickc svg{border:3px solid #fff;box-shadow:0 0 0 2px var(--inkl);border-radius:12px}
 html.paper .runtag{border:2.5px solid var(--inkl);box-shadow:0 0 0 2.5px #fff;rotate:-1.5deg}
-html.paper .scene .s-stand,html.paper .scene .s-grass,html.paper .scene .s-roof{filter:url(#pshade)}
 /* headings like little paper labels */
 html.paper h1{text-shadow:0 3px 0 #fff,0 4px 0 rgba(0,0,0,.12)}
 html.paper .tag{display:inline-block;background-color:var(--card);background-image:var(--grain);border:2px solid currentColor;border-radius:8px;padding:1px 8px;rotate:-1deg}
@@ -676,13 +671,10 @@ html.paper .ride{filter:url(#pfx)}
 .ride .f0{animation:fc0 calc(var(--spd,.3s) * 1.6) step-end infinite}.ride .f1{animation:fc1 calc(var(--spd,.3s) * 1.6) step-end infinite}
 .ride .wheel{transform-box:fill-box;transform-origin:center;animation:spin calc(var(--spd,.3s) * 2) linear infinite}
 .ride .bob{animation:rbob calc(var(--spd,.3s) * 3) ease-in-out infinite}
-.ride .bob2{transform-box:fill-box;transform-origin:50% 100%;animation:rsquish calc(var(--spd,.3s) * 4) ease-in-out infinite}
 .ride .wob{transform-box:view-box;transform-origin:60px 96px;animation:rwob 1.3s ease-in-out infinite}
-.ride .rtrail{animation:rtrail .6s ease-in-out infinite alternate}
 @keyframes rbob{50%{transform:translateY(-5px)}}
 @keyframes rsquish{50%{transform:scaleX(1.05) scaleY(.95)}}
 @keyframes rwob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-@keyframes rtrail{to{opacity:.45;transform:translateX(-6px)}}
 .trk.ready .ride *,.trk.rest .ride *,.still .ride *,.ride.still *,.scene .ride *{animation-play-state:paused}
 .trk.trip .ride .e-n{display:none}.trk.trip .ride .e-d{display:inline}
 .trk.sprint .ride .e-n,.trk.cheer .ride .e-n,.trk.jump .ride .e-n{display:none}.trk.sprint .ride .e-h,.trk.cheer .ride .e-h,.trk.jump .ride .e-h{display:inline}
@@ -703,16 +695,7 @@ html.paper .prange input{background-image:var(--grain)}
 html.paper body.gold svg.fox,html.paper body.gold svg.ride,html.paper body.gold #buddy,html.paper body.gold #vsfox,html.paper body.gold .chars button[aria-checked="true"] svg,html.paper .sitem svg.goldpv{filter:url(#pgold)}
 .shsec{grid-column:1/-1;margin:10px 0 0;font-size:1rem;color:var(--muted)}
 .shoptabs{grid-template-columns:repeat(3,1fr)}
-/* ---- trails ---- */
-.trp{position:absolute;z-index:2;pointer-events:none;font-style:normal;line-height:1;color:var(--c);font-size:19px;text-shadow:0 0 1px #2b2233,0 1px 0 rgba(0,0,0,.25);animation:trp .95s ease-out forwards}
-.trp.leaf{width:11px;height:11px;background:var(--c);border-radius:0 100% 0 100%}
-.trp.bub{width:10px;height:10px;border:2px solid var(--c);border-radius:50%}
-.trp.conf{width:5px;height:8px;background:var(--c)}
-.trp.dot{width:13px;height:13px;background:var(--c);border-radius:50%}
-.trp.fire{width:15px;height:15px;background:radial-gradient(circle,#fff6a0 0 25%,var(--c) 60%);border-radius:50%;filter:blur(.4px)}
-@keyframes trp{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}100%{opacity:0;transform:translate(-46px,var(--dy)) scale(1.15) rotate(var(--r))}}
 .sitem svg.tkpv{border-radius:12px;height:96px;filter:none;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 5px #2b2233}
-.sitem svg.trpv{filter:none}
 /* ---- track designs: papercraft palettes ---- */
 html.paper.sk.sk-autumn{--psky1:#ffcf9a;--psky2:#fff0d8;--ph1:#c4683a;--ph1l:#e08a55;--ph2:#e2a046;--ph2l:#f3c06e;--ppine:#7a3e22;--ppine2:#a2552c;--pbush:#d9792f;--pbushl:#f0a050;--pdot:#ffd27a;--pgrass:#b8a245;--pgrassd:#8f7c2e;--pleaf:#e0702f;--pleafl:#f2a03c;--pcloud:#fff}
 html.paper.sk.sk-winter{--psky1:#c6e2f5;--psky2:#f2f9ff;--ph1:#b5cfe0;--ph1l:#e6f2fb;--ph2:#d6e6f1;--ph2l:#fff;--ppine:#4f7f8f;--ppine2:#6a98a8;--pbush:#e9f2f8;--pbushl:#fff;--pdot:#c9dbe8;--pgrass:#f4f8fb;--pgrassd:#c9d9e5;--pleaf:#dfeaf2;--pleafl:#fff;--pcloud:#fff}
@@ -814,17 +797,10 @@ html.paper[data-theme="dark"] main{box-shadow:0 0 0 4px rgba(255,255,255,.16),0 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,.conf,.runner .stars,.m2 .spk{display:none}.munlock.on{opacity:1}.fox .fr,.rh .fr,.opp .fr{opacity:0}.fox .fr[style*="--k:0"],.rh .fr[style*="--k:0"],.opp .fr[style*="--k:0"],.fox .ft0{opacity:1}}
 
 /* Rive paper track (running race). The canvas draws the scenery and the runners; the DOM keeps the
-   positions, labels, hurdle, trails and effects, so the game logic is unchanged. */
+   positions, labels, hurdle and effects, so the game logic is unchanged. */
 .rvc{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
 body.rv:not(.th-horse) .trk>.tk-crowd,body.rv:not(.th-horse) .trk>.tk-grass,body.rv:not(.th-horse) .trk>.tk-track,body.rv:not(.th-horse) .trk>.tk-boards,body.rv:not(.th-horse) .trk>.tk-wave,body.rv:not(.th-horse) .trk>.tk-start,body.rv:not(.th-horse) .trk>.tk-fin,body.rv:not(.th-horse) .trk .hare .opp,body.rv.rvme:not(.th-horse) .trk .runner .fxw{visibility:hidden}
 body.th-horse .rvc,body:not(.rv) .rvc{display:none}
-/* paper trails: every bit gets a white paper rim and a soft drop shadow */
-.trp{text-shadow:1.6px 0 #fff,-1.6px 0 #fff,0 1.6px #fff,0 -1.6px #fff,1.2px 1.2px #fff,-1.2px -1.2px #fff,1.2px -1.2px #fff,-1.2px 1.2px #fff,0 3px 3px rgba(0,0,0,.25);-webkit-text-stroke:.6px #3a2e39;font-size:21px}
-.trp.leaf,.trp.conf,.trp.dot,.trp.fire{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(58,46,57,.55),0 3px 4px rgba(0,0,0,.2)}
-.trp.fire{filter:none;background:radial-gradient(circle,#fff6a0 0 30%,var(--c) 62%)}
-.trp.bub{box-shadow:0 0 0 2px #fff,0 2px 3px rgba(0,0,0,.18);background:rgba(255,255,255,.35)}
-.trpv text{stroke:#fff;stroke-width:2.8px;stroke-opacity:1;paint-order:stroke}
-.trpv path,.trpv rect,.trpv circle:not([fill="none"]){stroke:#fff;stroke-width:1.6px}
 svg image{image-rendering:auto}
 .vs svg,.chars button svg,.sitem svg,#buddy{overflow:hidden}
 
@@ -1178,7 +1154,6 @@ body.racing .opts button{font-size:.98rem;line-height:1.2}
 html.paper body.racing main{min-height:min(calc(100vh - 40px),640px)}
 @media (max-height:720px){html.paper body.racing main{min-height:min(calc(100vh - 30px),590px)}}
 body.racing .burn i{--fh:30%} body.racing.burn2 .burn i{--fh:38%} body.racing.burn3 .burn i{--fh:47%}
-.trp.ptr{z-index:6!important;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,40,15,.25));text-shadow:none}
 /* round 17: paper rides */
 .prideimg{display:none}
 body.rv.pp.pride .trk #runner .prideimg{display:block;position:absolute;left:50%;bottom:-3%;height:96%;width:auto;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;z-index:3;pointer-events:none;animation:kbob .34s ease-in-out infinite alternate}
@@ -1270,7 +1245,7 @@ html.paper .tproc p{background-image:var(--grain)}
 .focusbtn{font-size:1.05rem}
 .focusbtn.on{background:#1cb0f6!important;border-color:#1899d6!important;filter:none}
 body.focus *,body.focus *::before,body.focus *::after{animation:none!important;transition:none!important}
-body.focus .burn,body.focus .fx,body.focus .conf,body.focus .runner .stars,body.focus .m2 .spk,body.focus .trl,body.focus [class*="trail"] img{display:none!important}
+body.focus .burn,body.focus .fx,body.focus .conf,body.focus .runner .stars,body.focus .m2 .spk{display:none!important}
 body.focus.onfire .trk,body.focus .trk{filter:none!important}
 body.focus .munlock.on{opacity:1}
 body.focus .fox .fr,body.focus .rh .fr,body.focus .opp .fr{opacity:0}
@@ -1310,11 +1285,9 @@ img.eci{width:1.05em;height:1.05em;vertical-align:-.16em;margin:0 .12em;object-f
 /* vocab test: the page range on one line */
 .prange{flex-wrap:nowrap;gap:8px}
 .prange input{width:104px}
-.prange span{padding:0 2px}
-
-/* ==== css/11-v03-states-touch-shop.css ==== */
+.prange span{padding:0 2px}/* ==== css/11-v03-states-touch-shop.css ==== */
 /* ===== v0.3 step 2: one rule for states, readable green, bigger touch targets ===== */
-.sheet.bad #shbtn{background:#c81e1e;border-color:#9e1616;color:#fff}
+
 /* disabled: grey paper, no green edge */
 button.primary:disabled,html.paper button.primary:disabled{background:#e2d6c2!important;background-image:none!important;border-color:#e2d6c2!important;color:#6e6356!important;box-shadow:none!important;opacity:.85}
 /* selected race card = blue frame + one strip of blue tape, like every other choice */
@@ -1902,9 +1875,8 @@ body.focus .urun .ub{opacity:0!important}body.focus .urun::after{display:none}
 body .hpop:not([hidden]){animation:trDim .2s ease-out both!important}
 body .hpop:not([hidden]) .hpbox{animation:trDrop .3s cubic-bezier(.2,.7,.2,1) both!important}
 body.focus .hpop:not([hidden]) .hpbox{animation:trFade .22s ease-out both!important}
-.hpbody>.inpop summary::after,.hpbody>.inpop summary::before{content:none!important}
-/* round "?" help button next to a heading, and the vocab test help */
-h2.withq{display:flex;align-items:center;gap:10px}
+.hpbody>.inpop summary::after,.hpbody>.inpop summary::before{content:none!important}/* round "?" help button next to a heading, and the vocab test help */
+
 .qhelp{flex:none;width:34px;height:34px;min-height:0;padding:0;display:grid!important;place-items:center;border-radius:50%!important;border:2.5px solid var(--inkl,#2b2233)!important;background:#fffdf6;color:#2862e0;font:900 18px/1 Nunito,sans-serif;box-shadow:0 3px 0 rgba(43,34,51,.2)}
 .qhelp::before,.qhelp::after{content:none!important}
 #hp-testhelp h4{margin:12px 0 6px;font:900 1rem Nunito,sans-serif}
@@ -2694,3 +2666,475 @@ body.rv.pp.pride.pr-broom:not(.pbroom) .trk #runner .prideimg{height:100%}
 #runner svg.rout{pointer-events:none;overflow:visible}
 .horsewrap svg.rout{position:absolute;left:0;top:0;height:100%;width:auto}
 #runner svg.rout .acc{animation:none}
+
+/* ==== css/59-touch-ios.css ==== */
+/* ===== touch on iPad: no grey flash, no "Save image" menu and no text selection on buttons and pictures (v0.10.23) ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,[role="tab"],[role="radio"],[role="switch"],.sitem,.pickc,.ppc-i,.rc,img,svg,canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img{-webkit-user-drag:none}
+/* the press shows at once (js 85): buttons sink in like :active, which Safari does not always show on touch */
+button.tr-press:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+
+/* ==== css/56-tab-bar.css ==== */
+/* iteration 13: bar at the bottom of the main pages (js/102). A paper strip like the page card; the chosen tab is a
+   green-rimmed paper chip. The card leaves room for it, so nothing sits underneath. */
+#tabbar{display:none}
+body.tabs #tabbar{display:flex;position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:6px;padding:6px;border-radius:24px;background:#fffaf0;background-image:var(--grain);box-shadow:0 0 0 4px rgba(255,255,255,.92),0 7px 0 4px rgba(60,40,10,.07),0 14px 32px rgba(60,40,10,.2)}
+#tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:104px;min-height:60px;padding:6px 14px 5px;margin:0;border:2px solid transparent;border-radius:18px;background:transparent;box-shadow:none;font:900 .86rem/1.1 Nunito,sans-serif;color:#6b5a45;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s,transform .12s}
+#tabbar button img,#tabbar button svg{width:32px;height:32px;object-fit:contain;flex:none}
+#tabbar button:active{transform:scale(.95)}
+#tabbar button[aria-current="page"]{background:#eaf7dc;border-color:#3f8f12;color:#2f6f0e}
+#tabbar button:focus-visible{outline:3px solid #2862e0;outline-offset:2px}
+#tabbar .tbadge{position:absolute;top:2px;right:14px;min-width:26px;padding:1px 6px;border-radius:999px;background:#ffd34d;border:2px solid #fff;font:900 .68rem/1.3 Nunito,sans-serif;color:#6b4300;font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+html.paper body.tabs main{margin-bottom:calc(98px + env(safe-area-inset-bottom,0px));min-height:calc(100vh - 118px - env(safe-area-inset-bottom,0px))}
+/* home: the strip of tiles moved to Practice; three race kinds side by side */
+#pick .hstrip.emptied{display:none}
+#topics.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* Practice page */
+#prac .prhead h1{flex:1}
+#prac .prsub{margin:2px 0 20px;font:800 1rem/1.4 Nunito,sans-serif;color:#6e6356}
+#prac .prgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px;margin-top:0}
+#prac .prgrid > button{min-height:150px;padding:16px 20px;gap:16px;font-size:1.15rem;border-radius:20px}
+#prac .prgrid > button img{width:60px;height:60px}
+#prac .prgrid > button b,#prac .prgrid > button .l1{font:900 1.2rem/1.2 Nunito,sans-serif;color:#2b2233}
+#prac .prgrid > button small{display:block;font-size:.92rem;margin-top:4px}
+#prac .prgrid > button > span{display:block;text-align:left}
+#prac .prgrid .dcoin{transform:scale(.8);transform-origin:left center}
+#prac .prhead{margin-bottom:6px}
+@media (max-width:640px){
+  body.tabs #tabbar{left:7px;right:7px;transform:none;justify-content:space-between;bottom:calc(7px + env(safe-area-inset-bottom,0px));border-radius:20px}
+  #tabbar button{min-width:0;flex:1;padding:6px 4px 5px}
+  html.paper body.tabs main{margin-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+  #prac .prgrid{grid-template-columns:1fr!important}
+  #prac .prgrid > button{min-height:88px}
+}
+@media (prefers-reduced-motion:reduce){#tabbar button{transition:none}}
+
+/* ==== css/61-ui-points-5-8.css ==== */
+
+/* UI point 6: result page – medal rays no longer reach into the podium; quest card under the numbers (js/105) */
+#end .endhead .rays{scale:.62}
+#end .endhead .ring{scale:.78}
+#end .endq{margin-top:16px;padding:14px 16px 12px;background:#fffdf6;border-radius:6px;box-shadow:0 5px 12px -4px rgba(60,40,15,.35);rotate:.4deg;text-align:left}
+#end .endq h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:1rem;color:#3b2a1a}
+#end .endq h3 img{width:28px;height:28px;object-fit:contain}
+#end .endq .eq{display:grid;grid-template-columns:minmax(0,1fr) 90px 74px;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed #e3d6bf;font-size:.92rem;color:#4a3b2a}
+#end .endq .eq i{display:block;height:8px;border-radius:5px;background:#efe5d2;overflow:hidden}
+#end .endq .eq i b{display:block;height:100%;background:#f3b52a;border-radius:5px}
+#end .endq .eq.done i b{background:#4fa318}
+#end .endq .eqn{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#7a6a55}
+#end .endq .eq.up .eqn{color:#3f8f12}
+#end .endq .eq.now{background:#eaf7dc;margin:0 -8px;padding:6px 8px;border-radius:8px;border-top-color:transparent}
+#end .endq .eq.now .eqn{color:#2f7a0a}
+#end .endq .eq.done:not(.now) .eqt{color:#9a8a76;text-decoration:line-through}
+
+/* UI point 7: a wrong answer moves less – no shaking page and no red flash; the runner still stumbles,
+   the answer turns red and the right one green */
+body.hit main{animation:none!important}
+body.hit .hitfx{animation:none!important;opacity:0!important}
+.word.fbad .bubble{animation:none!important}
+
+/* UI point 8: vocab test page – the page boxes look like boxes to type in, and the note on the left is narrower */
+#tset .prange input{background:#fff!important;border:2px solid #b9a78d!important;color:#2b2233!important;opacity:1!important}
+#tset .prange input::placeholder{color:#a3927b;opacity:1}
+#tset .prange input:focus{border-color:#3f8f12!important;outline:none;box-shadow:0 0 0 3px rgba(79,163,24,.25)}
+@media (min-width:900px){ #tset .tcols{grid-template-columns:minmax(0,7fr) minmax(0,13fr)!important} }
+
+/* ==== css/60-quests-dots.css ==== */
+/* UI point 9: quest pop-up – bigger text, no stray open/close arrow (the pop-up cannot fold) */
+#hp-quest .qsum::after{content:none!important}
+#hp-quest summary{pointer-events:none;list-style:none}
+#hp-quest summary::-webkit-details-marker{display:none}
+#hp-quest .qt b{font-size:1.02rem;line-height:1.3}
+#hp-quest .qr{font-size:.95rem}
+#hp-quest .hpbody > p,#hp-quest .qnote,#hp-quest .qfoot{font-size:.95rem}
+#hp-quest .qrow.done .qr{color:#2f7a0a;font-weight:900}
+
+/* UI point 10: bigger carousel dots on a light pill, so they read as "more pictures" */
+#pick .rc-dots{left:50%;right:auto;transform:translateX(-50%);padding:5px 8px;border-radius:999px;background:rgba(255,250,238,.85);gap:7px!important}
+#pick .rc-dots i{width:10px!important;height:10px!important;border-radius:999px;border:0!important;background:#bfae95!important;transition:width .25s,background .25s}
+#pick .rc-dots i.on{width:26px!important;transform:none!important;background:#3b2a1a!important}
+@media (prefers-reduced-motion:reduce){#pick .rc-dots i{transition:none}}
+
+/* ==== css/62-locker.css ==== */
+/* iteration 18: the "Me" page (js/107) – the runner on a paper card on the left, what you own on the right */
+#locker .lkcols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px;align-items:start;margin-top:8px}
+#locker .lkprev{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;padding:18px 16px 16px;background:#fffdf6;border-radius:6px;box-shadow:0 6px 14px -5px rgba(60,40,15,.4);rotate:-.6deg;text-align:center}
+#locker .lkprev::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(240,226,190,.85);rotate:2deg}
+#locker .lkfig{width:100%;max-width:300px;aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:center;border-radius:50% 50% 8px 8px;background:radial-gradient(circle at 50% 70%,#f3ead6 0 58%,transparent 59%)}
+#locker .lkfig svg{width:100%;height:100%;overflow:visible}
+#locker .lkname{margin-top:10px;font-size:1.3rem;color:#3b2a1a}
+#locker .lkwear{margin:4px 0 0;font-size:.95rem;color:#6b5a45;min-height:1.3em}
+#locker .lktabs{margin-bottom:8px}
+#locker .lknote{margin:4px 0 10px}
+#locker .lkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+#locker .lkgrid .shsec{grid-column:1/-1;margin:8px 0 0;font-size:1rem;color:#3b2a1a}
+#locker .lkitem{cursor:pointer;font:inherit;color:inherit;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:12px 10px}
+#locker .lkitem svg{width:100%;max-height:96px}
+#locker .lkitem b{font-size:.98rem}
+#locker .lkstate{font-size:.85rem;font-weight:800;color:#7a6a55;padding:4px 12px;border-radius:999px;background:#f3ead6}
+#locker .lkitem.on{outline:3px solid #3f8f12;outline-offset:-3px;background:#eaf7dc}
+#locker .lkitem.on .lkstate{background:#4fa318;color:#fff}
+#locker .lknone{font-size:2.6rem;font-weight:900;color:#c9b99f;line-height:96px}
+#locker .lkmore{cursor:pointer;font:inherit;color:#3b2a1a;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px dashed #c9b99f;background:transparent;box-shadow:none}
+#locker .lkmore img{width:44px;height:44px;object-fit:contain}
+/* the Me tab shows your own character's head */
+#tabbar .tbme{display:block;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#f3ead6}
+#tabbar .tbme svg{width:100%;height:100%}
+/* the shop: what you own is a quiet "Yours" tag that leads to Me */
+.sitem button.use.own{background:#eaf7dc;color:#2f7a0a;border-color:#9cc97a}
+@media (max-width:760px){ #locker .lkcols{grid-template-columns:1fr} #locker .lkprev{position:static} #locker .lkfig{max-width:200px} #locker .lkgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+#locker .lktabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px}
+#locker .lktabs button{min-width:0;padding-left:6px;padding-right:6px}
+@media (max-width:760px){ #locker .lktabs{grid-template-columns:repeat(3,minmax(0,1fr))!important} }
+
+/* ==== css/63-iteration-18.css ==== */
+/* page changes: the sign "Choose your race" and Continue travel with the race picture on their own layers above it,
+   so they no longer vanish under the picture and pop up at the end */
+html.vt #pick .rc-title{view-transition-name:vtttl}
+html.vt #pick #contgo:not([hidden]){view-transition-name:vtcont}
+::view-transition-group(vtttl),::view-transition-group(vtcont){z-index:3}
+/* a change with the bottom bar: everything slides as one page, nothing flies over other things */
+html.vt-tab #pick .rcwrap .ttlpic,html.vt-tab #start .scene,html.vt-tab #pick .rc-title,html.vt-tab #pick #contgo{view-transition-name:none!important}
+/* the bar does the shopping now: the coin pill only shows the coins */
+.coinpill .shoplab{display:none!important}
+.coinpill{pointer-events:none;cursor:default}
+/* Me page: the chosen track behind the runner, the ride with its outfit, tab labels that fit */
+#locker .lkfig{position:relative;overflow:hidden;border-radius:10px;background:#e9dcc2;aspect-ratio:4/3;max-width:none;align-items:flex-end;padding-bottom:6%;box-sizing:border-box}
+#locker .lkfig .lkbg{position:absolute;inset:0}
+#locker .lkfig .lkbg svg{width:100%;height:100%;display:block}
+#locker .lkfig > svg{position:relative;width:88%;height:88%}
+#locker .lktabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#locker .lktabs button{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){ #locker .lktabs{grid-template-columns:repeat(2,minmax(0,1fr))!important} }
+
+/* ==== css/64-bar-on-top.css ==== */
+/* iteration 19: during a page change the pages are drawn on layers above the document; the bottom bar gets its own
+   layer on top of all of them, so nothing slides in front of it. It does not move: old and new bar are the same. */
+html.vt body.tabs #tabbar{view-transition-name:vtbar}
+::view-transition-group(vtbar){z-index:50;animation:none}
+::view-transition-old(vtbar){animation:none;opacity:0}
+::view-transition-new(vtbar){animation:none}
+
+/* ==== css/65-race-page.css ==== */
+/* iteration 19/20: the Race page after the move to the bottom bar. The race picture grows into the free height
+   (down to just above the bar). The three practice kinds stay simple: a big picture and the name, nothing else. */
+@media (min-width:700px){
+  body.tabs #pick .hcols .ttlpic img{height:clamp(200px,calc(100dvh - 496px),560px)!important;object-position:50% 40%!important}
+  body.tabs #pick .pickh{margin-top:18px}
+  html.paper body.tabs #topics.tact button[data-p]{min-height:128px!important;gap:8px}
+  html.paper body.tabs #topics.tact button[data-p] > span:first-child img,html.paper body.tabs #topics.tact button[data-p] > span:first-child .ei{width:76px!important;height:76px!important}
+  html.paper body.tabs #topics.tact button[data-p] b{font-size:1.15rem!important}
+}
+html.paper body.tabs #topics.tact button[data-p] small{display:none!important}
+html.paper body.tabs #topics.tact button[data-p] > span:first-child img,html.paper body.tabs #topics.tact button[data-p] > span:first-child .ei{width:60px;height:60px}
+@media (max-width:699px){ body.tabs #pick .hcols .ttlpic img{height:clamp(150px,calc(100dvh - 470px),300px)!important;object-position:68% 40%!important} }
+
+/* ==== css/66-calm-pages.css ==== */
+/* iteration 21: as little text as possible; the Start / Play again footer always just above the bottom bar */
+body.tabs #start>.foot,body.tabs #end>.foot{position:sticky!important;bottom:var(--tbh,88px);margin-bottom:0}
+body.tabs #start #back,#start .bestline,#start #pageinfo small,#start .pagebox .wlbtn,body.tabs #start .foot .footrow{display:none!important}
+#end #sum,#end #again2{display:none!important}
+#prac .prsub,#prac .prcard small,body.tabs #shopnote{display:none!important}
+.v3dlg.learntinfo .card{max-height:calc(100dvh - 40px);overflow:auto}
+.v3dlg.learntinfo details.howto{margin:10px 0 14px;text-align:left}
+#prac .wlcard .wlic{display:flex;justify-content:center}
+#prac .wlcard .wlic svg{width:46px;height:46px;color:#3d6fd0}
+@media (min-width:700px){ #prac .prgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important} }
+/* a low window (laptop with a browser bar, the artifact frame): a flatter picture so the setup fits */
+@media (min-width:700px) and (max-height:780px){ #start .scene{aspect-ratio:auto!important;height:clamp(120px,calc(100dvh - 560px),220px)!important} }
+#end #miss.none{display:none!important}
+
+/* ==== css/67-level-medals.css ==== */
+#levels button{position:relative}
+#levels button .lvmedal{position:absolute;top:6px;right:6px;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));pointer-events:none}
+@media (max-width:699px){ #levels button .lvmedal{width:26px;height:26px;top:4px;right:4px} }
+
+/* ==== css/68-me-polaroid.css ==== */
+/* iteration 23: the runner on Me as a Polaroid photo: white frame with a wide bottom, a slight tilt, a strip of tape,
+   name and outfit written by hand underneath (Noteworthy ships with iPadOS and macOS; other systems fall back) */
+#locker .lkprev{position:relative;background:#fffef9!important;border:0!important;border-radius:3px!important;padding:16px 16px 14px!important;
+  box-shadow:0 14px 28px rgba(70,45,20,.22),0 3px 6px rgba(70,45,20,.14)!important;rotate:-2.2deg;transition:rotate .3s}
+#locker .lkprev::before{content:"";position:absolute;top:-13px;left:50%;width:96px;height:26px;translate:-50% 0;rotate:3deg;
+  background:rgba(236,224,190,.78);box-shadow:0 1px 2px rgba(0,0,0,.08);clip-path:polygon(3% 0,97% 4%,100% 100%,0 96%)}
+#locker .lkfig{border-radius:1px!important;aspect-ratio:1/1!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 0 24px rgba(0,0,0,.10)}
+#locker .lkname,#locker .lkwear{font-family:Noteworthy,"Bradley Hand","Segoe Print","Comic Sans MS",cursive!important;color:#2f3a86!important;text-align:center;letter-spacing:0}
+#locker .lkname{font-weight:700!important;font-size:1.75rem!important;line-height:1.1;margin:14px 0 2px!important}
+#locker .lkwear{font-weight:400!important;font-size:1.05rem!important;line-height:1.3;opacity:.9}
+@media (max-width:760px){ #locker .lkprev{rotate:-1.5deg} #locker .lkname{font-size:1.5rem!important} }
+@media (max-width:760px){ #locker .lkprev{width:min(270px,78vw);margin:6px auto 14px!important;box-sizing:border-box} }
+
+/* ==== css/69-ceremony.css ==== */
+/* iteration 25: result page step by step (js/111). A step waits hidden, its inner animations held, until it gets .cer-in */
+#end.cer .tiles .tile:not(.cer-in),#end.cer .endhead:not(.cer-in),#end.cer #next:not(.cer-in),#end.cer #coinsgot:not(.cer-in),
+#end.cer .endq:not(.cer-in),#end.cer #miss:not(.cer-in),#end.cer #practm:not(.cer-in),#end.cer>.foot:not(.cer-in){opacity:0;translate:0 14px;pointer-events:none}
+#end.cer .endhead:not(.cer-in) *,#end.cer #coinsgot:not(.cer-in) *,#end.cer #coinsgot:not(.cer-in),#end.cer #next:not(.cer-in) *{animation:none!important}
+#end .tiles .tile.cer-in,#end .endhead.cer-in,#end #next.cer-in,#end #coinsgot.cer-in,#end .endq.cer-in,#end #miss.cer-in,#end #practm.cer-in,#end>.foot.cer-in{
+  opacity:1;translate:0 0;transition:opacity .3s ease-out,translate .45s cubic-bezier(.2,1.5,.4,1)}
+#end .tiles .tile.cer-in{animation:cerpop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cerpop{0%{scale:.82}100%{scale:1}}
+#end .endq .eq.cer-done{animation:cerdone .6s ease-out}
+#end .endq .eq.cer-done .eqn{color:#1e8a3c;font-weight:900}
+@keyframes cerdone{0%{background:rgba(255,230,120,0)}35%{background:rgba(255,230,120,.55)}100%{background:rgba(255,230,120,0)}}
+/* the race: the thin progress bar is back in the top row, the "2/20" counter goes (iteration 25) */
+#play .top .prog{display:block!important;height:12px;max-width:none;background:rgba(80,60,30,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+#play .top .prog i{transition:width .5s cubic-bezier(.3,.7,.3,1)}
+#play #combo{display:none!important}
+
+/* ==== css/70-picture-frame-in-transition.css ==== */
+/* iteration 25: the dark frame of the race picture is a shadow outside the picture, and the flying picture is clipped to
+   its own box, so the frame only came at the end. The flying layer now carries the same frame and grows with the picture. */
+::view-transition-group(vtpic){border-radius:18px;box-shadow:0 0 0 2.5px #2b2233,0 8px 18px rgba(60,40,15,.18)}
+::view-transition-image-pair(vtpic){border-radius:18px}
+
+/* ==== css/71-headings-class.css ==== */
+/* iteration 27: one heading for every page: same font, size, green and white paper edge, same row height */
+#pick .headrow h1,#prac .prhead h1,#locker .prhead h1,#class .prhead h1,#shop .settitle b,#start .settitle b,#tset .settitle b,.crsheet .crtitle{
+  font:900 clamp(1.7rem,3.4vw,2.3rem)/1.1 Nunito,sans-serif!important;color:#3a8a0e!important;-webkit-text-stroke:0!important;letter-spacing:-.01em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:3px 0 0 #fff,-3px 0 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 6px 0 rgba(60,40,15,.18)!important}
+#pick .headrow,#prac .prhead,#locker .prhead,#class .prhead,#shop .setbar,#start .setbar,#tset .setbar{min-height:52px;align-items:center;margin-bottom:12px!important}
+#pick .headrow h1{flex:1}
+/* "Year 6" is gone; the shop is a tab, so it needs no back arrow */
+#sub0,.yearchip,#start .settitle .sub,#tset .settitle .sub,#shback{display:none!important}
+@media (max-width:480px){#start .setbar .settitle b{font-size:1.5rem!important}}
+
+/* the Class page: the join form in the middle of the page, the trophy above it */
+#class .clbody{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 calc(var(--tbh,90px) + 10px)}
+#class .clart{width:clamp(70px,12vh,110px);height:auto;filter:drop-shadow(0 6px 0 rgba(60,40,15,.15))}
+#class .hpop{position:static;inset:auto;z-index:auto;display:block;padding:0;background:none;width:min(520px,100%)}
+#class .hpop[hidden]{display:block!important;opacity:1;pointer-events:auto}
+#class .hpbox{width:100%;max-height:none;overflow:visible;animation:none!important;padding:18px 20px 20px}
+#class .hphead{display:none}
+#class .crlead,#class .crjoin .crfield:has(.crseg){display:none}
+#class .crjoin .crfield:first-of-type input{font-size:2.2rem;text-align:center;letter-spacing:.3em;min-height:66px}
+#class .crjoin .crfield>span{font-size:1rem;color:#4c4357}
+#class .crjoin .primary{min-height:58px;font-size:1.15rem}
+#class .crteach{align-items:center;border-top:0;margin-top:4px;padding-top:0}
+#class .crteach .crhostbtn{background:#fffdf6!important;color:#2f7a12!important;border:2px solid #9cc985!important;box-shadow:0 3px 0 #d9e9cf!important;width:100%}
+
+/* in a class race the bottom bar goes (Leave is in the head of the race) and the pupil's screen is a full page */
+body.cron #tabbar{display:none!important}
+#crp .crsheet{width:min(860px,100%);min-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+#crp .crbody{flex:1;display:flex;flex-direction:column;justify-content:center}
+#crp .crword{font-size:clamp(1.6rem,3.6vw,2.4rem)}
+#crp .cropt{min-height:76px;font-size:1.25rem}
+#crp .crrev h2,#crp .crwait h2{font-size:clamp(1.6rem,3.4vw,2.2rem)}
+/* host: the setup in two columns, so nothing has to be scrolled; the empty lobby text uses the whole row */
+@media (min-width:900px){
+  #crh .crsheet.setup{width:min(1000px,100%)}
+  #crh .crsheet.setup .crcard{display:grid;grid-template-columns:1fr 1fr;gap:14px 34px}
+  #crh .crsheet.setup .crcard>.crh2,#crh .crsheet.setup .crcard>.crinfo,#crh .crsheet.setup .crcard>.crgo{grid-column:1/-1}
+}
+#crh .crgo{min-height:56px}
+#crh .crempty{grid-column:1/-1;max-width:none}
+#class .hpbox{background:#fffdf6!important;border:2px solid #e2d6c2!important;box-shadow:0 6px 0 rgba(60,40,15,.08)!important;outline:0!important}
+#class .hpbox::before,#class .hpbox::after{display:none!important}
+#crh .crsheet.setup .crcard>.crh2{display:none}
+#crp .crbody:has(.crpq){justify-content:flex-start;padding-top:2vh}   /* the iPad keyboard must not cover the answer box */
+#crp .crwait .crfg{zoom:1.6}
+#crp .crtypebox input{min-height:60px;font-size:1.5rem}
+#crp .crrev .crbadge{zoom:1.5}
+#crp .crrev .crpts{font-size:1.5rem}
+@media (min-width:700px){#crp .crrev.final .crtw{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}}
+#crp .crrev.final>.primary{position:sticky;bottom:10px;z-index:2;width:min(420px,100%);margin-top:12px;box-shadow:0 4px 0 #2f6b10,0 10px 22px rgba(43,34,51,.18)}
+
+/* ==== css/72-heading-tilt.css ==== */
+/* iteration 28: every heading has the same slight tilt (the shop, setup and test headings were straight); the name hint is orange, not red */
+#shop .settitle b,#start .settitle b,#tset .settitle b,.crsheet .crtitle{display:inline-block;rotate:-1.5deg;transform-origin:left center;align-self:flex-start;max-width:100%}
+.crhint,#class .crhint{color:#c46a12!important}
+
+/* ==== css/73-race-camera.css ==== */
+/* iteration 29: the running race seen closer (js/113): the figures are --z times larger, on the same lanes (all sizes
+   grow from the bottom of the track like the diorama does); positions come from js/113, no transitions, no zoom moments */
+body.cam .trk{--z:1.2}
+body.cam #play .trk{transform:none!important}
+body.cam.rv.pp .trk .runner{width:calc(var(--wp) * var(--z))!important;height:calc(var(--tkh) * .54 * var(--z))!important;bottom:calc(var(--tkh) * .11 * var(--z))!important}
+body.cam.rv.pp .trk .hare.o1{width:calc(var(--w1) * var(--z))!important;height:calc(var(--tkh) * .48 * var(--z))!important;bottom:calc(var(--tkh) * .215 * var(--z))!important}
+body.cam.rv.pp .trk .hare.o2{width:calc(var(--w2) * var(--z))!important;height:calc(var(--tkh) * .43 * var(--z))!important;bottom:calc(var(--tkh) * .385 * var(--z))!important}
+body.cam.rv.pp .trk .hurdle{bottom:calc(var(--tkh) * .11 * var(--z))!important}
+body.cam .trk .tk-start,body.cam .trk .tk-fin{display:none}
+/* paper speed lines: white strips that fly past in the sky and along the ground, stronger the faster you are */
+.trk .spdl{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--sl,0);transition:opacity .35s}
+body:not(.cam) .trk .spdl{display:none}
+.trk .spdl i{position:absolute;right:-30%;height:5px;border-radius:3px;background:#fffdf6;box-shadow:0 1px 0 rgba(60,40,15,.18);
+  width:calc(60px + var(--k) * 11px);top:calc(6% + var(--k) * 5.5%);animation:spdl calc(.42s + var(--k) * .035s) linear infinite;animation-delay:calc(var(--k) * -.13s)}
+.trk .spdl i:nth-child(n+6){top:auto;bottom:calc(2% + (var(--k) - 5) * 3%);height:4px;opacity:.8}
+@keyframes spdl{from{transform:translateX(0)}to{transform:translateX(-170vw)}}
+/* dust behind your runner at every push */
+.trk .cdust{position:absolute;z-index:4;width:1px;height:1px;pointer-events:none}
+.trk .cdust i{position:absolute;left:0;bottom:0;width:22px;height:22px;border-radius:50%;background:#f3e6cf;box-shadow:inset -3px -3px 0 rgba(150,110,60,.22);
+  animation:cdust .7s ease-out both;animation-delay:calc(var(--k) * 40ms)}
+.trk .cdust i:nth-child(2){--dx:-60px;--dy:-14px;width:16px;height:16px}.trk .cdust i:nth-child(3){--dx:-44px;--dy:-34px;width:18px;height:18px}.trk .cdust i:nth-child(4){--dx:-78px;--dy:-24px;width:12px;height:12px}
+@keyframes cdust{0%{opacity:.95;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx,-40px),var(--dy,-6px)) scale(1.25)}}
+/* a rival outside the picture: a small head at the edge with an arrow */
+.trk .edgeh{position:absolute;z-index:4;left:6px;width:46px;height:46px;border-radius:50%;background:#fffdf6;border:2px solid #2b2233;box-shadow:0 3px 0 rgba(60,40,15,.2);display:grid;place-items:center;pointer-events:none}
+.trk .edgeh[hidden]{display:none}
+.trk .edgeh.r{left:auto;right:6px}
+.trk .edgeh img{width:38px;height:38px;object-fit:contain}
+.trk .edgeh::after{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:9px solid #2b2233;border-left:0}
+.trk .edgeh.r::after{left:auto;right:-9px;border-right:0;border-left:9px solid #2b2233}
+/* passing: a short warm flash on the track (you pass) or a cool one (you are passed) */
+.trk.ovt::before,.trk.ovb::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;animation:ovt .8s ease-out both}
+.trk.ovt::before{background:radial-gradient(ellipse at 36% 75%,rgba(255,220,120,.45),transparent 60%)}
+.trk.ovb::before{background:radial-gradient(ellipse at 70% 60%,rgba(140,180,255,.35),transparent 60%)}
+@keyframes ovt{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.trk .spdl,.trk .cdust{display:none}.trk.ovt::before,.trk.ovb::before{animation:none;opacity:0}}
+body.focus .trk .spdl,body.focus .trk .cdust{display:none}
+@media (max-width:600px){.trk .edgeh{width:34px;height:34px}.trk .edgeh img{width:28px;height:28px}}
+/* the finish line: a chequered paper strip across the lanes with a little flag */
+.trk .camfin{position:absolute;z-index:2;top:40%;bottom:0;width:14px;pointer-events:none;background:conic-gradient(#fffdf6 25%,#2b2233 0 50%,#fffdf6 0 75%,#2b2233 0) 0 0/7px 7px;box-shadow:1.5px 0 0 rgba(0,0,0,.25)}
+.trk .camfin[hidden]{display:none}
+.trk .camfin::before{content:"";position:absolute;left:5px;bottom:100%;width:4px;height:34%;background:#fffdf6;box-shadow:1px 0 0 rgba(0,0,0,.2)}
+.trk .camfin::after{content:"";position:absolute;left:9px;bottom:calc(100% + 18%);width:26px;height:18px;background:#e8553a;clip-path:polygon(0 0,100% 50%,0 100%)}
+
+/* iteration 32: no finish line; thinner speed lines */
+.trk .camfin{display:none!important}
+.trk .spdl i{height:3.5px!important;border-radius:2px}.trk .spdl i:nth-child(n+6){height:3px!important}
+/* iteration 32: thin paper strips behind a sprinting runner (instead of the thick drawn lines), same look as the speed lines */
+body.cam .trk.sprint #runner::before,body.cam .trk.rdash #o1::before,body.cam .trk.rdash #o2::before{content:"";display:block!important;position:absolute;right:72%;top:30%;width:55%;height:34%;opacity:.95;z-index:-1;pointer-events:none;
+  background:linear-gradient(#fffdf6,#fffdf6) 0 0/100% 3.5px no-repeat,linear-gradient(#fffdf6,#fffdf6) 30% 50%/70% 3.5px no-repeat,linear-gradient(#fffdf6,#fffdf6) 10% 100%/85% 3.5px no-repeat;
+  filter:drop-shadow(0 1px 0 rgba(60,40,15,.18));-webkit-mask:linear-gradient(90deg,transparent,#000 60%);mask:linear-gradient(90deg,transparent,#000 60%);animation:sline .32s linear infinite}
+@keyframes sline{from{transform:translateX(12%)}to{transform:translateX(-12%)}}
+body.focus.cam .trk #runner::before,body.focus.cam .trk #o1::before,body.focus.cam .trk #o2::before{display:none!important}
+@media (prefers-reduced-motion:reduce){body.cam .trk #runner::before,body.cam .trk #o1::before,body.cam .trk #o2::before{animation:none}}
+/* iteration 32: car and horse race – your runner stands on the front lane, not in front of the track */
+body.rv.pp:not(.cam):not(.th-horse) .trk .runner{bottom:calc(var(--tkh) * .1)}
+body.rv.pp:not(.cam):not(.th-horse) .trk .hurdle{bottom:calc(var(--tkh) * .1)}
+/* iteration 32: the hurdle in the camera race – placed by js/113 (no slide-in, no fade), with depth: a darker back
+   frame behind the front one, and a shadow on the track */
+body.cam .trk .hurdle{animation:none!important;transition:opacity .15s!important;transform:none!important;transform-origin:85% 100%;
+  width:calc(var(--tkh) * .22 * var(--z))!important;height:calc(var(--tkh) * .2 * var(--z))!important;
+  background:radial-gradient(closest-side,rgba(60,35,10,.32),transparent) 40% 100%/120% 16% no-repeat!important}
+body.cam .trk .hurdle::before,body.cam .trk .hurdle::after{content:"";position:absolute;inset:0 0 5% 0;background:url(img/pp_hurdle.png) center bottom/contain no-repeat}
+body.cam .trk .hurdle::before{translate:11% -9%;filter:brightness(.62) saturate(.8)}
+body.cam .trk .hurdle::after{filter:drop-shadow(1.5px 0 0 rgba(0,0,0,.25))}
+/* iteration 33: camera race – the horse and the animal rides take their jump pose while the leap runs (hjump); the arc itself
+   comes from js/113, so no extra lift here */
+body.cam.rv.pp.th-phorse .trk.hjump #runner .ha{animation:none;opacity:0}
+body.cam.rv.pp.th-phorse .trk.hjump #runner .hb{animation:none;opacity:1}
+body.cam.rv.pp.pride.pani .trk.hjump #runner .prideimg{opacity:0}
+body.cam.rv.pp.pride.pani .trk.hjump #runner .prideb{opacity:1}
+/* iteration 33: the pupil's own small track in the class race (you and your neighbours with names) */
+#crp .crtrk.crmine{--fh:clamp(60px,11vh,104px);height:clamp(130px,23vh,220px);margin:0 0 12px}
+#crp .crtrk.crmine .crrun{transition:left .9s cubic-bezier(.3,.9,.3,1)}
+#crp .crtrk.crmine .crrun.leave{transition:left .9s ease-in,opacity .9s}
+.crrun.me .crtag{background:#3a8a0e;color:#fff;box-shadow:0 0 0 1.5px #1f5a06}
+.crrun.me{z-index:20!important}
+@media (max-width:600px){#crp .crtrk.crmine .crtag{font-size:.7rem;padding:0 6px}}
+/* iteration 34: impact and smear in the camera race */
+.trk .cghost{position:absolute;z-index:2;width:auto;pointer-events:none;filter:blur(1.2px) saturate(.6) brightness(1.15);transform:scaleX(1.18);transform-origin:100% 100%}
+.trk .cghost[hidden]{display:none}
+.trk .cwave{position:absolute;z-index:3;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;pointer-events:none;border:4px solid rgba(255,253,246,.9);
+  box-shadow:0 0 0 2px rgba(60,40,15,.12);animation:cwave .45s ease-out forwards}
+@keyframes cwave{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.trk .cdust.big i{width:30px;height:30px}
+body.cam .trk.shk{animation:shk .34s linear}
+body.cam .trk.shk2{animation:shk2 .26s linear}
+@keyframes shk{0%,100%{translate:0 0}15%{translate:-5px 2px}30%{translate:4px -3px}45%{translate:-3px 2px}60%{translate:3px -1px}80%{translate:-1px 1px}}
+@keyframes shk2{0%,100%{translate:0 0}25%{translate:-3px 1px}50%{translate:2px -1px}75%{translate:-1px 0}}
+@media (prefers-reduced-motion:reduce){.trk .cghost,.trk .cwave{display:none}body.cam .trk.shk,body.cam .trk.shk2{animation:none}}
+body.focus .trk .cghost,body.focus .trk .cwave{display:none}body.focus.cam .trk.shk,body.focus.cam .trk.shk2{animation:none}
+/* iteration 35: the camera tilts up during a high leap: everything on the track moves down by --camY (your runner and its
+   smear copies get it in their own translate from js/113) */
+body.cam .trk>*:not(#runner):not(.cghost):not(.edgeh){translate:0 var(--camY,0px)}
+/* iteration 37: Practice page – title picture, picture tiles, the vocab test as the big tile, a number on My words */
+#prac .prgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-areas:"big big s1" "big big s2" "d1 d2 d2";gap:14px}
+#prac .prgrid > .prbig{grid-area:big;min-height:0;flex-direction:column;justify-content:center;gap:10px;padding:18px}
+#prac .prgrid > .prbig > span{text-align:center}
+#prac .prgrid > .prbig b{font-size:1.6rem}
+#prac .prgrid > button img.prpic{width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(60,40,15,.18))}
+#prac .prgrid > .prbig img.prpic{max-height:clamp(120px,22vh,210px);max-width:70%}
+#prac .prgrid > .prside{min-height:clamp(96px,14vh,130px);position:relative}
+#prac .prgrid > .prside img.prpic{height:clamp(64px,10vh,96px);max-width:42%}
+#prac .prgrid > .mwtile{grid-area:s1} #prac .prgrid > .wlcard{grid-area:s2}
+#prac .prgrid > [data-p="day"]{grid-area:d1} #prac .prgrid > [data-p="quest"]{grid-area:d2}
+#prac .prgrid > .prsmall{min-height:68px;padding:10px 16px}
+#prac .prgrid > .prsmall img{width:40px;height:40px}
+#prac .prbadge{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#e8553a;color:#fff;
+  font:900 1rem/30px Nunito,sans-serif;text-align:center;border:3px solid #fffaf0;box-shadow:0 2px 4px rgba(60,40,15,.25)}
+#prac .prbadge[hidden]{display:none}
+@media (max-width:699px){
+  #prac .prgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"big big" "s1 s2" "d1 d2"}
+  #prac .prgrid > .prside{flex-direction:column;justify-content:center;text-align:center}
+  #prac .prgrid > .prside > span{text-align:center}
+  #prac .prgrid > .prbig img.prpic{max-height:120px}
+  #prac .prgrid > .prside img.prpic{height:76px;max-width:70%}
+}
+/* iteration 38: Practice is built around the vocab test: a round golden button in the middle, the four other tiles
+   (My words, All words, daily bonus, quests) evenly around it, all the same size with the picture above the name.
+   The title picture is off until a better one is made. */
+#prac .prgrid{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;grid-template-areas:"s1 big d1" "s2 big d2"!important;gap:22px 26px!important;align-items:stretch;margin-top:clamp(8px,5vh,52px)}
+#prac .prgrid > .prside,#prac .prgrid > .prsmall{min-height:clamp(150px,27vh,240px)!important;flex-direction:column!important;justify-content:center;align-items:center;gap:10px!important;padding:14px!important;position:relative}
+#prac .prgrid > .prside > span,#prac .prgrid > .prsmall > span{text-align:center!important}
+#prac .prgrid > .prside img.prpic{height:clamp(78px,13vh,118px)!important;max-width:80%!important}
+#prac .prgrid > .prsmall > img{width:clamp(62px,10vh,92px)!important;height:clamp(62px,10vh,92px)!important;object-fit:contain}
+#prac .prgrid > .prsmall .dcoin{transform:scale(.8);transform-origin:center}
+#prac .prgrid > .prbig{align-self:center;justify-self:center;width:clamp(260px,52vh,430px);height:clamp(260px,52vh,430px);min-height:0!important;padding:26px!important;border-radius:50%!important;
+  background:radial-gradient(circle at 50% 38%,#ffe48a,#f6c544 62%,#e9a92a)!important;border:6px solid #fffdf6!important;
+  box-shadow:0 0 0 3px var(--inkl,#2b2233),0 7px 0 #b97f14,0 14px 24px rgba(60,40,15,.28)!important;gap:6px!important;transition:translate .1s,box-shadow .1s}
+#prac .prgrid > .prbig:active{translate:0 5px;box-shadow:0 0 0 3px var(--inkl,#2b2233),0 2px 0 #b97f14,0 6px 12px rgba(60,40,15,.25)!important}
+#prac .prgrid > .prbig img.prpic{max-height:58%!important;max-width:62%!important}
+#prac .prgrid > .prbig b{font-size:clamp(1.4rem,3.4vh,1.9rem)!important;color:#4a2c05!important;text-shadow:0 1px 0 rgba(255,245,210,.8)}
+@media (max-width:699px){
+  #prac .prgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"big big" "s1 d1" "s2 d2"!important;gap:14px!important}
+  #prac .prgrid > .prbig{width:min(240px,70vw);height:min(240px,70vw)}
+  #prac .prgrid > .prside,#prac .prgrid > .prsmall{min-height:0!important;padding:12px 8px!important;gap:6px!important}
+  #prac .prgrid > .prside img.prpic,#prac .prgrid > .prsmall > img{height:64px!important;width:auto!important;max-width:70%!important}
+  #prac .prgrid > .prsmall .l1{display:flex!important;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+  #prac .prgrid > button b,#prac .prgrid > button .l1{font-size:1.05rem!important}
+}
+#prac .prgrid > .prsmall .l1{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+#prac .prgrid > .prsmall .dl{white-space:nowrap}
+/* iteration 39: Practice laid out like a hub: four coloured fields fill the page in a 2 by 2 block and the round vocab
+   test button sits in the middle, biting into their inner corners (a ring in the page colour makes the gap) */
+#prac .prgrid{--cd:clamp(230px,46vh,380px);position:relative;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(clamp(170px,33vh,300px),1fr));
+  grid-template-areas:"s1 d1" "s2 d2"!important;gap:14px!important;margin-top:clamp(6px,2vh,20px)}
+#prac .prgrid > .prside,#prac .prgrid > .prsmall{min-height:0!important;border:0!important;border-radius:22px!important;gap:10px!important;
+  background-color:var(--tc)!important;background-image:var(--grain),linear-gradient(170deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%)!important;
+  box-shadow:0 0 0 2.5px var(--td) inset,0 5px 0 var(--td),0 9px 14px -4px rgba(60,40,15,.35)!important;transition:translate .1s,box-shadow .1s}
+#prac .prgrid > .prside:active,#prac .prgrid > .prsmall:active{translate:0 4px;box-shadow:0 0 0 2.5px var(--td) inset,0 1px 0 var(--td),0 4px 8px -4px rgba(60,40,15,.35)!important}
+#prac .prgrid > .mwtile{--tc:#cfe3ff;--td:#6d95d6;padding:14px calc(var(--cd)*.42) 14px 14px!important}
+#prac .prgrid > .wlcard{--tc:#e6dcff;--td:#9580d0;padding:14px calc(var(--cd)*.42) 14px 14px!important}
+#prac .prgrid > [data-p="day"]{--tc:#ffe0c2;--td:#d48a4c;padding:14px 14px 14px calc(var(--cd)*.42)!important}
+#prac .prgrid > [data-p="quest"]{--tc:#d6f0c6;--td:#6fae4e;padding:14px 14px 14px calc(var(--cd)*.42)!important}
+#prac .prgrid > button b,#prac .prgrid > button .l1{font-size:clamp(1.15rem,2.6vh,1.5rem)!important}
+#prac .prgrid > .prbig{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--cd)!important;height:var(--cd)!important;z-index:2;
+  box-shadow:0 0 0 3px var(--inkl,#2b2233),0 0 0 15px #fbf3e0,0 7px 0 #b97f14,0 14px 24px rgba(60,40,15,.28)!important}
+#prac .prgrid > .prbig:active{translate:-50% calc(-50% + 5px);box-shadow:0 0 0 3px var(--inkl,#2b2233),0 0 0 15px #fbf3e0,0 2px 0 #b97f14,0 6px 12px rgba(60,40,15,.25)!important}
+#prac .mwtile .prbadge{right:auto;left:-8px}
+@media (max-width:699px){
+  #prac .prgrid{grid-template-rows:auto auto auto;grid-template-areas:"big big" "s1 d1" "s2 d2"!important}
+  #prac .prgrid > .prbig{position:relative;left:auto;top:auto;translate:none;grid-area:big;width:min(230px,64vw)!important;height:min(230px,64vw)!important;margin:4px auto 10px;
+    box-shadow:0 0 0 3px var(--inkl,#2b2233),0 7px 0 #b97f14,0 14px 24px rgba(60,40,15,.28)!important}
+  #prac .prgrid > .prbig:active{translate:0 5px}
+  #prac .prgrid > .prside,#prac .prgrid > .prsmall{padding:12px 8px!important}
+}
+#prac .prgrid > .prside img.prpic{height:clamp(84px,15vh,140px)!important}
+#prac .prgrid > .prsmall > img{width:clamp(70px,13vh,120px)!important;height:clamp(70px,13vh,120px)!important}
+@media (max-width:699px){#prac .prgrid > .prside img.prpic,#prac .prgrid > .prsmall > img{height:64px!important;width:auto!important}}
+@media (max-width:699px){#prac .prgrid > .prsmall .l1{flex-wrap:wrap!important;gap:2px 6px!important}}
+/* iteration 43: the Continue button (chosen in iteration 42 from eleven looks): a round green sticker on the lower right
+   edge of the race picture with a small paper label "Continue" below it, and a green glow that softly pulses */
+html.paper #pick .rcwrap:has(#contgo:not([hidden])){padding-bottom:56px}
+html.paper #pick #contgo{right:34px;bottom:4px;width:104px;height:104px;max-width:none;padding:0;gap:0;overflow:visible;rotate:-4deg;transform:none;
+  flex-direction:column;justify-content:center;align-items:center;border-radius:50%!important;color:#fff!important;
+  background:#3a8a0e!important;background-image:var(--grain),radial-gradient(circle at 40% 35%,#5bb52a,#3a8a0e 70%)!important;border:5px solid #fffdf6!important;
+  box-shadow:0 0 0 2.5px var(--inkl,#2b2233),0 6px 0 #2d6e0a,0 12px 18px rgba(40,25,10,.3)!important;transition:translate .09s;animation:cvglow 2.2s ease-in-out infinite}
+html.paper #pick #contgo:active{translate:0 4px;animation:none;filter:drop-shadow(0 0 16px rgba(130,240,80,.9))}
+html.paper #pick #contgo svg{background:none;border:0;box-shadow:none;width:54px;height:54px;padding:6px 3px 6px 11px;color:#fff}
+html.paper #pick #contgo span{position:absolute;top:100%;left:50%;translate:-50% 2px;rotate:4deg}
+html.paper #pick #contgo b{white-space:nowrap;padding:3px 12px;border-radius:8px;background:#fffdf6!important;color:#2b5e0a;font:900 1rem/1.15 Nunito,sans-serif;
+  box-shadow:0 0 0 2px var(--inkl,#2b2233),0 3px 0 rgba(43,34,51,.2)}
+html.paper #pick #contgo small{display:none}
+@keyframes cvglow{0%,100%{filter:drop-shadow(0 0 8px rgba(90,215,40,.75)) drop-shadow(0 0 3px rgba(90,215,40,.6))}50%{filter:drop-shadow(0 0 22px rgba(110,235,50,1)) drop-shadow(0 0 8px rgba(110,235,50,.9)) brightness(1.08)}}
+@media (prefers-reduced-motion:reduce){html.paper #pick #contgo{animation:none;filter:drop-shadow(0 0 10px rgba(110,230,60,.6))}}
+body.focus #pick #contgo{animation:none!important}
+@media (max-width:640px){html.paper #pick #contgo{position:absolute;right:14px;bottom:4px;width:84px;height:84px;margin:0}}
+/* v1.0: on the wide two-column start page the level buttons line up with the unit buttons: same top (the unit row leaves room
+   above for the little runner) and the same height, with a smaller picture (they were 126px tall and started higher) */
+@media (min-width:1000px) and (min-height:600px){
+  #start .sc-opt:has(.unitrow.urow-run) #levels{margin-top:44px}
+  #start #levels button{min-height:74px!important;padding:6px 6px 7px;gap:2px;justify-content:center}
+  #start #levels button .lvimg{height:38px!important;margin:0 auto 2px}
+  #start #levels button .lvmedal{width:26px;height:26px;top:4px;right:4px}
+}
