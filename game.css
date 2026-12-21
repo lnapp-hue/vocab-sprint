@@ -3351,3 +3351,161 @@ html.paper .crqc .bubble::after,.crqc .bubble::after{border-right-color:var(--tf
     radial-gradient(ellipse 15% 34% at 75% 58%,rgba(255,240,190,.14),transparent 72%)}
 /* v1.0.23: confetti in front of the class race screens (they lie above the page) */
 body.cron .conf{z-index:95}
+
+/* ==== css/73-together.css ==== */
+/* v1.0.24: the Together page – two big picture buttons (race your friends, class race), the friend race form, lobby and waiting */
+#class .clbody{align-items:stretch;width:min(980px,100%);margin:0 auto}
+#class .mphub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:4px}
+#class .mphub[hidden],#class .mppanel[hidden]{display:none!important}
+#class .mpcard{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;min-height:0;margin:0;padding:10px 10px 0;border-radius:24px;border:2px solid #e2d6c2;border-bottom-width:6px;background:#fffdf6;
+  box-shadow:0 8px 18px -10px rgba(60,40,15,.35);cursor:pointer;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;text-align:center}
+#class .mpcard:nth-child(1){rotate:-1deg}#class .mpcard:nth-child(2){rotate:1deg}
+#class .mpcard:hover{transform:translateY(-3px)}
+#class .mpcard:active{transform:scale(.97)}
+#class .mpcard:focus-visible{outline:3px solid #2862e0;outline-offset:3px}
+#class .mpcard img{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:16px}
+#class .mpcard b{display:block;padding:14px 8px 16px;font:900 clamp(1.2rem,2.6vw,1.6rem)/1.15 Nunito,sans-serif;color:#2b2233}
+#class .mppanel{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+#class .mpback{align-self:flex-start;margin:0 0 2px}
+#class .mpbox{width:min(520px,100%);padding:18px 20px 20px;border-radius:18px;background:#fffdf6;border:2px solid #e2d6c2;box-shadow:0 6px 0 rgba(60,40,15,.08)}
+#class .mpjoin .crfield:first-of-type input{font-size:2.2rem;text-align:center;letter-spacing:.3em;min-height:66px}
+#class .mpbox .crfield>span{font-size:1rem;color:#4c4357}
+#class .mpbox .primary{min-height:58px;font-size:1.15rem;width:100%}
+#class .mpor{display:flex;align-items:center;gap:10px;font:800 .9rem Nunito,sans-serif;color:#9a8e7e}
+#class .mpor::before,#class .mpor::after{content:"";flex:1;height:2px;background:#eadfcc;border-radius:2px}
+#class .mpmake{width:100%;min-height:54px;background:#fffdf6!important;color:#2f7a12!important;border:2px solid #9cc985!important;box-shadow:0 3px 0 #d9e9cf!important;font-size:1.08rem}
+#class .mph2{margin:0;font:900 1.35rem Nunito,sans-serif;color:#2b2233}
+#class .mpform{display:flex;flex-direction:column;gap:14px}
+#class .mpform .crseg button{min-height:48px;font-size:1rem}
+#class .mpset .crfield input{font-size:1.4rem;min-height:54px;width:7ch;text-align:center}
+#class .crlink{align-self:center}
+#class .mplobby{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#class .mpcode{display:flex;flex-direction:column;align-items:center;padding:8px 26px 10px;border-radius:16px;background:#eaf2ff;border:2px dashed #9db8ee;rotate:-1.5deg}
+#class .mpcode span{font:800 .9rem Nunito,sans-serif;color:#4c5d86}
+#class .mpcode b{font:900 3rem/1 Nunito,sans-serif;letter-spacing:.18em;color:#1a46b0;font-variant-numeric:tabular-nums}
+#class .mpcfg{margin:0;font:800 .95rem/1.35 Nunito,sans-serif;color:#6e6356}
+#class .mpslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+#class .mpslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 10px;border-radius:16px;background:#fff;border:2px solid #e2d6c2}
+#class .mpslot.me{border-color:#9cc985;background:#f2f9ea}
+#class .mpslot img{width:min(96px,100%);aspect-ratio:1;object-fit:contain}
+#class .mpslot b{font:900 .98rem/1.2 Nunito,sans-serif;color:#2b2233;overflow-wrap:anywhere}
+#class .mpslot.free{border-style:dashed;background:transparent}
+#class .mpslot.free i{display:grid;place-items:center;width:min(96px,100%);aspect-ratio:1;font:900 2.2rem Nunito,sans-serif;font-style:normal;color:#cdbfa8}
+#class .mpslot.free b{color:#9a8e7e}
+#class .mpsmall{margin:0;min-height:1.2em;font:800 .95rem Nunito,sans-serif;color:#6e6356}
+.cd.mpwait b{color:var(--green)}
+.cd.mpwait p{font-size:1.05rem;color:#4c4357}
+@media (max-width:640px){
+  #class .mphub{grid-template-columns:1fr;gap:16px}
+  #class .mpcard img{aspect-ratio:16/9}
+  #class .mpcode b{font-size:2.4rem}
+}
+/* ==== css/74-together-pages.css ==== */
+/* v1.0.25: the friend race looks like the single race – a wide picture on top, the choices below, one big green button */
+#class .mpbox.mpwide{width:min(800px,100%);padding:12px 12px 16px}
+#class .mpban{margin:0 0 16px;border-radius:16px;overflow:hidden;border:3px solid #2b2233;box-shadow:0 6px 0 rgba(43,34,51,.12)}
+#class .mpban img{display:block;width:100%;aspect-ratio:16/5;object-fit:cover;object-position:center 42%}
+#class .mpjoin{padding:0 6px}
+#class .mpcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+#class .mpcols .crfield input{min-height:66px;font-size:1.35rem}
+#class .mpcols .crfield:first-child input{font-size:2.1rem;text-align:center;letter-spacing:.3em}
+#class .mpmake{width:min(360px,100%);align-self:center}
+#class .mpjoin{display:flex;flex-direction:column;gap:12px}
+/* the class race: the same picture above its join form */
+#class .mpcls .crjoin{gap:12px}
+#class .mpcls .mpban{margin-bottom:6px}
+#class .mpcls .mpban img{aspect-ratio:16/5;object-position:center 38%}
+/* lobby: the racers on your own map, name tags like on the race page */
+#class .mpscene{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;width:100%;aspect-ratio:21/8;padding:0 4% 0;border-radius:16px;
+  border:3px solid #2b2233;background:#cfe6f5 center 70%/cover no-repeat;overflow:hidden;box-shadow:0 6px 0 rgba(43,34,51,.12)}
+#class .mpr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;padding-bottom:12px}
+#class .mpr img{height:78%;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px rgba(60,40,15,.3))}
+#class .mpr.me img{height:92%}
+#class .mpr i{display:grid;place-items:center;width:min(120px,70%);aspect-ratio:1;margin-bottom:8px;border-radius:50%;border:3px dashed rgba(255,253,246,.9);background:rgba(255,253,246,.35);
+  font:900 2.6rem Nunito,sans-serif;font-style:normal;color:#fffdf6;text-shadow:0 2px 3px rgba(43,34,51,.35)}
+#class .mpr .tag{position:absolute;bottom:8px;font:900 .95rem Nunito,sans-serif;background:#fffdf6;color:#2b2233;padding:2px 10px;border-radius:4px;box-shadow:0 2px 4px rgba(60,40,15,.25);rotate:-2deg;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#class .mpr.me .tag{background:#ffe066}
+#class .mpr.free .tag{background:rgba(255,253,246,.8);color:#6e6356}
+#class .mpchange{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:2px solid #2b2233;background:#fffdf6;
+  font:900 .95rem Nunito,sans-serif;color:#2b2233;box-shadow:0 3px 0 #2b2233;cursor:pointer}
+#class .mpchange:active{translate:0 2px;box-shadow:0 1px 0 #2b2233}
+#class .mpchange svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#class .mplobby{gap:14px}
+#class .mpinfo{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+#class .mpchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#class .mpchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:12px;background:#fff;border:2px solid #e2d6c2;border-bottom-width:4px}
+#class .mpchip img{width:26px;height:26px;object-fit:contain}
+#class .mpchip b{font:900 1rem Nunito,sans-serif;color:#2b2233}
+#class .mplobby>.primary{width:min(520px,100%)}
+/* the race pages while setting up a friend race: no daily things, no listening, a back arrow */
+#pick .headrow .mppback{display:none!important}
+body.mpp #pick .headrow .mppback{display:inline-grid!important;margin-right:8px}
+body.mpp #pick .headrow{justify-content:flex-start}
+body.mpp #pick .headrow h1{flex:1}
+body.mpp #topics [data-p="listen"],body.mpp #topics [data-p="test"],body.mpp #contgo,body.mpp #pick .hstrip,body.mpp #daybox,body.mpp #questbox,body.mpp #pick .savebox,body.mpp #tricky,body.mpp #start .howto{display:none!important}
+body.mpp #pick #topics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.mpp-look #start .sc-opt{display:none!important}
+/* race type and map under the picture */
+.mplook{display:none}
+body.mpp .mplook{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px}
+body.mpp-look .mplook{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px}
+.mplrow{min-width:0}
+.mplrow h2{font-size:1.05rem}
+.mplrow h2{margin:0 0 8px}
+.mplopts{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.mplopts::-webkit-scrollbar{display:none}
+.mplopt{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:0;width:150px;padding:5px;margin:0;border-radius:14px;background:#fffdf6;border:2px solid #e2d6c2;border-bottom-width:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mplopt img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.mplopt span{padding:6px 4px 3px;font:900 .95rem Nunito,sans-serif;color:#2b2233;text-align:center}
+.mplopt.on{border-color:#2862e0;background:#eaf2ff;box-shadow:0 0 0 2px #2862e0}
+.mplopt:active{scale:.97}
+.mplhint{margin:0;font:800 .9rem Nunito,sans-serif;color:#6e6356}
+@media (max-width:640px){
+  #class .mpcols{grid-template-columns:1fr;gap:10px}
+  #class .mpban img,#class .mpcls .mpban img{aspect-ratio:16/8}
+  #class .mpscene{aspect-ratio:4/3;padding:0 1%}
+  #class .mpr .tag{font-size:.8rem;padding:1px 6px}
+  #class .mpchange span{display:none}
+  #class .mpchange{padding:0 10px}
+  .mplopt{width:118px}
+}
+body.mpp-host .mplook{margin:16px 0 0}
+body.mpp-host .mplopt{width:118px}
+#class .mpscene .mpchange{width:auto!important;left:auto;margin:0;text-transform:none;letter-spacing:0}
+#class .mpr .tag{text-transform:none;letter-spacing:0}
+/* the class race join form: as wide as the friend race's, code and nickname side by side */
+#class .mpcls #hp-class,#class .mpcls #hp-class .hpbox{width:min(800px,100%);max-width:none}
+#class .mpcls .crjoin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:16px;row-gap:12px;align-items:start}
+#class .mpcls .crjoin>*{grid-column:1/-1}
+#class .mpcls .crjoin>label.crfield:nth-of-type(1){grid-column:1}
+#class .mpcls .crjoin>label.crfield:nth-of-type(2){grid-column:2}
+#class .mpcls .crjoin label.crfield input{min-height:66px}
+@media (max-width:640px){ #class .mpcls .crjoin>label.crfield:nth-of-type(n){grid-column:1/-1} }
+/* the pupil waiting for the class race: the racer on its own map */
+.crwait.crwait2{width:min(760px,100%);margin:0 auto;gap:10px}
+.crwscene{display:flex;align-items:flex-end;justify-content:center;width:100%;aspect-ratio:21/8;border-radius:16px;border:3px solid #2b2233;background:#cfe6f5 center 70%/cover no-repeat;overflow:hidden;box-shadow:0 6px 0 rgba(43,34,51,.12);margin-bottom:8px}
+.crwscene>*{height:82%;max-height:82%;width:auto;margin-bottom:2%}
+.crwscene svg,.crwscene img{height:100%;width:auto}
+.crwait2 .crlookbtn{min-height:50px;padding:0 22px;border-radius:999px;border:2px solid #2b2233!important;background:#fffdf6!important;color:#2b2233!important;box-shadow:0 3px 0 #2b2233!important;font-weight:900}
+@media (max-width:640px){ .crwscene{aspect-ratio:4/3} }
+@media (max-width:640px){ body.mpp #pick .headrow h1{font-size:1.55rem;white-space:nowrap;overflow:visible} }
+/* ==== css/75-friend-blue.css ==== */
+/* v1.0.26: the friend race has its own colour – blue title and button – so it does not look like the single race */
+body.mpp #pick .headrow h1,body.mpp #start .settitle b{color:#2458c8!important}
+body.mpp #start #go:not(:disabled),body.mpp #start #go:not(:disabled):hover{background-color:#2f6fe0!important;border-color:#1d4fb0!important;color:#fff}
+body.mpp #start #back{display:inline-grid!important;flex:0 0 auto;margin-right:8px}
+body.mpp #start .setbar{justify-content:flex-start}
+body.mpp #start .setbar .settitle{flex:1;min-width:0}
+body.mpp #page::placeholder{font-size:.8em}
+#class .mpclose{width:min(320px,100%);min-height:50px;margin-top:2px;border-radius:14px;background:#fffdf6!important;color:#b0402c!important;border:2px solid #e7b2a6!important;border-bottom-width:4px!important;
+  box-shadow:none!important;font:900 1.02rem Nunito,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+#class .mpclose:active{translate:0 2px}
+#class .mplobby>.primary:not(:disabled),#class .mpjoin>.primary{background-color:#2f6fe0!important;border-color:#1d4fb0!important}
+#class .mpmake{color:#1d4fb0!important;border-color:#9db8ee!important;box-shadow:0 3px 0 #d6e3fb!important}
+#class .mpbtns{display:flex;gap:12px;width:100%;justify-content:center}
+#class .mpbtns .primary{flex:2 1 0;min-height:58px;margin:0;background-color:#2f6fe0!important;border-color:#1d4fb0!important}
+#class .mpbtns .primary:disabled{background-color:#e3d9c8!important;border-color:#d3c6b0!important}
+#class .mpbtns .mpclose{flex:1 1 0;width:auto;min-height:58px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px}
+#class .mpbtns .mpclose:only-child{flex:0 1 320px}
+#class .mplobby .mpsmall:empty{display:none}
+#class .prhead h1,#class #clh{color:#2458c8!important}

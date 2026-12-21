@@ -1328,9 +1328,10 @@ function hatSVG(id){
 let HAT_OVR=null;
 const headOf = id => ({hare:hareHead, panda:pandaHead, frog:frogHead, cat:catHead, penguin:penguinHead}[id] || foxHead)() + (id===me || HAT_OVR ? hatSVG(id) : "");
 let me = CHARS[store("vs6_char")] ? store("vs6_char") : "fox", dist=0, goalN=1, tkT=0, oppD=[0,0], finishing=false;
-const rivals = () => BASE3.filter(k=>k!==me).slice(0,2);
+const rivals = () => (window.MPR&&MPR.on) ? MPR.rv() : BASE3.filter(k=>k!==me).slice(0,2);   // v1.0.24: in a race with friends the rivals are the other players (js/115)
 function fillT(s){ try{ return s.replace(/\{R\}/g, rivalNames()).replace(/\{N\}/g, CHARS[me].noun).replace(/\{E\}/g, CHARS[me].em); }catch(e){ return s; } }
-const rivalNames = () => rivals().map(k=>CHARS[k].name).join(" and ");
+const rivalList = sep => (window.MPR&&MPR.on) ? MPR.nm().join(sep) : rivals().map(k=>CHARS[k].name).join(sep);
+const rivalNames = () => rivalList(" and ");
 function foxHead(f){
   const O="#ff8a1f", OD="#e8700f", DK="#2b2233", C={shirt:CHARS.fox.band};
   return `<path d="M37 16 37.5-6 54 6z" fill="${OD}"/><path d="M73 16 72.5-6 56 6z" fill="${OD}"/>
@@ -1476,7 +1477,7 @@ function horseSVG(id,rival,skin){
 }
 function applyTheme(){
   const T=TH(); document.body.classList.toggle("th-car", theme==="car"); document.body.classList.toggle("th-phorse", theme==="horse");
-  $("thname").textContent = T.title; $("sname").textContent = "You vs "+rivals().map(k=>CHARS[k].name).join(" & "); document.querySelectorAll(".zz").forEach(z=>z.textContent=T.zz);
+  $("thname").textContent = T.title; $("sname").textContent = "You vs "+rivalList(" & "); document.querySelectorAll(".zz").forEach(z=>z.textContent=T.zz);
   document.querySelectorAll(".pickc").forEach(b => b.classList.toggle("last", b.dataset.t===theme));
   updRules();
 }
@@ -1691,8 +1692,8 @@ function applyChar(){
   $("srcar").innerHTML=charCar(R[0]); $("srhorse").innerHTML=horseSVG(R[0],true); $("srcar2").innerHTML=charCar(R[1]); $("srhorse2").innerHTML=horseSVG(R[1],true); $("sopp1").innerHTML=charSVG(R[0]); $("sopp2").innerHTML=charSVG(R[1]);
   R.forEach((r,k)=>{ const o=$("o"+(k+1)); o.querySelector(".opp").innerHTML=charSVG(r); o.querySelector(".rcar").innerHTML=charCar(r); o.querySelector(".rh").innerHTML=horseSVG(r,true); });
   pickScenes();
-  const vs="You vs "+R.map(k=>CHARS[k].name).join(" & ");
-  $("sname").textContent=vs; $("tkname").innerHTML="<b>You</b> vs "+R.map(k=>CHARS[k].name).join(" & ");
+  const vs="You vs "+rivalList(" & ");
+  $("sname").textContent=vs; $("tkname").innerHTML="<b>You</b> vs "; $("tkname").append(rivalList(" & "));
   $("chars").innerHTML = Object.keys(CHARS).map(k=>{ const lock=!charOwned(k); return `<button type="button" role="radio" aria-checked="${k===me}" data-c="${k}" class="${lock?"locked":""}"><svg viewBox="${CHARS[k].vb}" aria-hidden="true">${bustSVG(k)}</svg><b>${CHARS[k].name}</b><span>${lock?"🔒 🪙 "+CHARS[k].price.toLocaleString("en"):"the "+CHARS[k].noun}</span></button>`; }).join("");
   $("chars").querySelectorAll("button").forEach(b => b.onclick = () => { if(!charOwned(b.dataset.c)){ openShop("char"); return; } me=b.dataset.c; store("vs6_char",me); applyChar(); updRules(); });
 }
@@ -1701,8 +1702,9 @@ function trackMode(m,ms){ const t=$("trk"); clearTimeout(tkT); t.classList.remov
 function moveFox(){ $("trk").style.setProperty("--d", Math.min(1,dist/goalN)); }
 function moveHare(){ $("trk").style.setProperty("--h", Math.min(1,oppD[0]/goalN)); $("trk").style.setProperty("--h2", Math.min(1,oppD[1]/goalN)); }
 // who is in front: "me", a rival id, or "tie"
-const leader = () => { const R=rivals(), all=[["me",dist],[R[0],oppD[0]],[R[1],oppD[1]]].sort((a,b)=>b[1]-a[1]); return all[0][1]===all[1][1] ? "tie" : all[0][0]; };
-const placeOf = () => 1 + oppD.filter(d=>d>dist).length;
+const leader = () => { const R=(window.MPR&&MPR.on)?["#0","#1"]:rivals(), all=[["me",dist],[R[0],oppD[0]],[R[1],oppD[1]]].sort((a,b)=>b[1]-a[1]); return all[0][1]===all[1][1] ? "tie" : all[0][0]; };
+const placeOf = () => (window.MPR&&MPR.on) && MPR.place() ? MPR.place() : 1 + oppD.filter(d=>d>dist).length;
+const leadTag = k => k[0]==="#" ? MPR.nm()[+k[1]] : CHARS[k].em+" "+CHARS[k].name;
 
 /* ==== js/19-sound.js ==== */
 // ----- sound: everything is made in the browser, no audio files.
@@ -2129,9 +2131,9 @@ function answer(el,ok,correct,timeout,near){
     card.classList.add("fbad"); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){}
     $("msg").textContent = (timeout ? "Time’s up. " : "Not quite. ") + "Correct: " + correct;
   }
-  if(!q.retry){ const bo=ok?0:L.hare*.5, st=window.CONTRIVALS?0:1; oppD[0]=Math.min(goalN, oppD[0]+L.hare*st+bo); oppD[1]=Math.min(goalN, oppD[1]+Math.max(.3, L.hare+(Math.random()-.6)*.4)*st+bo); if(!ok){ trk.classList.add("rdash"); setTimeout(()=>trk.classList.remove("rdash"),900); } moveHare(); }
+  if(!q.retry && !(window.MPR&&MPR.on)){ const bo=ok?0:L.hare*.5, st=window.CONTRIVALS?0:1; oppD[0]=Math.min(goalN, oppD[0]+L.hare*st+bo); oppD[1]=Math.min(goalN, oppD[1]+Math.max(.3, L.hare+(Math.random()-.6)*.4)*st+bo); if(!ok){ trk.classList.add("rdash"); setTimeout(()=>trk.classList.remove("rdash"),900); } moveHare(); }
   const leadA=leader();
-  if(!quiet && leadA!==leadB && leadA!=="tie" && dist+oppD[0]>=3) toast(leadA==="me" ? CHARS[me].em+" You take the lead!" : CHARS[leadA].em+" "+CHARS[leadA].name+" takes the lead!");
+  if(!quiet && leadA!==leadB && leadA!=="tie" && dist+oppD[0]>=3) toast(leadA==="me" ? CHARS[me].em+" You take the lead!" : leadTag(leadA)+" takes the lead!");
   renderTop();
   $("ans").querySelectorAll("button,input").forEach(b => b.disabled=true);
   const id=runId, praise=["Great!","Nice!","Awesome!","Spot on!","Correct!"][Math.floor(Math.random()*5)];
@@ -2422,11 +2424,11 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
     const st=(x,y,s,d)=>`<path class="pd-st" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${s})" d="M0 -6 C.8 -1.5 1.5 -.8 6 0 C1.5 .8 .8 1.5 0 6 C-.8 1.5 -1.5 .8 -6 0 C-1.5 -.8 -.8 -1.5 0 -6Z" fill="#ffd34d" stroke="#e0a100" stroke-width=".6"/>`;
     return `<g class="pd-rays" fill="url(#pdray)">${r}</g>${st(96,52,1.1,0)}${st(206,40,.9,.6)}${st(214,86,.7,1.1)}${st(88,92,.75,.3)}${st(120,28,.6,.9)}`; }
   podiumSVG=function(place){ try{
-    const R=rivals(), order=[null,null,null]; order[place-1]=me;
-    const rs=[[R[0],oppD[0]],[R[1],oppD[1]]].sort((a,b)=>b[1]-a[1]).map(a=>a[0]); let j=0; for(let k=0;k<3;k++) if(!order[k]) order[k]=rs[j++];
-    const nm=id=>id===me?"You":CHARS[id].name, esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-    const win=order[0], line=win===me?pick(SAY_ME):pick(SAY_RIVAL);
-    const svg=`<svg viewBox="0 20 300 200" class="still pd" role="img" aria-label="1st: ${esc(nm(order[0]))}, 2nd: ${esc(nm(order[1]))}, 3rd: ${esc(nm(order[2]))}">
+    const R=rivals(), order=[null,null,null], NM=((window.MPR&&MPR.on) && MPR.podium) ? MPR.podium() : null; order[place-1]=me;
+    if(NM) NM.forEach((e,k)=>{ order[k]=e.k; }); else { const rs=[[R[0],oppD[0]],[R[1],oppD[1]]].sort((a,b)=>b[1]-a[1]).map(a=>a[0]); let j=0; for(let k=0;k<3;k++) if(!order[k]) order[k]=rs[j++]; }
+    const nm=(id,k)=>NM ? (NM[k].me?"You":NM[k].n) : id===me?"You":CHARS[id].name, esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const win=order[0], wme=NM?NM[0].me:win===me, line=wme?pick(SAY_ME):pick(SAY_RIVAL);
+    const svg=`<svg viewBox="0 20 300 200" class="still pd" role="img" aria-label="1st: ${esc(nm(order[0],0))}, 2nd: ${esc(nm(order[1],1))}, 3rd: ${esc(nm(order[2],2))}">
       <defs><pattern id="pdcard" width="6" height="40" patternUnits="userSpaceOnUse"><rect width="6" height="40" fill="#d9a066"/><rect width="2.2" height="40" fill="#c98f55" opacity=".7"/></pattern>
       <filter id="pdsh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#3a2a10" flood-opacity=".35"/></filter>
       <pattern id="pdgrain" width="5" height="40" patternUnits="userSpaceOnUse"><rect width="1.6" height="40" fill="#fff" opacity=".35"/></pattern>
@@ -2439,10 +2441,10 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
       <radialGradient id="pdray" cx="150" cy="74" r="120" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#ffe27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
       ${glory()}
       <ellipse cx="150" cy="216" rx="150" ry="7" fill="#7cb342" opacity=".45"/><ellipse cx="150" cy="216" rx="128" ry="4" fill="#3a2a10" opacity=".18"/>
-      ${block(18,132,86,2,esc(nm(order[1])),"#8d9bb0","pd-2")}${block(196,156,86,3,esc(nm(order[2])),"#b8622a","pd-3")}${block(107,104,86,1,esc(nm(order[0])),"#e09a00","pd-1")}
+      ${block(18,132,86,2,esc(nm(order[1],1)),"#8d9bb0","pd-2")}${block(196,156,86,3,esc(nm(order[2],2)),"#b8622a","pd-3")}${block(107,104,86,1,esc(nm(order[0],0)),"#e09a00","pd-1")}
       ${bustAt(order[2],["shrug"],239,156,62,"pd-b3")}${bustAt(order[1],["stand"],61,132,66,"pd-b2")}${bustAt(order[0],["cheer0"],150,104,82,"pd-b1")}
     </svg>`;
-    return `<div class="pd-bub" aria-live="polite"><b>${esc(line)}</b><span>${esc(CHARS[win].name)}${win===me?" (you)":""}</span></div>`+svg;
+    return `<div class="pd-bub" aria-live="polite"><b>${esc(line)}</b><span>${esc(NM?NM[0].n:CHARS[win].name)}${wme?" (you)":""}</span></div>`+svg;
   }catch(e){ return ""; } };
 })();
 
@@ -2711,7 +2713,7 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
       const now=performance.now();
       const live=!paused && !locked && !document.hidden && cur && qs && qs[i] && !$("play").classList.contains("hidden"), slow=qs&&qs[i]&&qs[i].retry ? .4 : 1;
       if(qid!==i){ qid=i; last=now; const r=Math.max(.3, L.hare+(Math.random()-.6)*.4)/L.hare; mul=[0.9+Math.random()*.2, r*.85]; }  // the second rival is the slower one
-      if(live){
+      if(live && !(window.MPR&&MPR.on)){
         const dt=Math.min(.25,Math.max(0,(now-last)/1000));
         let T=TREF[lvl]||7; if(cur.kind!=="mc") T*=1.6; if(cur.say) T*=1.25;
         const v=L.hare/T*slow;
@@ -2810,7 +2812,7 @@ let RIV64=null;
     const R=(typeof rivals==="function")?rivals():["hare","panda"];
     const D=dressMe(), sig=me+JSON.stringify(D);
     if(RV.me!==sig){ RV.me=sig; RV.ride=D.ride; look(RV.vm.viewModel("me"),me,D); }
-    if(RV.R!==R.join()){ RV.R=R.join(); look(RV.vm.viewModel("r1"),R[0],{}); look(RV.vm.viewModel("r2"),R[1],{}); }
+    { const W=(window.MPR&&MPR.on)?MPR.wear():[[],[]], sg=R.join()+JSON.stringify(W); if(RV.R!==sg){ RV.R=sg; look(RV.vm.viewModel("r1"),R[0],{wear:W[0]}); look(RV.vm.viewModel("r2"),R[1],{wear:W[1]}); } }
     if(RV.f++%30===0){ scene(); document.body.classList.add("rvme");
       // the paper diorama replaces the drawn scenery on the classic track; shop track themes keep their coloured scenery
       { const pm=window.PAPERMAP?PAPERMAP():(trackOn()?null:"meadow"), pp=!!pm; if(pm) swapMap(pm); setNum(RV.vm,"paperO",pp?1:0); setNum(RV.vm,"vecO",pp?0:1); document.body.classList.toggle("pp",pp); }
@@ -3254,7 +3256,7 @@ let RIV64=null;
   const wref=w=>{ if(w&&w.verb){ const v=VERBS.indexOf(w.verb); return v<0?null:{v,f:w.f}; } const k=WORDS.indexOf(w); return k<0?null:{w:k}; };
   const wget=r=>{ if(!r) return null; if(r.v!==undefined){ const v=VERBS[r.v]; if(!v) return null; return {verb:v, f:r.f, en:v.inf+" – "+v.past+(v.pp?" – "+v.pp:""), de:v.de, em:r.f==="past"?"⏮️":"✅", b:0, ex:"", x:""}; } return WORDS[r.w]||null; };
   const raceClr=()=>{ try{ localStorage.removeItem(RK); }catch(e){} };
-  function raceSave(){ try{ if($("play").classList.contains("hidden") || i>=qs.length) return;
+  function raceSave(){ try{ if((window.MPR&&MPR.on)) return; if($("play").classList.contains("hidden") || i>=qs.length) return;
       const Q=qs.map(q=>{ const r=wref(q.w); return r?{r,t:q.t,retry:!!q.retry}:null; }); if(Q.some(x=>!x)) return;
       const ms=missed.map(wref); if(ms.some(x=>!x)) return;
       store(RK,JSON.stringify({ts:Date.now(), topic, vform, theme, lvl, page, tricky, Q, i, score, streak, maxSt, wrong, still, ms, retried, retryAt, retryShown, revAt, broke, dist, oppD, goalN})); }catch(e){} }
@@ -4852,6 +4854,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     if(!P.in) return;
     if(m.type==="lobby"){ clearInterval(P.timer); P.lobby=true; if(P.looking) return; pWait(); return; }
     if(m.type==="count"){ clearInterval(P.timer); const b=pScreen(); pTrack(b,"count",0); const w=el("div","crwait"); w.append(el("div","crcd pop","Get ready!"),el("p",null,"The first question is coming.")); b.append(w); snd("beep",false); return; }
+    if(m.type!=="lobby" && P.looking && window.RACERLOOK_END){ RACERLOOK_END(); }
     if(m.type!=="lobby") P.lobby=P.looking=false;
     if(Array.isArray(m.near)) P.near=m.near.slice(0,3);
     if(m.type==="q") return pQuestion(m.q,m.done);
@@ -4861,8 +4864,14 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   }
   // waiting in the lobby: the pupil's figure, and a way to change it without leaving the race
   function pWait(){ const b=pScreen(), w=el("div","crwait");
-    w.append(fig(me,myRide(),myRt(),myWear()),el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon."),
-      btn("ghost crlookbtn","Change my racer",()=>{ P.looking=true; pLook(); }));
+    // v1.0.25: the racer on its own map, like the picture on the race page
+    const sc=el("div","crwscene"), mp=(window.PAPERMAP&&PAPERMAP())||"meadow"; sc.style.backgroundImage="url(img/"+(mp==="meadow"?"pp":mp)+"_scene.webp)"; sc.append(fig(me,myRide(),myRt(),myWear()));
+    w.classList.add("crwait2");
+    w.append(sc,el("h2",null,"You’re in, "+P.name+"!"),el("p",null,"Look at the board. The race starts soon."),
+      btn("ghost crlookbtn","Change my racer",()=>{ P.looking=true; if(!window.RACERLOOK) return pLook();
+        // v1.0.25: the single race's own page (character, race and map), then back to the class race
+        const back=()=>{ if(!P) return; P.looking=false; store("vs6_crrt",theme); store("vs6_char",me); openLay(playLay()); if(P.hello) P.hello(); pWait(); };
+        closeLay(playLay()); RACERLOOK(()=>{ back(); show("class"); },back); }));
     b.append(w); }
   // character, race type, ride and outfit – only what this iPad owns; saved like in the main menu and sent to the board at once
   function pLook(){ const b=pScreen(), card=el("div","crcard crlook");
@@ -4996,7 +5005,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     tile.onclick=openPop;
     strip.appendChild(tile);
   }
-  window.CLASSRACE={ host:()=>H, pupil:()=>P, open:openPop, hostOpen, addBots, makeQs, NET };
+  window.CLASSRACE={ host:()=>H, pupil:()=>P, open:openPop, hostOpen, addBots, makeQs, NET, cleanName, rude, safeWear, safeChar, bust, keepAwake };
 }catch(e){ console.log("class race",e); } })();
 
 /* ==== js/99-menu-flow.js ==== */
@@ -5800,3 +5809,311 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     if(l2) new MutationObserver(upd).observe(l2,{childList:true,characterData:true,subtree:true}); upd(); }
 }catch(e){ console.log("practice page",e); } })();
 
+
+/* ==== js/115-friend-race.js ==== */
+// v1.0.24: "Race your friends" – 2 or 3 players, each on their own iPad, run the normal race against each other.
+// The player who creates the race is the HOST: a 4-digit code, the words (vocabulary or irregular verbs, up to a page)
+// and the level. Friends join with the code and a nickname. Everybody gets the same questions in the same order and
+// answers at their own pace; the other players run in the rivals' lanes (with their outfits), the race picture is the
+// normal one. With only two players a computer runner (run by the host) takes the third lane.
+// Place: how far you got (right answers), then who reached the end first. The host decides the final order and
+// sends it, so every iPad shows the same podium. Nothing is stored about the others; nicknames live only in memory.
+// Connection: the class race's (CLASSRACE.NET): over the internet on the class website, tabs of one browser elsewhere.
+// Coins: full coins for the first 5 races with friends a day, a quarter after that (two tabs could farm coins).
+(function(){ try{
+  const C=window.CLASSRACE; if(!C || !C.NET) return;
+  const NET=C.NET, MAXP=3, GONE_MS=20000, END_WAIT=150000, DAYFULL=5;
+  const BUILD=(((document.querySelector('script[src*="game.js"]')||{}).src||"").split("v=")[1]||"");
+  const BOTT={easy:7,normal:5.5,hard:4.5}, BOTP={easy:.72,normal:.78,hard:.84};
+  const el=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+  const btn=(cls,txt,fn)=>{ const b=el("button",cls,txt); b.type="button"; if(fn) b.onclick=fn; return b; };
+  const $=id=>document.getElementById(id);
+  const MPIN=Math.min(...WORDS.map(w=>w.vp)), MPAX=Math.max(...WORDS.map(w=>w.vp));
+  const myId=()=>{ let v=null; try{ v=sessionStorage.getItem("vs6_mpid"); if(!v){ v="m"+Math.random().toString(36).slice(2,9); sessionStorage.setItem("vs6_mpid",v); } }catch(e){ v=v||"m"+Math.random().toString(36).slice(2,9); } return v; };   // one id per tab
+  const myWear=()=>{ try{ return C.safeWear(["neck","hat","face"].map(sl=>EQ[sl]).filter(k=>k&&OWN.has("hat:"+k))); }catch(e){ return []; } };
+  const myRide=()=>{ try{ return rideOn()?(EQ.ride||""):""; }catch(e){ return ""; } };
+  const VFN={past:"Simple past",pp:"3rd form",both:"Simple past + 3rd form"};
+  const cfgLabel=c=>(c.topic==="verbs"?"Irregular verbs · "+VFN[c.vform]:"Vocabulary")+" · up to p. "+c.page+" · "+LV[c.lvl].name;
+  const wref=w=>{ if(w&&w.verb){ const v=VERBS.indexOf(w.verb); return v<0?null:{v,f:w.f}; } const k=WORDS.indexOf(w); return k<0?null:{w:k}; };
+  const wget=r=>{ if(!r) return null; if(r.v!==undefined){ const v=VERBS[r.v]; if(!v) return null; return {verb:v, f:r.f, en:v.inf+" – "+v.past+(v.pp?" – "+v.pp:""), de:v.de, em:r.f==="past"?"⏮️":"✅", b:0, ex:"", x:""}; } return WORDS[r.w]||null; };
+
+  let F=null;   // the room on this iPad
+  // ---------- what the race core asks (js/18, js/28, js/37) ----------
+  const MPR=window.MPR={ on:false,
+    opps(){ return F ? F.players.filter(p=>p.id!==F.id).slice(0,2) : []; },
+    rv(){ const o=MPR.opps(); return [0,1].map(k=>o[k]?o[k].char:"hare"); },
+    nm(){ const o=MPR.opps(); return [0,1].map(k=>o[k]?o[k].name:"?"); },
+    wear(){ const o=MPR.opps(); return [0,1].map(k=>o[k]&&o[k].wear||[]); },
+    place(){ return F && F.final ? F.final.indexOf(F.id)+1 : 0; },
+    podium(){ if(!F || !F.final) return null; return F.final.map(id=>{ const p=F.players.find(x=>x.id===id)||{}; return {k:p.char||"fox", n:p.name||"?", me:id===F.id}; }); } };
+
+  // ---------- connection ----------
+  const send=(to,m)=>{ if(F && F.net) F.net.send(Object.assign({to},m)); };
+  const pub=()=>F.players.map(({id,name,char,wear,ride,bot})=>({id,name,char,wear,ride,bot:!!bot}));
+  function openRoom(cfg){
+    leaveRoom(true);
+    const code=String(1000+Math.floor(Math.random()*9000));
+    F={host:true, id:"host", code, cfg, phase:"lobby", players:[{id:"host",name:nick(),char:me,wear:myWear(),ride:myRide()}], prog:{}, seen:{}};
+    F.net=NET.open("f"+code,"host",hostMsg); if(!F.net){ F=null; return toast("This device can’t open a race."); }
+    F.hb=setInterval(()=>{ if(!F) return; send("all",{type:"hb"}); watch(); },4000);
+    C.keepAwake(true); render();
+  }
+  function joinRoom(code,status){
+    code=String(code||"").replace(/\D/g,"");
+    if(code.length!==4) return status("Enter the 4-digit code.");
+    const n=nick(); if(!n) return status("Enter a nickname.");
+    if(C.rude(n)) return status("Please choose a different nickname.");
+    leaveRoom(true);
+    const id=myId(); F={host:false, id, code, phase:"join", players:[], prog:{}, seen:{}, last:Date.now()};
+    F.net=NET.open("f"+code,id,guestMsg); if(!F.net){ F=null; return status("This device can’t join races."); }
+    F.status=status; status("Connecting…");
+    F.hello=()=>send("host",{type:"hello",name:n,char:me,wear:myWear(),ride:myRide(),build:BUILD});
+    F.hello();
+    F.wait=setTimeout(()=>{ if(F && F.phase==="join"){ const st=F.status; leaveRoom(true); st("No race found with code "+code+". Check the code and try again."); } },/github\.io$/i.test(location.hostname)?20000:3500);
+    F.hb=setInterval(()=>{ if(!F) return; send("host",{type:"ping"}); watch(); },4000);
+  }
+  function leaveRoom(quiet){
+    if(!F) return; const f=F;
+    if(f.host) send("all",{type:"closed"}); else send("host",{type:"leave"});
+    clearInterval(f.hb); clearTimeout(f.wait); clearTimeout(f.endT); clearTimeout(f.botT); try{ f.net.close(); }catch(e){}
+    F=null; C.keepAwake(false);
+    if(MPR.on) endRace(); if(!quiet) render();
+  }
+  // the host passes every player's progress on; guests and host both draw it on the track
+  function hostMsg(m){ if(!F) return; const from=m.from; F.seen[from]=Date.now();
+    const p=F.players.find(x=>x.id===from);
+    if(m.type==="hello"){
+      if(m.build && BUILD && m.build!==BUILD) return send(from,{type:"reject",why:"version"});
+      const name=C.cleanName(m.name); if(!name || C.rude(name)) return send(from,{type:"reject",why:"name"});
+      if(p){ Object.assign(p,{name,char:C.safeChar(m.char),wear:C.safeWear(m.wear),ride:String(m.ride||"").slice(0,20)}); p.gone=false; }
+      else { if(F.phase!=="lobby") return send(from,{type:"reject",why:"started"});
+        if(F.players.filter(x=>!x.bot).length>=MAXP) return send(from,{type:"reject",why:"full"});
+        F.players.push({id:from,name,char:C.safeChar(m.char),wear:C.safeWear(m.wear),ride:String(m.ride||"").slice(0,20)}); try{ sfx.coin(); }catch(e){} }
+      send(from,{type:"welcome",name});
+      if(F.phase==="lobby"){ lobbyAll(); render(); }
+      else if(F.phase==="race"){ send(from,{type:"start",cfg:F.cfg,players:pub(),Q:F.Q,revAt:F.revAt,resume:true}); Object.keys(F.prog).forEach(id=>send(from,Object.assign({type:"prog",id},F.prog[id]))); }
+      else if(F.phase==="done") send(from,{type:"final",order:F.final});
+      return; }
+    if(!p) return;
+    if(m.type==="leave"){ if(F.phase==="lobby"){ F.players=F.players.filter(x=>x.id!==from); lobbyAll(); render(); } else { p.gone=true; progIn(from,{gone:true}); } return; }
+    if(m.type==="ping"){ if(p.gone){ p.gone=false; } return; }
+    if(m.type==="prog" && F.phase==="race") progIn(from,{d:+m.d||0,s:+m.s||0,st:+m.st||0,done:!!m.done,ft:m.done?(F.prog[from]&&F.prog[from].ft)||Date.now():0});
+  }
+  function guestMsg(m){ if(!F) return; F.last=Date.now();
+    if(m.type==="reject"){ const st=F.status; leaveRoom(true);
+      return st&&st(m.why==="full"?"This race is full (3 players).":m.why==="started"?"This race has already started.":m.why==="version"?"Different game versions: please reload the page on both iPads.":"Please choose a different nickname."); }
+    if(m.type==="welcome"){ clearTimeout(F.wait); if(F.phase==="join") F.phase="lobby"; store("vs6_crname",m.name); return; }
+    if(m.type==="lobby"){ F.players=m.players; F.cfg=m.cfg; if(F.phase!=="race"||F.final){ if(MPR.on) endRace(); F.phase="lobby"; F.final=null; F.prog={}; if(vis()==="end"||vis()==="play") goPage(); render(); } else render(); return; }
+    if(m.type==="start"){ F.players=m.players; F.cfg=m.cfg; F.Q=m.Q; F.revAt=m.revAt; if(m.resume && MPR.on) return; begin(); return; }
+    if(m.type==="prog"){ if(m.id!==F.id) progIn(m.id,m,true); return; }
+    if(m.type==="final"){ applyFinal(m.order); return; }
+    if(m.type==="closed"){ if(F.phase==="race") return hostLost(); const v=vis(); leaveRoom(true); toast("The race was closed."); if(v!=="end") goPage(); else render(); }
+  }
+  function lobbyAll(){ send("all",{type:"lobby",players:pub(),cfg:F.cfg}); }
+  // someone left or the iPad went to sleep: in the lobby they are taken out, in a race their runner stops
+  function watch(){ if(!F) return; const now=Date.now();
+    if(F.host){ F.players.forEach(p=>{ if(p.bot || p.id==="host") return; const t=F.seen[p.id]||now; if(now-t>GONE_MS && !p.gone){ p.gone=true;
+        if(F.phase==="lobby"){ F.players=F.players.filter(x=>x!==p); lobbyAll(); render(); } else progIn(p.id,{gone:true}); } }); }
+    else if(F.phase!=="join" && !F.hostGone && now-F.last>GONE_MS*1.5){ if(F.phase==="race") return hostLost(); const v=vis(); leaveRoom(true); toast("Lost the connection."); if(v!=="end") render(); } }
+  // a race goes on without the host: this iPad decides the order itself when it is through
+  function hostLost(){ if(!F || F.hostGone) return; F.hostGone=true; clearInterval(F.hb); const h=F.prog.host; if(h && !h.done) h.gone=true;
+    toast("Lost the connection to "+((F.players[0]||{}).name||"the host")+" – keep racing!"); if(F.waiting) decide(true); }
+
+  // ---------- the race ----------
+  function startRace(){ if(!F || !F.host) return;
+    const humans=F.players.filter(p=>!p.bot);
+    if(humans.length<2) return;
+    F.players=humans.slice(0,MAXP);
+    if(F.players.length===2){ const used=F.players.map(p=>p.char), c=["hare","panda","fox","cat","frog","penguin"].find(k=>!used.includes(k))||"hare";
+      F.players.push({id:"bot",name:CHARS[c].name,char:c,wear:[],ride:"",bot:true}); }
+    begin(); }
+  function begin(){
+    const c=F.cfg; F.phase="race"; F.final=null; F.prog={}; F.applied={}; F.waiting=false; F.hostGone=false; F.players.forEach(p=>{ F.prog[p.id]={d:0,s:0,st:0,done:false,ft:0,gone:!!p.gone}; });
+    if(!F.keep) F.keep={topic,vform,lvl,L,page};
+    topic=c.topic; vform=c.vform; lvl=c.lvl; L=LV[c.lvl]; page=c.page;
+    const last=store("vs6_last"); MPR.on=true; F.coinF=dayCount()>DAYFULL?.25:1;
+    hidePanels();
+    try{ applyChar(); }catch(e){}
+    start(false);
+    try{ if(last!=null) store("vs6_last",last); }catch(e){}
+    if(F.host){ F.Q=qs.map(q=>({r:wref(q.w),t:q.t})); F.revAt=revAt; send("all",{type:"start",cfg:c,players:pub(),Q:F.Q,revAt}); botRun(); }
+    else { const list=(F.Q||[]).map(x=>({w:wget(x.r),t:x.t})).filter(x=>x.w); if(list.length){ qs=list; goalN=qs.length; setTiers(goalN); revAt=F.revAt==null?99:F.revAt; renderTop(); moveFox(); moveHare(); } }
+    if($("tkname")){ $("tkname").innerHTML="<b>You</b> vs "; $("tkname").append(MPR.nm().join(" & ")); }
+  }
+  function dayCount(){ const d=new Date().toDateString(); let o={}; try{ o=JSON.parse(store("vs6_mpday")||"{}"); }catch(e){} if(o.d!==d) o={d,n:0}; o.n++; store("vs6_mpday",JSON.stringify(o)); return o.n; }
+  // the computer runner (two players): the host lets it answer at a level-like pace and passes it on like a player
+  function botRun(){ const b=F.players.find(p=>p.bot); if(!b) return; let n=0; const N=F.Q.length;
+    const step=()=>{ if(!F || F.phase!=="race") return; n++; const pr=F.prog.bot; const d=pr.d+(Math.random()<BOTP[F.cfg.lvl]?1:0);
+      progIn("bot",{d,s:pr.s+(d>pr.d?100:0),st:0,done:n>=N,ft:n>=N?Date.now():0});
+      if(n<N) F.botT=setTimeout(step,(BOTT[F.cfg.lvl]||5.5)*1000*(.75+Math.random()*.6)); };
+    F.botT=setTimeout(step,1500+(BOTT[F.cfg.lvl]||5.5)*1000*(.75+Math.random()*.5)); }
+  function progIn(id,m,relayed){ if(!F || F.phase!=="race") return; const pr=F.prog[id]||(F.prog[id]={d:0,s:0,st:0,done:false,ft:0});
+    ["d","s","st","done","ft","gone"].forEach(k=>{ if(m[k]!==undefined) pr[k]=m[k]; });
+    if(F.host && !relayed) send("all",Object.assign({type:"prog",id},pr));
+    // only the step is added: the race camera (js/113) eases a jump in, as it does for the computer rivals
+    const k=MPR.opps().findIndex(p=>p.id===id); if(k>=0 && MPR.on){ const ap=F.applied||(F.applied={}), dd=(pr.d||0)-(ap[id]||0); ap[id]=pr.d||0; if(dd) oppD[k]=Math.max(0,Math.min(goalN,oppD[k]+dd)); moveHare(); }
+    waitText(); check(); }
+  function myProg(done){ if(!F || F.phase!=="race") return; const m={d:dist,s:score,st:streak,done:!!done};
+    if(F.host){ progIn("host",Object.assign(m,{ft:done?(F.prog.host.ft||Date.now()):0})); } else { F.prog[F.id]=Object.assign(F.prog[F.id]||{},m); send("host",Object.assign({type:"prog"},m)); } }
+  // the host ends the race when every player is through (or gone), at the latest 2½ minutes after the first one
+  function check(){ if(!F || !F.host || F.phase!=="race") return; const P=F.players.filter(p=>!p.bot), pr=F.prog;
+    const allIn=P.every(p=>pr[p.id] && (pr[p.id].done || pr[p.id].gone));
+    if(P.some(p=>pr[p.id]&&pr[p.id].done) && !F.endT) F.endT=setTimeout(()=>{ if(F && F.phase==="race") decide(); },END_WAIT);
+    if(allIn) decide(); }
+  function decide(local){ if(!F || F.phase!=="race") return; const pr=F.prog;
+    const order=F.players.map(p=>p.id).sort((a,b)=>{ const A=pr[a]||{}, B=pr[b]||{}; return (B.d||0)-(A.d||0) || (A.ft||9e15)-(B.ft||9e15) || (B.s||0)-(A.s||0); });
+    if(!local) send("all",{type:"final",order}); applyFinal(order); }
+  function applyFinal(order){ if(!F || !Array.isArray(order)) return; clearTimeout(F.endT); clearTimeout(F.botT);
+    F.final=order.filter(id=>F.players.some(p=>p.id===id)); F.phase="done";
+    if(!MPR.on) return;
+    MPR.opps().forEach((p,k)=>{ const pr=F.prog[p.id]; if(pr) oppD[k]=Math.min(goalN,pr.d); });
+    if(F.waiting){ F.waiting=false; fin0(); } else if(vis()==="play"){ toast("The race is over!"); fin0(); } }
+  // own answers go out at once
+  const an0=answer; answer=function(){ const r=an0.apply(this,arguments); try{ if(MPR.on) myProg(false); }catch(e){} return r; };
+  // at the end of the questions you wait at the finish until the others are through
+  const fin0=finish; finish=function(){ if(!MPR.on || !F) return fin0.apply(this,arguments);
+    if(F.final) return fin0.apply(this,arguments);
+    if(F.waiting) return; F.waiting=true;
+    try{ cancelAnimationFrame(raf); setKb(false); sheetClose(); $("card").hidden=true; trackMode(dist>=goalN?"cheer":"rest"); }catch(e){}
+    $("ans").innerHTML='<div class="cd mpwait"><b>Finished!</b><p></p></div>'; waitText();
+    myProg(true); if(F.hostGone) decide(true); else check(); };
+  function waitText(){ const p=document.querySelector("#ans .mpwait p"); if(!p || !F) return;
+    const left=F.players.filter(x=>x.id!==F.id && !x.bot && F.prog[x.id] && !F.prog[x.id].done && !F.prog[x.id].gone).map(x=>x.name);
+    p.textContent=left.length?"Waiting for "+left.join(" and ")+"…":"Everybody is through!"; }
+  // coins: a quarter after the first 5 races with friends of the day
+  const ac0=addCoins; addCoins=function(n){ if(MPR.on && F && F.coinF<1) n=n*F.coinF; return ac0.call(this,n); };
+  function endRace(){ MPR.on=false; if(F && F.keep){ ({topic,vform,lvl,L,page}=F.keep); F.keep=null; } else if(MPR.keep){ ({topic,vform,lvl,L,page}=MPR.keep); }
+    try{ applyChar(); updRules(); }catch(e){} document.body.classList.remove("mpend");
+    const a=$("again"), a2=$("again2"), ch=$("change"); if(a){ a.textContent=TXT.again; a.disabled=false; } if(a2) a2.textContent=TXT.again2; if(ch) ch.textContent=TXT.change; }
+  const TXT={}; ["again","again2","change"].forEach(k=>{ const b=$(k); TXT[k]=b?b.textContent:""; });
+  // the result page: "Race again" (host) or waiting for the host, and "Leave"
+  const se0=showEnd; showEnd=function(){ const r=se0.apply(this,arguments); try{ if(MPR.on && F){ document.body.classList.add("mpend");
+      endButtons(); if(F.hostGone) toast("The connection broke – other devices may show a different order."); else if(F.coinF<1) toast("Races with friends give full coins "+DAYFULL+" times a day"); } }catch(e){} return r; };
+  function endButtons(){ const a=$("again"), a2=$("again2"); if(!a||!a2) return;
+    a.textContent=F&&F.host?"Race again":F&&F.hostGone?"Race over":"Waiting for "+((F&&F.players[0]||{}).name||"the host")+"…"; a.disabled=!(F&&F.host);
+    a2.textContent="Leave"; const ch=$("change"); if(ch) ch.textContent="Leave"; }
+  document.addEventListener("click",e=>{ if(!MPR.on) return; const b=e.target.closest&&e.target.closest("#again,#again2,#change,#doquit"); if(!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(b.id==="again"){ if(F && F.host){ rematch(); } return; }
+    if(b.id==="doquit"){ $("quitm").classList.add("hidden"); runId++; paused=false; cancelAnimationFrame(raf); locked=true; trackMode(null); document.body.classList.remove("onfire"); }
+    MPR.keep=F&&F.keep; leaveRoom(true); MPR.keep=null; endRace(); goPage(); render(); },true);
+  function rematch(){ if(!F) return; F.phase="lobby"; F.final=null; F.prog={}; F.players=F.players.filter(p=>!p.bot && !p.gone); endRace(); lobbyAll(); goPage(); render(); }
+  function goPage(){ document.body.classList.remove("mpend"); trackMode(null); show("class"); view="friends"; draw(); }
+
+  // ---------- the Together page (js/112's Class page) ----------
+  const sec=$("class"); if(!sec) return;
+  const body=sec.querySelector(".clbody"), pop=$("hp-class"), bar=$("tabbar"), cb=bar&&bar.querySelector('[data-tab="class"]');
+  const h1=$("clh"); if(h1) h1.textContent="Together";
+  if(cb){ cb.innerHTML='<svg class="tbi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.3"/><path d="M2.8 19.5c.6-3.4 2.9-5.3 5.7-5.3s5.1 1.9 5.7 5.3"/><circle cx="16.6" cy="7.2" r="2.7"/><path d="M15.4 12.6c.4-.1.8-.1 1.2-.1 2.4 0 4.3 1.6 4.8 4.6"/></svg><span class="tbl">Together</span>'; }
+  const vis=()=>(document.querySelector("main > section:not(.hidden)")||{}).id;
+  let view="hub";
+  const hub=el("div","mphub"), clsP=el("div","mppanel mpcls"), frP=el("div","mppanel mpfr");
+  const card=(img,t,v)=>{ const b=btn("mpcard",null,()=>{ view=v; draw(); if(v==="class") C.open(); });
+    const i=el("img"); i.src=img; i.alt=""; i.loading="lazy"; b.append(i,el("b",null,t)); return b; };
+  hub.append(card("img/mp_friends.jpg","Race your friends","friends"),card("img/mp_class.jpg","Class race","class"));
+  const back=()=>btn("iconbtn mpback","←",()=>{ view="hub"; draw(); });
+  { const b=back(); b.setAttribute("aria-label","Back"); clsP.append(b); }
+  const art=body.querySelector(".clart"); if(art) art.remove();
+  if(pop) clsP.append(pop);
+  body.append(hub,clsP,frP);
+  function hidePanels(){ /* the race takes the screen; the page is drawn again when it comes back */ }
+  function draw(){ hub.hidden=view!=="hub"; clsP.hidden=view!=="class"; frP.hidden=view!=="friends"; if(view==="friends") render();
+ }
+  // the class race's join form gets the classroom picture on top, also when it draws itself again
+  const clsBan=()=>{ const cj=clsP.querySelector(".crjoin"); if(cj && !cj.parentNode.querySelector(":scope > .mpban")) cj.before(banner("img/mp_class.jpg")); };
+  new MutationObserver(clsBan).observe(clsP,{childList:true,subtree:true});
+  // the tab opens the two big pictures (or the room you are in)
+  if(cb) cb.onclick=()=>{ const open=()=>{ show("class"); view=F?"friends":"hub"; draw(); };
+    if(vis()==="class"){ view=F?"friends":"hub"; draw(); return; }
+    document.documentElement.classList.add("vt-tab"); (window.flow?window.flow(open):open()); setTimeout(()=>document.documentElement.classList.remove("vt-tab"),900); };
+  const nick=()=>C.cleanName(store("vs6_crname")||"");
+  // v1.0.25: creating a race and changing your racer use the single race's own pages (#pick, #start) instead of a form
+  const pickS=$("pick"), startS=$("start"), goB=$("go"), ph1=pickS&&pickS.querySelector(".headrow h1"), PH1=ph1?ph1.textContent:"";
+  const MAPIMG={classic:"pp",desert:"museum",beach:"london",autumn:"autumn",winter:"winter",night:"night",candy:"candy",space:"space"};
+  const mapNow=()=>{ const m=(window.PAPERMAP&&PAPERMAP())||"meadow"; return m==="meadow"?"pp":m; };
+  const flowGo=(fn,back)=>window.flow?window.flow(fn,back):fn();
+  let PM=null, PMcb=null, PMab=null;   // "host": create a race · "look": change character, race and map
+  const pbk=btn("iconbtn mppback","←",()=>pmDone(false)); pbk.setAttribute("aria-label","Back"); if(ph1) ph1.before(pbk);
+  const look=el("div","mplook"), sft=startS&&startS.querySelector(".foot"); if(sft) sft.before(look);
+  const opt=(on,src,txt,fn)=>{ const b=btn("mplopt"+(on?" on":""),null,()=>{ fn(); try{ sfx.tap(); }catch(e){} drawLook(); }); b.setAttribute("aria-pressed",String(on));
+    const i=el("img"); i.alt=""; i.src=src; i.loading="lazy"; b.append(i,el("span",null,txt)); return b; };
+  function drawLook(){ look.innerHTML=""; if(!PM) return;
+    const row=(t,items,hint)=>{ const r=el("div","mplrow"); r.append(el("h2",null,t)); const g=el("div","mplopts"); items.forEach(x=>g.append(x)); r.append(g); if(hint) r.append(el("p","mplhint",hint)); look.append(r); };
+    if(PM==="look"){ const runImg=(document.querySelector('#pick .rc-s[data-t="run"] img')||{}).src||"img/card_run.webp";
+      row("Race",[["run","Running"],["car","Car race"],["horse","Horse race"]].map(([t,n])=>opt(theme===t,t==="run"?runImg:"img/card_"+t+".webp",n,()=>{
+        const pc=document.querySelector(`.pickc[data-t="${t}"]`); if(pc) pc.click(); else { theme=t; store("vs6_theme",t); applyTheme(); } }))); }
+    const own=SHOP.track.filter(([id])=>id==="classic"||OWN.has("track:"+id));
+    row("Map",own.map(([id,n])=>opt(id==="classic"?!trackOn():EQ.track===id,"img/"+MAPIMG[id]+"_scene.webp",n,()=>{
+      EQ.track=id==="classic"?"":id; saveShop(); try{ applyChar(); }catch(e){} try{ updRules(); }catch(e){} try{ pickFox(); }catch(e){} })),own.length<2?"More maps in the shop.":""); }
+  const TTL=()=>({vocab:"Vocabulary",verbs:"Irregular verbs",listen:"Listen & spell"}[topic]||"Vocabulary")+" · "+({run:"Running",car:"Car race",horse:"Horse race"}[theme]||"Running");
+  function goFix(){ if(!PM||!goB) return; const t=$("thname");
+    if(PM==="look"){ const ok=charOwned(me); goB.disabled=!ok; goB.textContent=ok?"Done":"Choose another character"; if(t) t.textContent="My racer"; }
+    else { if(!goB.disabled) goB.textContent="Open the race"; if(t) t.textContent="Friend race"; } }
+  const urF=updRules; updRules=function(){ const r=urF.apply(this,arguments); try{ goFix(); }catch(e){} return r; };
+  const acF=applyChar; applyChar=function(){ const r=acF.apply(this,arguments); try{ goFix(); }catch(e){} return r; };
+  const atF=applyTheme; applyTheme=function(){ const r=atF.apply(this,arguments); try{ goFix(); }catch(e){} return r; };
+  const apF=applyTopic; applyTopic=function(){ const r=apF.apply(this,arguments); try{ goFix(); }catch(e){} return r; };
+  const pgIn=$("page"), PGPH=pgIn?pgIn.placeholder:"";
+  function pmEnter(mode,cb,abort){ if(pgIn) pgIn.placeholder="Page";
+    PM=mode; PMcb=cb||null; PMab=abort||null; document.body.classList.add("mpp","mpp-"+mode); if(ph1) ph1.textContent="Friend race";
+    if(mode==="host" && topic!=="vocab" && topic!=="verbs"){ topic="vocab"; store("vs6_topic",topic); try{ applyTopic(); }catch(e){} }
+    const lv=$("levels"), col=lv&&lv.parentNode; if(mode==="host" && col) col.append(look); else if(sft) sft.before(look);
+    drawLook(); flowGo(()=>{ show(mode==="look"?"start":"pick"); goFix(); window.scrollTo(0,0); }); }
+  function pmClear(){ if(!PM) return null; if(pgIn) pgIn.placeholder=PGPH; const r=[PMcb,PMab]; PM=null; PMcb=PMab=null; document.body.classList.remove("mpp","mpp-host","mpp-look"); if(ph1) ph1.textContent=PH1;
+    look.innerHTML=""; try{ updRules(); }catch(e){} { const t=$("thname"); if(t) t.textContent=TTL(); } return r; }
+  function pmDone(ok,after){ if(!PM) return; flowGo(()=>{ const r=pmClear()||[]; if(r[0]) r[0](ok); else { show("class"); view="friends"; draw(); } if(after) after(); },true); }
+  window.RACERLOOK=(cb,abort)=>pmEnter("look",cb,abort);
+  window.RACERLOOK_END=()=>{ const r=pmClear(); if(r && r[1]) r[1](); };
+  if(goB) goB.addEventListener("click",e=>{ if(!PM) return; e.stopImmediatePropagation(); e.preventDefault();
+    if(PM==="host"){ if(goB.disabled) return; const c={topic:topic==="verbs"?"verbs":"vocab",vform,lvl,page}; pmDone(true,()=>openRoom(c)); }
+    else pmDone(true); },true);
+  { const bk=$("back"); if(bk) bk.addEventListener("click",e=>{ if(PM!=="look") return; e.stopImmediatePropagation(); e.preventDefault(); pmDone(false); },true); }
+  if(bar) bar.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-tab]"); if(!b||!PM) return; const r=pmClear(); if(r && r[1]) r[1](); },true);
+  function changeRacer(){ pmEnter("look",()=>{ show("class"); view="friends";
+      if(F){ const p=F.players.find(x=>x.id===F.id); if(p){ p.char=me; p.wear=myWear(); p.ride=myRide(); } if(F.host) lobbyAll(); else if(F.hello) F.hello(); }
+      draw(); }); }
+
+  const unitOf=pg=>Math.max(...WORDS.filter(w=>w.vp<=pg).map(w=>w.b));
+  function banner(src){ const f=el("div","mpban"), i=el("img"); i.src=src; i.alt=""; f.append(i); return f; }
+  function nameField(){ const l=el("label","crfield"); l.append(el("span",null,"Nickname")); const ni=el("input"); ni.maxLength=12; ni.placeholder="e.g. Speedy Fox";
+    ni.setAttribute("autocomplete","off"); ni.setAttribute("autocorrect","off"); ni.spellcheck=false; ni.value=store("vs6_crname")||"";
+    ni.oninput=()=>store("vs6_crname",ni.value); l.append(ni,el("small","crhint","Don’t use your real name.")); return l; }
+  function render(){ if(view!=="friends") return; frP.innerHTML=""; const b=back(); b.setAttribute("aria-label","Back"); frP.append(b);
+    const box=el("div","mpbox mpwide"); frP.append(box);
+    if(F && F.phase!=="join") return lobby(box);
+    home(box); }
+  function home(box){ box.append(banner("img/mp_friends.jpg")); const f=el("div","crjoin mpjoin");
+    const l1=el("label","crfield"); l1.append(el("span",null,"Race code")); const ci=el("input"); ci.inputMode="numeric"; ci.maxLength=4; ci.placeholder="1234"; ci.setAttribute("autocomplete","off"); ci.setAttribute("aria-label","Race code"); l1.append(ci);
+    const cols=el("div","mpcols"); cols.append(l1,nameField());
+    const st=el("p","crstatus"); st.setAttribute("role","status");
+    const j=btn("primary","Join the race",()=>joinRoom(ci.value,t=>{ st.textContent=t; }));
+    ci.onkeydown=e=>{ if(e.key==="Enter") j.click(); };
+    const mk=btn("ghost mpmake","Create a race",()=>{ if(!nick()){ st.textContent="Enter a nickname."; return; } if(C.rude(nick())){ st.textContent="Please choose a different nickname."; return; } pmEnter("host"); });
+    f.append(cols,j,st,el("div","mpor","or"),mk); box.append(f); }
+  function chips(c){ const w=el("div","mpchips"), chip=(ic,t)=>{ const s=el("span","mpchip"); if(ic){ const i=el("img"); i.src=ic; i.alt=""; s.append(i); } s.append(el("b",null,t)); w.append(s); };
+    if(c.topic==="verbs"){ chip("img/ic_verbs.webp","Irregular verbs"); chip(null,VFN[c.vform]+" · up to p. "+c.page); }
+    else { chip("img/ic_book.webp","Vocabulary"); chip(null,"Unit "+unitOf(c.page)+" · up to p. "+c.page); }
+    chip(null,LV[c.lvl].name); return w; }
+  function lobby(box){ const w=el("div","mplobby"), P=F.players.filter(p=>!p.bot);
+    const sc=el("div","mpscene"); sc.style.backgroundImage="url(img/"+mapNow()+"_scene.webp)";
+    for(let k=0;k<MAXP;k++){ const p=P[k], s=el("div","mpr"+(p?"":" free")+(p&&p.id===F.id?" me":""));
+      if(p){ const i=el("img"); i.src=C.bust(p.char); i.alt=""; s.append(i,el("span","tag",p.name+(p.id===F.id?" (you)":""))); }
+      else { s.append(el("i",null,"?"),el("span","tag",k===2&&P.length===2?"Computer":"Free")); }
+      sc.append(s); }
+    const ch=btn("mpchange",null,changeRacer); ch.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>My racer</span>'; ch.setAttribute("aria-label","Change my racer"); sc.append(ch);
+    w.append(sc);
+    const info=el("div","mpinfo");
+    if(F.host){ const cd=el("div","mpcode"); cd.append(el("span",null,"Code"),el("b",null,F.code)); info.append(cd); }
+    if(F.cfg) info.append(chips(F.cfg)); w.append(info);
+    w.append(el("p","mpsmall",F.host?(P.length<2?"Your friends join with the code.":""):"Waiting for "+((P[0]||{}).name||"the host")+" to start…"));
+    const row=el("div","mpbtns"); row.append(btn("mpclose",F.host?"Close the race":"Leave the race",()=>{ leaveRoom(); }));
+    if(F.host){ const go=btn("primary","Start the race",startRace); go.disabled=P.length<2; row.append(go); }
+    w.append(row);
+    box.append(w); }
+  // back from a race on the page: the room again
+  const sh=show; show=function(id){ if(PM && id!=="pick" && id!=="start"){ const q=pmClear(); if(q && q[1]) setTimeout(q[1],0); }
+    const r=sh.apply(this,arguments); if(id==="class") draw();
+    if(PM && id==="start"){ try{ goFix(); }catch(e){} setTimeout(()=>{ try{ goFix(); }catch(e){} },0); }
+    if(PM && bar){ bar.querySelectorAll("button[data-tab]").forEach(b=>{ if(b.dataset.tab==="class") b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); } if(MPR.on && id!=="play" && id!=="end" && F && F.phase!=="race"){ endRace(); } return r; };
+  draw();
+}catch(e){ console.log("friend race",e); } })();
