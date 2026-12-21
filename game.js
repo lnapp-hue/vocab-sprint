@@ -4277,6 +4277,19 @@ window.GOLDIFY=function(src,keep2x){
   function pic(c,ride,rt,cls,wear){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt);
     const i=dressed(rt==="horse"?"horse_"+c:ride?"ride_"+ride+"_"+c:(rt==="car"?"kart_":"run_")+c, cls||"crfig", safeWear(wear));
     i.dataset.k=rt==="horse"?"horse":ride?"ride":rt; return i; }
+  // v1.0.29: the special rides' streak effects, as in the normal race (js/102, css/55–56): x/b = where the trail starts
+  const RFX={broom:{x:6,b:30,h:52,parts:["tr"],front:["tw"]},carpet:{x:9,b:14,h:46,parts:["tr"],front:["tw"]},ufo:{x:4,b:24,h:56,parts:["beam","tr"],front:["tw"]},rocket:{x:0,b:0,parts:["kfl"],always:1}};
+  function rideFx(w,ride){ const c=RFX[ride], uni=ride==="unicorn"; if(!c && !uni) return; w.dataset.fx=ride;
+    const sp=(cls,kids)=>{ const f=el("span",cls); f.setAttribute("aria-hidden","true"); kids.forEach(k=>f.append(el("i",k))); return f; };
+    if(uni){ w.prepend(sp("unirb",[""])); w.append(el("span","unihorn")); }
+    else { const b=sp("rfx"+(c.always?" always":""),c.parts); w.prepend(b); if(c.front) w.append(sp("rfx front",c.front));
+      w.querySelectorAll(".rfx").forEach(f=>{ f.style.setProperty("--fx-x",c.x+"%"); f.style.setProperty("--fx-b",c.b+"%"); if(c.h) f.style.setProperty("--fx-h",c.h+"%"); }); }
+    requestAnimationFrame(()=>fxBox(w)); setTimeout(()=>fxBox(w),600); }
+  // the effect boxes take the size and place of the picture (it is centred with translate -50%)
+  // (the picture is an <svg class="crpic"> with the outfit, or an <img>; the board may be zoomed by the camera)
+  function fxBox(w){ try{ const im=w.querySelector("svg.crpic,img"); if(!im || !w.offsetWidth) return; const wb=w.getBoundingClientRect(), b=im.getBoundingClientRect(), k=wb.width/w.offsetWidth||1;
+      if(!b.width) return; const L=(b.left-wb.left)/k, T=(b.top-wb.top)/k, W=b.width/k, H=b.height/k;
+      w.querySelectorAll(".rfx,.unirb,.unihorn").forEach(f=>{ f.style.left=L.toFixed(1)+"px"; f.style.top=T.toFixed(1)+"px"; f.style.width=W.toFixed(1)+"px"; f.style.height=H.toFixed(1)+"px"; f.style.setProperty("--w",W.toFixed(1)+"px"); }); }catch(e){} }
   // moving figure: two stop-motion poses (runner, horse), a bobbing kart or a paper ride – like the normal race
   function fig(c,ride,rt,wear){ c=safeChar(c); ride=safeRide(ride); rt=safeRt(rt); wear=safeWear(wear);
     const w=el("div","crfg"), im=(src,cls)=>dressed(src.slice(4,-5),cls||"",wear);
@@ -4284,6 +4297,7 @@ window.GOLDIFY=function(src,keep2x){
     if(rt==="horse"){ w.dataset.k="horse"; w.append(im("img/horse_"+c+".webp","fa"),im("img/horse_"+c+"_b.webp","fb")); }
     else if(ride && (window.ANIRIDES||{})[ride]){ w.dataset.k="ani"; w.dataset.a=ride; w.append(im("img/ride_"+ride+"_"+c+".webp","fa"),im("img/ride_"+ride+"_"+c+"_b.webp","fb")); }
     else if(ride){ w.dataset.k=(window.PRIDEFLY||{})[ride]?"fly":"ride"; w.append(im("img/ride_"+ride+"_"+c+".webp")); }
+    if(ride && rt!=="horse") rideFx(w,ride);
     else if(rt==="car"){ w.dataset.k="car"; w.append(im("img/kart_"+c+".webp")); }
     else { w.dataset.k="run"; w.dataset.c=c; w.append(im("img/runk_"+c+"_a.webp","fa"),im("img/runk_"+c+"_b.webp","fb")); }
     return w; }
@@ -4364,7 +4378,7 @@ window.GOLDIFY=function(src,keep2x){
             w.append(el("span","crtag",p.name),f); lanes.append(w); R={id:p.id,el:w,box:f,char:safeChar(p.char),wear:safeWear(p.wear),pose:"run",runner:!safeRide(p.ride)&&safeRt(p.rt)==="run"}; B.racers.set(p.id,R);
             w.style.setProperty("--x",p.from!=null?String(p.from):"-0.15"); void w.offsetWidth; w.classList.remove("enter"); }
           R.el.style.setProperty("--x",(+p.x).toFixed(4)); R.el.style.setProperty("--ln",p.ln); R.ln=+p.ln||0; R.el.style.zIndex=10+(3-p.ln)*2; R.rive=R.runner && p.ln===BACK;
-          R.el.classList.toggle("lead",!!p.lead); R.fire=!!p.fire && !calm(); R.el.classList.toggle("fire",R.fire); R.el.classList.toggle("me",!!p.me); R.el.querySelector(".crtag").textContent=p.tag||p.name; R.x=+p.x; });
+          R.el.classList.toggle("lead",!!p.lead); const wasF=R.fire; R.fire=!!p.fire && !calm(); R.el.classList.toggle("fire",R.fire); R.el.classList.toggle("crfx",!!R.box.dataset.fx); if(R.box.dataset.fx && (!wasF || !R.fxok)){ fxBox(R.box); R.fxok=!!R.box.querySelector(".rfx,.unirb")&&!!R.box.querySelector(".rfx,.unirb").style.width; } R.el.classList.toggle("me",!!p.me); R.el.querySelector(".crtag").textContent=p.tag||p.name; R.x=+p.x; });
         B.racers.forEach((R,id)=>{ if(seen.has(id)) return; B.racers.delete(id); R.el.classList.add("leave"); R.el.style.setProperty("--x",(R.x||0)>.5?"1.25":"-0.25"); setTimeout(()=>R.el.remove(),1200); });
         assignSlots(B,list.map(p=>B.racers.get(p.id)).filter(R=>R&&R.rive)); },
       // v1.0.23 camera: cam(id, zoom, secs) zooms onto a racer (where it is heading), cam(null) shows the whole track again.
@@ -5234,6 +5248,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
       const w=s[0]*Ws*sc*off[2], hh=s[1]*Ws*sc*off[2], sl=(typeof OSLOT!=="undefined"&&OSLOT[k])||"";
       h+=`<g class="acc acc-${sl}" style="--i:${j}"><image href="${href}?v=${V}" x="${F(-w/2)}" y="${F(-hh/2)}" width="${F(w)}" height="${F(hh)}" preserveAspectRatio="none" transform="translate(${F(x)} ${F(y)}) rotate(${F(r+ang)})"/></g>`; });
     return {W,H,h}; }
+  window.RIDEOUTSVG=(cls,key,list)=>svg(cls,key,list);   // v1.0.28: the friend race dresses the other players' rides too (js/115)
   function svg(cls,key,list){ const it=items(key,list); if(!it||!it.h) return null; const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
     s.setAttribute("class",cls+" rout"); s.setAttribute("viewBox",`0 0 ${it.W} ${it.H}`); s.style.overflow="visible";   /* v1.0.3: a tall hat may stick out above the picture */ s.setAttribute("aria-hidden","true"); s.style.aspectRatio=it.W+"/"+it.H; s.innerHTML=it.h; return s; }
   // the overlay starts its CSS animations later than the picture: put them on the same clock (bob and frame swap)
@@ -5742,7 +5757,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
       const [me,o1,o2]=els();
       if(me){ me.style.transition="none"; me.style.left=(sx(st.pv-kb)-me.offsetWidth)+"px"; }
       [o1,o2].forEach((o,k)=>{ if(!o) return; o.style.transition="none"; const x=sx(oppD[k]); o.style.left=(x-o.offsetWidth)+"px";
-        const h=heads[k], off=x<-o.offsetWidth*.1?-1:x>W+o.offsetWidth*.6?1:0; h.hidden=!off||B.contains("norivals");
+        const h=heads[k], off=x<-o.offsetWidth*.1?-1:x>W+o.offsetWidth*.6?1:0; h.hidden=!off||B.contains("norivals")||(k===1&&B.contains("mp1"));   /* v1.0.28: no head for a lane without a player (friend race of two) */
         if(off){ h.classList.toggle("r",off>0); h.style.bottom=(trk.clientHeight-o.offsetTop-o.offsetHeight*.75)+"px"; } });
       out.fin=sx(goalN); fin.hidden=out.fin>W+30||out.fin<-30; if(!fin.hidden) fin.style.left=(out.fin-7)+"px";
       // hurdle (review questions, iteration 32): it rolls in with the ground from the right edge once you answer, so it
@@ -5884,7 +5899,10 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
   }
   // the host passes every player's progress on; guests and host both draw it on the track
   function hostMsg(m){ if(!F) return; const from=m.from; F.seen[from]=Date.now();
-    const p=F.players.find(x=>x.id===from);
+    let p=F.players.find(x=>x.id===from);
+    if(m.type==="hello" && !p && F.phase==="race"){ const nm=C.cleanName(m.name).toLowerCase(), now=Date.now();
+      const q=F.players.find(x=>!x.bot && x.id!=="host" && String(x.name).toLowerCase()===nm && (x.gone || now-(F.seen[x.id]||0)>8000));
+      if(q){ const old=q.id; rename(old,from); send("all",{type:"rename",from:old,to:from}); p=q; } }
     if(m.type==="hello"){
       if(m.build && BUILD && m.build!==BUILD) return send(from,{type:"reject",why:"version"});
       const name=C.cleanName(m.name); if(!name || C.rude(name)) return send(from,{type:"reject",why:"name"});
@@ -5900,18 +5918,23 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     if(!p) return;
     if(m.type==="leave"){ if(F.phase==="lobby"){ F.players=F.players.filter(x=>x.id!==from); lobbyAll(); render(); } else { p.gone=true; progIn(from,{gone:true}); } return; }
     if(m.type==="ping"){ if(p.gone){ p.gone=false; } return; }
-    if(m.type==="prog" && F.phase==="race") progIn(from,{d:+m.d||0,s:+m.s||0,st:+m.st||0,done:!!m.done,ft:m.done?(F.prog[from]&&F.prog[from].ft)||Date.now():0});
+    if(m.type==="prog" && F.phase==="race") progIn(from,{d:+m.d||0,s:+m.s||0,st:+m.st||0,n:+m.n||0,done:!!m.done,ft:m.done?(F.prog[from]&&F.prog[from].ft)||Date.now():0,gone:false});
   }
   function guestMsg(m){ if(!F) return; F.last=Date.now();
     if(m.type==="reject"){ const st=F.status; leaveRoom(true);
-      return st&&st(m.why==="full"?"This race is full (3 players).":m.why==="started"?"This race has already started.":m.why==="version"?"Different game versions: please reload the page on both iPads.":"Please choose a different nickname."); }
+      return st&&st(m.why==="full"?"This race is full (3 players).":m.why==="started"?"This race has already started. To come back, use the same nickname as before.":m.why==="version"?"Different game versions: please reload the page on both iPads.":"Please choose a different nickname."); }
     if(m.type==="welcome"){ clearTimeout(F.wait); if(F.phase==="join") F.phase="lobby"; store("vs6_crname",m.name); return; }
     if(m.type==="lobby"){ F.players=m.players; F.cfg=m.cfg; if(F.phase!=="race"||F.final){ if(MPR.on) endRace(); F.phase="lobby"; F.final=null; F.prog={}; if(vis()==="end"||vis()==="play") goPage(); render(); } else render(); return; }
-    if(m.type==="start"){ F.players=m.players; F.cfg=m.cfg; F.Q=m.Q; F.revAt=m.revAt; if(m.resume && MPR.on) return; begin(); return; }
-    if(m.type==="prog"){ if(m.id!==F.id) progIn(m.id,m,true); return; }
+    if(m.type==="start"){ F.players=m.players; F.cfg=m.cfg; F.Q=m.Q; F.revAt=m.revAt; if(m.resume && MPR.on) return; F.resume=!!m.resume; begin(); return; }
+    if(m.type==="rename"){ if(m.to!==F.id) rename(m.from,m.to); render(); return; }
+    if(m.type==="prog"){ if(m.id!==F.id) progIn(m.id,m,true); else if(F.resume){ F.resume=false; resumeAt(m); } return; }
     if(m.type==="final"){ applyFinal(m.order); return; }
     if(m.type==="closed"){ if(F.phase==="race") return hostLost(); const v=vis(); leaveRoom(true); toast("The race was closed."); if(v!=="end") goPage(); else render(); }
   }
+  // v1.0.28: a player who comes back gets a new id: the progress moves with them
+  function rename(a,b){ if(!F) return; const q=F.players.find(x=>x.id===a); if(q) q.id=b;
+    if(F.prog[a]){ F.prog[b]=F.prog[a]; delete F.prog[a]; F.prog[b].gone=false; } if(F.applied && F.applied[a]!=null){ F.applied[b]=F.applied[a]; delete F.applied[a]; }
+    if(F.seen) F.seen[b]=Date.now(); if(F.final) F.final=F.final.map(x=>x===a?b:x); }
   function lobbyAll(){ send("all",{type:"lobby",players:pub(),cfg:F.cfg}); }
   // someone left or the iPad went to sleep: in the lobby they are taken out, in a race their runner stops
   function watch(){ if(!F) return; const now=Date.now();
@@ -5938,12 +5961,31 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
   function mapOff(quiet){ if(!MAPK) return; mapBack(); MAPK=null; if(!quiet) try{ applyChar(); }catch(e){} }
   { const ss=saveShop; saveShop=function(){ if(!MAPK) return ss.apply(this,arguments); mapBack(); try{ return ss.apply(this,arguments); } finally{ mapSwap(MAPK.m); } }; }
   // the other players' rides (unicorn, elephant, broom …) are pictures in their lanes, like your own (js/80, js/101)
-  function rideLanes(){ [0,1].forEach(k=>{ const o=$("o"+(k+1)); if(!o) return; const p=MPR.on?MPR.opps()[k]:null, r=p?MPR.ride(k):"";
-      const sig=r?r+"_"+p.char:""; if(o.dataset.rr===sig) return; o.dataset.rr=sig;
-      o.querySelectorAll("img.rvri").forEach(x=>x.remove()); o.className=o.className.replace(/\s*\brv(ride|r-\w+|ani)\b/g,"");
-      if(!r) return; const ani=!!(window.ANIRIDES||{})[r];
-      o.classList.add("rvride","rvr-"+r); if(ani) o.classList.add("rvani");
-      (ani?["","_b"]:[""]).forEach(x=>{ const i=el("img","rvri"+(x?" rvb":" rva")); i.alt=""; i.decoding="async"; i.src="img/ride_"+r+"_"+p.char+x+".webp"; o.append(i); }); }); }
+  // v1.0.28: their pictures sit in a large box (.rvwrap) whose mask cuts out the runners drawn in front of them (your own runner,
+  // the middle lane's runner), so a ride further back stays behind; the outfit items lie on the ride as on your own (js/104)
+  function rideLanes(){ const B=document.body.classList, noRive=B.contains("th-car")||B.contains("th-phorse")||B.contains("th-horse");
+    [0,1].forEach(k=>{ const o=$("o"+(k+1)); if(!o) return; const p=MPR.on?MPR.opps()[k]:null, r=p?MPR.ride(k):"";
+      const wear=r?C.safeWear(p.wear||[]):[], sig=r?r+"_"+p.char+"_"+wear.join(","):"";
+      if(o.dataset.rr!==sig){ o.dataset.rr=sig; o.querySelectorAll(".rvwrap").forEach(x=>x.remove()); o.className=o.className.replace(/\s*\brv(ride|r-\w+|ani)\b/g,"");
+        if(r){ const ani=!!(window.ANIRIDES||{})[r], w=el("div","rvwrap"); o.classList.add("rvride","rvr-"+r); if(ani) o.classList.add("rvani");
+          (ani?["","_b"]:[""]).forEach(x=>{ const cls="rvri "+(x?"rvb":"rva"), i=el("img",cls); i.alt=""; i.decoding="async"; i.src="img/ride_"+r+"_"+p.char+x+".webp"; w.append(i);
+            if(wear.length && window.RIDEOUTSVG){ const sv=RIDEOUTSVG(cls,"ride_"+r+"_"+p.char+x,wear); if(sv) w.append(sv); } });
+          o.append(w); } }
+      const w=o.querySelector(".rvwrap"); if(w) holes(w,k,noRive); }); }
+  const RUNK={fox:[118,137],hare:[99,142],panda:[125,156],frog:[124,127],cat:[120,110],penguin:[111,141]}, HOLE=.0061;
+  function holes(w,k,noRive){ const fr=[], O=MPR.opps();
+    if(!noRive && !(window.prideOn&&prideOn())) fr.push([$("runner"),me]);
+    if(!noRive && k===1 && O[0] && !MPR.ride(0)) fr.push([$("o1"),O[0].char]);
+    const t=$("trk"), z=t&&t.offsetWidth?t.getBoundingClientRect().width/t.offsetWidth:1, wb=w.getBoundingClientRect(), L=[];
+    // the running picture (img/runk_<c>_a) has the Rive runner's shape; its pixels are drawn at HOLE×the lane's height, feet a bit above the lane's bottom
+    fr.forEach(([e,c])=>{ if(!e) return; const b=e.getBoundingClientRect(); if(!b.width) return; c=C.safeChar(c); const n=RUNK[c]||RUNK.fox, k=b.height*HOLE, fw=n[0]*k, fh=n[1]*k, bot=b.bottom-.115*b.height;
+      L.push(["url(img/runk_"+c+"_a.webp)",((b.left+b.width*.47-fw/2-wb.left)/z).toFixed(1)+"px "+((bot-fh-wb.top)/z).toFixed(1)+"px",(fw/z).toFixed(1)+"px "+(fh/z).toFixed(1)+"px"]); });
+    const im=L.map(x=>x[0]).concat("linear-gradient(#000,#000)").join(","), sig=L.map(x=>x.join(" ")).join("|");
+    if(w.dataset.m===sig) return; w.dataset.m=sig; const st=w.style;
+    if(!L.length){ ["mask-image","-webkit-mask-image"].forEach(n=>st.removeProperty(n)); return; }
+    const set=(n,v)=>{ st.setProperty(n,v); st.setProperty("-webkit-"+n,v); };
+    set("mask-image",im); set("mask-position",L.map(x=>x[1]).concat("0 0").join(",")); set("mask-size",L.map(x=>x[2]).concat("100% 100%").join(","));
+    set("mask-repeat","no-repeat"); st.setProperty("mask-composite",L.map(()=>"exclude").concat("add").join(",")); st.setProperty("-webkit-mask-composite",L.map(()=>"xor").concat("source-over").join(",")); }
   window.RVOFF=()=>{ if(!MPR.on) return []; const o=MPR.opps(), r=[]; [0,1].forEach(k=>{ if(!o[k] || MPR.ride(k)) r.push(k+1); }); try{ rideLanes(); }catch(e){} return r; };
   function begin(){
     const c=F.cfg; F.phase="race"; F.final=null; F.prog={}; F.applied={}; F.waiting=false; F.hostGone=false; F.players.forEach(p=>{ F.prog[p.id]={d:0,s:0,st:0,done:false,ft:0,gone:!!p.gone}; });
@@ -5959,7 +6001,12 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     if(F.host){ F.Q=qs.map(q=>({r:wref(q.w),t:q.t})); F.revAt=revAt; send("all",{type:"start",cfg:c,players:pub(),Q:F.Q,revAt}); botRun(); }
     else { const list=(F.Q||[]).map(x=>({w:wget(x.r),t:x.t})).filter(x=>x.w); if(list.length){ qs=list; goalN=qs.length; setTiers(goalN); revAt=F.revAt==null?99:F.revAt; renderTop(); moveFox(); moveHare(); } }
     if($("tkname")){ $("tkname").innerHTML="<b>You</b> vs "; $("tkname").append(MPR.nm().join(" & ")); }
+    { let cd=$("mpcode"); if(!cd){ cd=el("span","mpcodechip"); cd.id="mpcode"; const pt=$("pts"); if(pt) pt.before(cd); } cd.innerHTML=""; cd.append(el("small",null,"Code"),el("b",null,F.code)); cd.title="Lost the connection? Join again with this code and the same nickname."; }
   }
+  // back in the race after a lost connection: where the host saw you last (right answers, points, questions done)
+  function resumeAt(m){ try{ if(!MPR.on || !(+m.d||+m.n)) return; dist=Math.min(goalN,+m.d||0); score=+m.s||0; i=Math.max(0,Math.min(qs.length-1,+m.n||dist));
+      const pt=$("pts"); if(pt){ pt.dataset.v=score; pt.textContent=score; } moveFox(); moveHare(); renderTop(); if(!locked && !$("card").hidden) next();
+      toast("Welcome back – you’re racing again!"); }catch(e){} }
   function dayCount(){ const d=new Date().toDateString(); let o={}; try{ o=JSON.parse(store("vs6_mpday")||"{}"); }catch(e){} if(o.d!==d) o={d,n:0}; o.n++; store("vs6_mpday",JSON.stringify(o)); return o.n; }
   // the computer runner (two players): the host lets it answer at a level-like pace and passes it on like a player
   function botRun(){ const b=F.players.find(p=>p.bot); if(!b) return; let n=0; const N=F.Q.length;
@@ -5968,12 +6015,12 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
       if(n<N) F.botT=setTimeout(step,(BOTT[F.cfg.lvl]||5.5)*1000*(.75+Math.random()*.6)); };
     F.botT=setTimeout(step,1500+(BOTT[F.cfg.lvl]||5.5)*1000*(.75+Math.random()*.5)); }
   function progIn(id,m,relayed){ if(!F || F.phase!=="race") return; const pr=F.prog[id]||(F.prog[id]={d:0,s:0,st:0,done:false,ft:0});
-    ["d","s","st","done","ft","gone"].forEach(k=>{ if(m[k]!==undefined) pr[k]=m[k]; });
+    ["d","s","st","n","done","ft","gone"].forEach(k=>{ if(m[k]!==undefined) pr[k]=m[k]; });
     if(F.host && !relayed) send("all",Object.assign({type:"prog",id},pr));
     // only the step is added: the race camera (js/113) eases a jump in, as it does for the computer rivals
     const k=MPR.opps().findIndex(p=>p.id===id); if(k>=0 && MPR.on){ const ap=F.applied||(F.applied={}), dd=(pr.d||0)-(ap[id]||0); ap[id]=pr.d||0; if(dd) oppD[k]=Math.max(0,Math.min(goalN,oppD[k]+dd)); moveHare(); }
     waitText(); check(); }
-  function myProg(done){ if(!F || F.phase!=="race") return; const m={d:dist,s:score,st:streak,done:!!done};
+  function myProg(done){ if(!F || F.phase!=="race") return; const m={d:dist,s:score,st:streak,n:i,done:!!done};
     if(F.host){ progIn("host",Object.assign(m,{ft:done?(F.prog.host.ft||Date.now()):0})); } else { F.prog[F.id]=Object.assign(F.prog[F.id]||{},m); send("host",Object.assign({type:"prog"},m)); } }
   // the host ends the race when every player is through (or gone), at the latest 2½ minutes after the first one
   function check(){ if(!F || !F.host || F.phase!=="race") return; const P=F.players.filter(p=>!p.bot), pr=F.prog;
@@ -6002,7 +6049,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     p.textContent=left.length?"Waiting for "+left.join(" and ")+"…":"Everybody is through!"; }
   // coins: a quarter after the first 5 races with friends of the day
   const ac0=addCoins; addCoins=function(n){ if(MPR.on && F && F.coinF<1) n=n*F.coinF; return ac0.call(this,n); };
-  function endRace(){ MPR.on=false; mapOff(true); document.body.classList.remove("mp1"); try{ rideLanes(); }catch(e){} if(F && F.keep){ ({topic,vform,lvl,L,page}=F.keep); F.keep=null; } else if(MPR.keep){ ({topic,vform,lvl,L,page}=MPR.keep); }
+  function endRace(){ MPR.on=false; { const cd=$("mpcode"); if(cd) cd.remove(); } mapOff(true); document.body.classList.remove("mp1"); try{ rideLanes(); }catch(e){} if(F && F.keep){ ({topic,vform,lvl,L,page}=F.keep); F.keep=null; } else if(MPR.keep){ ({topic,vform,lvl,L,page}=MPR.keep); }
     try{ applyChar(); updRules(); }catch(e){} document.body.classList.remove("mpend");
     const a=$("again"), a2=$("again2"), ch=$("change"); if(a){ a.textContent=TXT.again; a.disabled=false; } if(a2) a2.textContent=TXT.again2; if(ch) ch.textContent=TXT.change; }
   const TXT={}; ["again","again2","change"].forEach(k=>{ const b=$(k); TXT[k]=b?b.textContent:""; });
