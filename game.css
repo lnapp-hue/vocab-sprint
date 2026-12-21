@@ -2682,6 +2682,7 @@ button.tr-press:not(:disabled){transform:translateY(2px);border-bottom-width:2px
 body.tabs #tabbar{display:flex;position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:6px;padding:6px;border-radius:24px;background:#fffaf0;background-image:var(--grain);box-shadow:0 0 0 4px rgba(255,255,255,.92),0 7px 0 4px rgba(60,40,10,.07),0 14px 32px rgba(60,40,10,.2)}
 #tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:104px;min-height:60px;padding:6px 14px 5px;margin:0;border:2px solid transparent;border-radius:18px;background:transparent;box-shadow:none;font:900 .86rem/1.1 Nunito,sans-serif;color:#6b5a45;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s,transform .12s}
 #tabbar button img,#tabbar button svg{width:32px;height:32px;object-fit:contain;flex:none}
+#tabbar svg.tbi{width:28px;height:28px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 #tabbar button:active{transform:scale(.95)}
 #tabbar button[aria-current="page"]{background:#eaf7dc;border-color:#3f8f12;color:#2f6f0e}
 #tabbar button:focus-visible{outline:3px solid #2862e0;outline-offset:2px}
@@ -2843,7 +2844,7 @@ body.tabs #start #back,#start .bestline,#start #pageinfo small,#start .pagebox .
 @media (min-width:700px){ #prac .prgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important} }
 /* a low window (laptop with a browser bar, the artifact frame): a flatter picture so the setup fits */
 @media (min-width:700px) and (max-height:780px){ #start .scene{aspect-ratio:auto!important;height:clamp(120px,calc(100dvh - 560px),220px)!important} }
-#end #miss.none{display:none!important}
+#end #miss.none{display:flex!important}
 
 /* ==== css/67-level-medals.css ==== */
 #levels button{position:relative}
@@ -3138,3 +3139,113 @@ body.focus #pick #contgo{animation:none!important}
   #start #levels button .lvimg{height:38px!important;margin:0 auto 2px}
   #start #levels button .lvmedal{width:26px;height:26px;top:4px;right:4px}
 }
+
+/* ===== v1.0.17 (test): result screen as cards. Left: level badge, podium, medal card with the way to the next medal.
+   Right: coin ticket, three coloured number cards with icons, a card of words to practise, the week's quests. ===== */
+#end{--ecard:#fffdf6;--eline:#eadfca;--eink:#2b2233;--emut:#8a7a66}
+#end .ecard,#end .endhead,#end #coinsgot,#end #miss,#end .endq{background:var(--ecard);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 6px 14px -6px rgba(60,40,15,.35),0 0 0 1px rgba(120,90,40,.08)}
+/* left column */
+#end .who{display:block;align-self:center;margin:0 auto 6px;padding:5px 14px;border-radius:999px;background:#fff3c4;color:#8a6200;font:900 .78rem/1 Nunito,sans-serif;letter-spacing:.08em;box-shadow:inset 0 0 0 2px #f1d98a}
+#end .endhead{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 16px;margin:10px auto 0;padding:10px 20px 10px 12px;width:min(100%,420px);border-radius:14px 14px 0 0;rotate:-.4deg}
+#end .endhead .tier{font:900 1.55rem/1.1 Nunito,sans-serif;color:#8a5a00;text-align:left}
+#end .next{width:min(100%,420px)!important;max-width:none;margin:0 auto;padding:0 20px 14px;background:var(--ecard);border-radius:0 0 14px 14px;box-shadow:0 8px 14px -8px rgba(60,40,15,.35);rotate:-.4deg;font:800 .9rem/1.3 Nunito,sans-serif;color:var(--emut);text-align:left}
+#end .next i{display:block;height:10px;margin-top:6px;border-radius:6px;background:#efe5d2;overflow:hidden}
+#end .next i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f3b52a,#e48a12)}
+/* right column order */
+#end .ecol-b{gap:12px}
+#end #coinsgot{order:1}#end #focrew{order:2}#end .tiles{order:3}#end #miss{order:4}#end #practm{order:5}#end .endq{order:6}#end #sum{order:7}
+/* coin ticket */
+#end #coinsgot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0;padding:12px 16px;text-align:left;border-left:6px solid #f3b52a;rotate:.3deg}
+#end #coinsgot>br{display:none}
+#end #coinsgot b{font:900 1.6rem/1 Nunito,sans-serif;color:#b57d00}
+#end #coinsgot b .eci{width:26px;height:26px;vertical-align:-5px}
+#end #coinsgot>span:not(.daily){font:800 .92rem/1.2 Nunito,sans-serif;color:var(--emut)}
+#end #coinsgot .daily{margin:0 0 0 auto;padding:5px 12px;border:2px dashed #d9a514;border-radius:10px;background:#fff3c4;color:#6b4700!important;font:900 .88rem/1.1 Nunito,sans-serif;rotate:-2deg}
+/* number cards */
+#end .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;border:0}
+html.paper #end .tile,#end .tile{--c:#f3b52a;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px 12px;border:0!important;border-radius:14px;background:color-mix(in srgb,var(--c) 13%,#fffdf6)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent),0 5px 10px -6px rgba(60,40,15,.35)!important;text-align:left}
+html.paper #end .t-pts{--c:#e9a400}html.paper #end .t-acc{--c:#3f9a17}html.paper #end .t-race{--c:#2d6fd0}
+#end .tile::before{content:"";grid-row:1/3;width:44px;height:44px;border-radius:50%;background:var(--c) center/24px no-repeat}
+#end .t-pts::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203.5l2.6%205.3%205.8.8-4.2%204.1%201%205.8L12%2016.8l-5.2%202.7%201-5.8-4.2-4.1%205.8-.8z%22/%3E%3C/svg%3E")}#end .t-acc::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012.5l4.2%204.2L19%207%22/%3E%3C/svg%3E")}#end .t-race::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2021V4M6%204h11l-2%204%202%204H6%22/%3E%3C/svg%3E")}
+html.paper #end .tile b,#end .tile b{grid-column:2;grid-row:1;background:none;padding:0;font:900 1.7rem/1 Nunito,sans-serif;color:var(--eink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.paper #end .tile span,#end .tile span{grid-column:2;grid-row:2;padding:3px 0 0;font:900 .7rem/1 Nunito,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 75%,#3b2a1a);text-shadow:none}
+/* words to practise */
+#end #miss{margin:0;padding:12px 16px 10px;gap:0;rotate:-.25deg}
+#end #miss p{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:900 1rem/1.2 Nunito,sans-serif;color:#3b2a1a}
+#end #miss p::before{content:"";width:24px;height:24px;flex:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c0392b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205.5A2%202%200%20016%204h5v15H6a2%202%200%2000-2%201.5zM20%205.5A2%202%200%200018%204h-5v15h5a2%202%200%20012%201.5z%22/%3E%3C/svg%3E") center/contain no-repeat}
+#end.allok #miss p{justify-content:center;color:#3f8f12}
+#end.allok #miss p::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233f8f12%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012.5l4.2%204.2L19%207%22/%3E%3C/svg%3E")}
+html.paper #end .miss li,#end .miss li{display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 4px;border:0;border-top:1px dashed var(--eline);border-radius:0;background:none;box-shadow:none;rotate:none;font-size:1rem}
+#end .miss li span:first-child{font-weight:900;color:var(--eink)}
+#end .miss li span:last-child{color:var(--emut);font-weight:700}
+html.paper #end #practm,#end #practm{width:100%;min-height:48px;margin:-6px 0 0;border-radius:0 0 14px 14px;font:900 1rem/1 Nunito,sans-serif;background:#eaf7dc;color:#2f6f0e;box-shadow:inset 0 0 0 2px #cfe8b8}
+#end #miss:has(+#practm:not([hidden])){border-radius:14px 14px 0 0}
+/* quests */
+#end .endq{margin:0;padding:12px 16px 8px;rotate:.25deg;border-radius:14px}
+#end .endq h3{font:900 1rem/1.2 Nunito,sans-serif;color:#3b2a1a;margin:0 0 6px}
+#end .endq h3 img{width:24px;height:24px}
+#end .endq .eq{display:grid;border-top:1px dashed var(--eline)}
+#end .endq .eq i{height:10px}
+/* v1.0.16b: the task line in the race: a coloured paper chip (icon + name), the instruction next to it, the unit on the right */
+#play .dir.tkrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;--tk:#3f8f12;--tkb:#e9f6dc}
+#play .dir.tkrow[data-k=tr]{--tk:#2d6fd0;--tkb:#e3eeff}
+#play .dir.tkrow[data-k=tf]{--tk:#c2417a;--tkb:#fde6ef}
+#play .dir.tkrow[data-k=gap]{--tk:#13867a;--tkb:#ddf4f1}
+#play .dir.tkrow[data-k=mix]{--tk:#d06a12;--tkb:#ffeedd}
+#play .dir.tkrow[data-k=ord]{--tk:#7a45c9;--tkb:#efe6ff}
+#play .dir.tkrow[data-k=pair]{--tk:#a77c00;--tkb:#fff4cc}
+#play .dir.tkrow[data-k=pen]{--tk:#3f8f12;--tkb:#e9f6dc}
+#play .dir.tkrow[data-k=ear]{--tk:#1d84b5;--tkb:#ddf1fb}
+#play .dir.tkrow[data-k=verb]{--tk:#c0392b;--tkb:#fde5e1}
+#play .dir.tkrow .tkchip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--tkb);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tk) 30%,transparent),0 2px 0 color-mix(in srgb,var(--tk) 25%,transparent);rotate:-1.2deg;animation:tkin .35s cubic-bezier(.2,1.4,.4,1) both}
+#play .dir.tkrow .tki{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tk)}
+#play .dir.tkrow .tki svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#play .dir.tkrow .tkn{font:900 1.12rem/1 Nunito,sans-serif;color:var(--tk);white-space:nowrap}
+#play .dir.tkrow .tkh{font:800 1.05rem/1.25 Nunito,sans-serif;color:#4a3b2a;min-width:0}
+#play .dir.tkrow .tku{margin-left:auto;font:800 .72rem/1 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a8977f;white-space:nowrap}
+@keyframes tkin{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+#play .word:has(.dir.tkrow) #tag{display:none}
+/* the German hint in the bubble: small, in brackets after the word */
+#q .qde{font:700 .62em/1 Nunito,sans-serif;color:#8a7a66;letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:.08em}
+@media (max-width:699px){#play .dir.tkrow .tku{display:none}#play .dir.tkrow .tkh{font-size:.95rem}}
+body.kbtight.racing #play .dir.tkrow{gap:6px;margin:2px 0 4px}
+body.kbtight.racing #play .dir.tkrow .tkchip{padding:2px 10px 2px 2px}
+body.kbtight.racing #play .dir.tkrow .tki{width:24px;height:24px}
+body.kbtight.racing #play .dir.tkrow .tki svg{width:15px;height:15px}
+body.kbtight.racing #play .dir.tkrow .tkn{font-size:.9rem}
+body.kbtight.racing #play .dir.tkrow .tkh,body.kbtight.racing #play .dir.tkrow .tku{display:none}
+#q:has(.qde){display:flex!important;align-items:baseline;flex-wrap:wrap;gap:0 .45em;justify-content:flex-start}
+#end .endhead{box-shadow:0 0 0 1px rgba(120,90,40,.08);clip-path:inset(-40px -40px 0 -40px)}
+#end .next{box-shadow:0 8px 14px -8px rgba(60,40,15,.35),0 0 0 1px rgba(120,90,40,.08);clip-path:inset(0 -20px -20px -20px)}
+#end .endhead #emedal{margin-left:6px}
+#end .who{width:fit-content}
+@media (max-width:699px){#end .endhead{padding:6px 14px 4px 8px;gap:2px 10px}#end .endhead .m2{width:72px;height:95px}#end .endhead .tier{font-size:1.3rem}
+  #end .tiles{gap:6px}html.paper #end .tile,#end .tile{grid-template-columns:1fr;justify-items:center;text-align:center;padding:10px 4px;row-gap:4px}
+  #end .tile::before{grid-row:auto;width:34px;height:34px;background-size:19px}html.paper #end .tile b,#end .tile b{grid-column:1;grid-row:auto;font-size:1.35rem}html.paper #end .tile span,#end .tile span{grid-column:1;grid-row:auto}}
+#end .tile b{order:1}#end .tile span{order:2}
+#end .miss li span:first-child{flex:0 0 auto;max-width:55%}
+@media (max-width:699px){#end .endq .eq{grid-template-columns:minmax(0,1fr) 56px 44px;gap:8px;font-size:.88rem}}
+
+/* v1.0.18: podium sun rays turn slowly, the stars twinkle */
+.pd .pd-rays{transform-box:view-box;transform-origin:150px 74px;animation:pdrays 24s linear infinite,pdfade .8s ease-out .9s both}
+.pd .pd-st{transform-box:fill-box;transform-origin:center;animation:pdtw 1.6s ease-in-out infinite alternate}
+@keyframes pdrays{to{rotate:360deg}}
+@keyframes pdfade{from{opacity:0}to{opacity:1}}
+@keyframes pdtw{from{opacity:.25;scale:.6}to{opacity:1;scale:1.1}}
+@media (prefers-reduced-motion:reduce){.pd .pd-rays,.pd .pd-st{animation:none}}
+
+/* v1.0.19: a perfect race shows a green card instead of nothing */
+#end.allok #miss.none{display:flex!important;align-items:center;justify-content:center;padding:16px;background:#eaf7dc;box-shadow:inset 0 0 0 2px #cfe8b8,0 6px 14px -6px rgba(60,40,15,.3)}
+#end.allok #miss.none p{margin:0;font-size:1.15rem;color:#2f6f0e}
+#end.allok #miss.none p::before{width:34px;height:34px;border-radius:50%;background-color:#4fa318;background-size:20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E")}
+/* v1.0.19: the Continue sticker in the game's muted green (like Play again); it still glows, in a softer green */
+html.paper #pick #contgo{background:#7bb55a!important;background-image:var(--grain),radial-gradient(circle at 40% 35%,#9acb7c,#72ad52 72%)!important;box-shadow:0 0 0 2.5px var(--inkl,#2b2233),0 6px 0 #5a8f3e,0 12px 18px rgba(40,25,10,.3)!important;animation:cvglow2 2.2s ease-in-out infinite}
+html.paper #pick #contgo:active{filter:drop-shadow(0 0 14px rgba(140,195,100,.9))}
+@keyframes cvglow2{0%,100%{filter:drop-shadow(0 0 7px rgba(140,195,100,.7)) drop-shadow(0 0 3px rgba(140,195,100,.55))}50%{filter:drop-shadow(0 0 20px rgba(155,205,115,.95)) drop-shadow(0 0 7px rgba(155,205,115,.85))}}
+@media (prefers-reduced-motion:reduce){html.paper #pick #contgo{animation:none;filter:drop-shadow(0 0 10px rgba(115,170,65,.6))}}
+
+/* v1.0.21: Class race – a racer with 5 right answers in a row burns: the kart flame behind the figure */
+.crrun::before{content:"";position:absolute;right:62%;bottom:16%;width:70%;height:42%;background:url(img/fx_fire0.webp) right center/contain no-repeat;opacity:0;transform:scaleX(.3);transform-origin:100% 50%;transition:opacity .3s,transform .3s;pointer-events:none;z-index:-1}
+.crrun.fire::before{opacity:1;transform:scaleX(1);animation:kflame .53s steps(1) infinite,kflick .27s ease-in-out infinite alternate}
+body.focus .crrun::before{display:none}
+@media (prefers-reduced-motion:reduce){.crrun.fire::before{animation:none}}
