@@ -811,7 +811,7 @@ const disp = s => s.replace(/^\(to\)\s*/,"");
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function shuffle(a){ a=a.slice(); for(let j=a.length-1;j>0;j--){ const k=Math.floor(Math.random()*(j+1)); [a[j],a[k]]=[a[k],a[j]]; } return a; }
 const COARSE = (()=>{ try{ return matchMedia("(pointer: coarse)").matches; }catch(e){ return false; } })();
-function setKb(on){ const own=on&&window.VK&&VK.use(); document.body.classList.toggle("kb", !!on&&!own); if(!on&&window.VK) VK.hide(); }
+function setKb(on){ const own=on&&window.VK&&VK.use(); document.body.classList.toggle("kb", !!on&&!own); if(!on&&window.VK){ VK.hide(); VK.hide(); } }
 let runId=0, paused=false, pauseT=0, sheetAt=0;
 function sheetClose(){ $("sheet").className="sheet"; }
 function sheetOpen(ok,title,text,cont,auto){
@@ -2088,7 +2088,9 @@ function next(){
     const inp=box.querySelector("input"), btn=box.querySelector("button");
     const n2=norm2(cur.answer), alts=(cur.alt||[]).map(norm), check=()=>{ if(!inp.value.trim()){ inp.classList.remove("v4shake"); void inp.offsetWidth; inp.classList.add("v4shake"); inp.focus(); return; } const t=norm(/\b(sth|sb)\b/.test(String(cur.answer))&&window.STRIPFILL?STRIPFILL(inp.value):inp.value), exact=t===n||t===n2||alts.includes(t), near=!exact && L.typo && n.length>=5 && lev(t,n)<=1; answer(inp, exact||near, cur.answer, false, near); };
     btn.onclick=check; inp.onkeydown=e=>{ if(e.key==="Enter") check(); }; if(COARSE) inp.addEventListener("focus",()=>setTimeout(()=>window.scrollTo(0,0),350));
-    $("ans").appendChild(box); if(window.VK) VK.show(inp,check); setTimeout(()=>inp.focus({preventScroll:true}),60);
+    $("ans").appendChild(box);
+    // v1.0.33: pairs and sentence order replace this field at once; the keyboard must not come up for them
+    if(cur.kind==="type"){ if(window.VK) VK.show(inp,check); setTimeout(()=>inp.focus({preventScroll:true}),60); }
   }
   t0=performance.now(); tick();
 }
@@ -2294,9 +2296,11 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
   try{ applyChar(); }catch(e){}
 })();
 // question timer shown in the question bubble: mirror the (hidden) timer bar into the card
+window.TIMEFILL=function(card,v){ let t=card._tf; if(!t || !t.isConnected){ const b=card.querySelector(".bubble"); if(!b) return; const w=document.createElement("i"); w.className="tfw"; w.setAttribute("aria-hidden","true"); t=document.createElement("i"); t.className="tfill"; w.appendChild(t); const p=document.createElement("i"); p.className="tpl"; p.setAttribute("aria-hidden","true"); b.prepend(w,p); card._tf=t; } t.style.transform="scaleX("+v.toFixed(4)+")"; };
 (function(){ const f=document.getElementById("fill"), c=document.getElementById("card"); if(!f||!c||!window.MutationObserver) return;
-  const upd=()=>{ const m=/scaleX\(([\d.e-]+)\)/.exec(f.style.transform||""), v=m?Math.max(0,Math.min(1,+m[1])):1;
-    c.style.setProperty("--tl",v.toFixed(4)); const tk=document.getElementById("trk"); if(tk) tk.style.setProperty("--tl",v.toFixed(4)); c.classList.toggle("tlow",f.classList.contains("low")&&v>0); c.classList.toggle("tout",v<=0.001); };
+  // v1.0.33: the colour is a layer of its own that is only squeezed (TIMEFILL); before, the whole bubble was painted again 60 times a second
+  const upd=()=>{ const m=/scaleX\(([\d.e-]+)\)/.exec(f.style.transform||""), v=m?Math.max(0,Math.min(1,+m[1])):1; TIMEFILL(c,v);
+    const tk=document.getElementById("trk"); if(tk && !document.body.classList.contains("cam")) tk.style.setProperty("--tl",v.toFixed(4)); c.classList.toggle("tlow",f.classList.contains("low")&&v>0); c.classList.toggle("tout",v<=0.001); };
   new MutationObserver(upd).observe(f,{attributes:true,attributeFilter:["style","class"]}); upd(); })();
 // camera moments on the paper track: a short zoom on your runner when you jump a hurdle, trip, overtake or cheer at the finish
 (function(){ const t=document.getElementById("trk"); if(!t) return;
@@ -2306,7 +2310,7 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
   const on=()=>{ const b=document.body.classList; return b.contains("rv")&&b.contains("pp")&&!b.contains("kb")&&!b.contains("th-car")&&!b.contains("th-phorse")&&!b.contains("th-horse")&&!t.classList.contains("hidden"); };
   function zoom(s,ms,force){ const now=performance.now(); if(calm||!on()) return; if(!force&&(now<until||now-last<2500)) return;
     const r=document.getElementById("runner"); if(!r) return;
-    t.style.transformOrigin=(r.offsetLeft+r.offsetWidth/2)+"px "+(r.offsetTop+r.offsetHeight*.55)+"px";
+    if(window.CAMBOX&&CAMBOX()) return; t.style.transformOrigin=(r.offsetLeft+r.offsetWidth/2)+"px "+(r.offsetTop+r.offsetHeight*.55)+"px";
     t.style.transform="scale("+s+")"; t.classList.add("zoomed"); until=now+ms; last=now; clearTimeout(tmr); tmr=setTimeout(()=>{ t.style.transform=""; t.classList.remove("zoomed"); },ms); }
   let prev=t.className;
   new MutationObserver(()=>{ const c=t.classList, was=" "+prev+" "; prev=t.className;
@@ -2321,7 +2325,7 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
 // and a streak sets the card's background on fire: 3 in a row = a glow, 6 = flames, 10 = full blaze
 (function(){ const play=document.getElementById("play"), pts=document.getElementById("pts"), main=document.querySelector("main"); if(!play||!pts||!main) return;
   const mw=document.createElement("span"); mw.id="medw"; mw.setAttribute("aria-live","polite"); pts.parentNode.insertBefore(mw,pts);
-  const bn=document.createElement("div"); bn.className="burn"; bn.setAttribute("aria-hidden","true"); bn.innerHTML='<i class="g"></i><i class="e"></i><i class="f1"></i><i class="f2"></i>'; main.prepend(bn);
+  const bn=document.createElement("div"); bn.className="burn"; bn.setAttribute("aria-hidden","true"); bn.innerHTML='<i class="g"></i><i class="f1"><b></b></i><i class="f2"><b></b></i>'; main.prepend(bn);
   const B=document.body.classList, clear=()=>{ B.remove("burn1","burn2","burn3"); };
   let shown=-2;
   const rs=renderStreak; renderStreak=function(){ rs.apply(this,arguments);
@@ -2342,14 +2346,16 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
   // race setup preview
   const sc=document.querySelector("#start .scene"); if(!sc) return;
   const box=document.createElement("div"); box.className="ppscene"; box.setAttribute("aria-hidden","true"); sc.appendChild(box);
-  function draw(){ try{ const R=rivals(), run=!document.body.classList.contains("th-horse");
+  // v1.0.33: only when the start page can be seen; it was drawn again behind every single answer of a race
+  let owed=false; const page=document.getElementById("start");
+  function draw(){ if(document.body.classList.contains("racing")){ owed=true; return; } owed=false; try{ const R=rivals(), run=!document.body.classList.contains("th-horse");
       const pp=run && !!(window.PAPERMAP?PAPERMAP():!trackOn()); document.body.classList.toggle("ppstart",pp); box.style.display=pp?"":"none"; if(!pp) return;
       const B=(id,c)=>`<svg class="${c}" viewBox="${CHARS[id].vb}">${bustSVG(id)}</svg>`;
       box.innerHTML=B(R[1],"b-r2")+B(R[0],"b-r1")+B(me,"b-me")+`<span class="tag" style="left:5%">${CHARS[R[1]].name}</span><span class="tag" style="left:29%">${CHARS[R[0]].name}</span><span class="tag t-me" style="left:62%">You</span>`;
       box.querySelectorAll("svg").forEach(s=>{ const vb=s.viewBox.baseVal; s.style.width=(s.getBoundingClientRect().height*vb.width/vb.height||0)+"px"; }); }catch(e){} }
   const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); draw(); return r; };
   new MutationObserver(()=>draw()).observe(document.getElementById("start"),{attributes:true,attributeFilter:["class"]});
-  new MutationObserver(()=>draw()).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  let sig=""; new MutationObserver(()=>{ const b=document.body.classList, k=[b.contains("racing"),b.contains("th-horse"),b.contains("th-car"),b.contains("th-phorse"),b.contains("focus"),b.contains("goldfx")].join(); if(k===sig && !owed) return; sig=k; draw(); }).observe(document.body,{attributes:true,attributeFilter:["class"]});
   window.addEventListener("resize",draw); draw();
 })();
 
@@ -2365,9 +2371,11 @@ window.RIVIMG={"b_fox_stand":[82.0,82.67,70.67,103.0],"b_fox_point":[80.0,82.67,
     hits.forEach(n=>{ const f=document.createDocumentFragment(); let last=0, s=n.nodeValue; s.replace(RX,(m,i)=>{ if(i>last) f.appendChild(document.createTextNode(s.slice(last,i)));
       const im=document.createElement("img"); im.className="ei"; im.alt=""; im.src="img/ic_"+EM[m]+".webp"; f.appendChild(im); last=i+m.length; return m; });
       if(last<s.length) f.appendChild(document.createTextNode(s.slice(last).replace(/^️/,""))); n.parentNode.replaceChild(f,n); }); }
-  let q=0; const run=()=>{ q=0; fix(document.body); };
-  new MutationObserver(()=>{ if(!q) q=requestAnimationFrame(run); }).observe(document.body,{subtree:true,childList:true,characterData:true});
-  run();
+  // v1.0.33: only the texts that are new are looked through (before: the whole page, at every change of the points)
+  let q=0, todo=new Set(); const run=()=>{ q=0; const T=todo; todo=new Set(); T.forEach(n=>{ if(!n.isConnected) return; if(n.nodeType===3) one(n); else fix(n); }); };
+  const one=n=>{ RX.lastIndex=0; if(RX.test(n.nodeValue) && n.parentElement) fix(n.parentElement); };
+  new MutationObserver(ms=>{ ms.forEach(m=>{ if(m.type==="characterData") todo.add(m.target); else m.addedNodes.forEach(n=>{ if(n.nodeType===3||n.nodeType===1) todo.add(n); }); }); if(!q && todo.size) q=requestAnimationFrame(run); }).observe(document.body,{subtree:true,childList:true,characterData:true});
+  fix(document.body);
   // 2) paper medals (bronze ... grandmaster, a padlock for "none yet")
   medalSVG=function(t){ const f=t<0?"mlock":"m"+Math.min(5,t); return `<svg viewBox="0 0 100 132"><image href="img/ic_${f}.webp" x="-12" y="8" width="124" height="124"/></svg>`; };
   // 3) gift animation: the paper chest
@@ -2553,9 +2561,10 @@ window.RUNPIC=function(id){ const z=RUNSZ[id]||RUNSZ.fox; let h=130, w=h*z[0]/z[
   // the old backdrop code rewrites #worldbg: put the scrolling layer back each time
   const ensure=()=>{ if(sc.parentNode!==wb) wb.appendChild(sc); };
   try{ const wf=worldBG; worldBG=function(){ const r=wf.apply(this,arguments); ensure(); return r; }; }catch(e){}
-  let tile=1; function size(){ tile=Math.max(1,innerHeight*1712/116); sc.style.width=(tile*2+innerWidth+4)+"px"; }
+  // v1.0.33: the strip keeps the small size of its picture and is enlarged by the graphics chip (it was 20,000 points wide before)
+  let k=1; function size(){ k=Math.max(1,innerHeight/116); sc.style.width=Math.ceil(1712+innerWidth/k+4)+"px"; }
   size(); addEventListener("resize",size);
-  window.WBSCROLL=function(px){ ensure(); sc.style.transform="translate3d("+(-(px%tile)).toFixed(1)+"px,0,0)"; };
+  window.WBSCROLL=function(px){ if(sc.parentNode!==wb) ensure(); sc.style.transform="translate3d("+(-(px%(1712*k))).toFixed(1)+"px,0,0) scale("+k+")"; }; WBSCROLL(0);
 })();
 
 /* ==== js/31-paper-karts.js ==== */
@@ -2746,140 +2755,102 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
   strip();
 }catch(e){ console.log("gone items",e); } })();
 // The Rive file (built with the Rive CLI from the RML project), inlined because .riv is not a served type here.
-let RIV64=null;
+
+
+/* ==== js/36-race-painter.js ==== */
+// v1.0.33: the race figures are painted directly on a canvas, without an animation engine. img/race/kit.json holds the movements
+// (recorded picture by picture from the old engine, so they look the same): for every figure and movement the pose and its place,
+// and for every pose where the outfit and the fire tail sit. The pictures are packed one after the other, one file per figure.
+// Costs a small part of the engine: per frame only a handful of pictures are drawn, nothing else is worked out.
+(function(){
+  const DIR="img/race/", IMG={}, ASK={}, PACK={}; let K=null, KP=null;
+  function dec(ab){ const b=new Blob([ab],{type:"image/webp"}), pic=()=>new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=no; im.src=URL.createObjectURL(b); });
+    return typeof createImageBitmap==="function" ? createImageBitmap(b).catch(pic) : pic(); }
+  const get=u=>fetch(u).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); });
+  const kit=()=>KP||(KP=fetch(DIR+"kit.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ K=j; return j; }).catch(e=>{ KP=null; throw e; }));
+  // a pack is simply its pictures one after the other; each says its own length in its first bytes
+  const pack=n=>PACK[n]||(PACK[n]=get(DIR+n+".webp").then(ab=>{ const d=new DataView(ab), N=K.packs[n].split(" "), o={}; let i=0; N.forEach(k=>{ const z=d.getUint32(i+4,true)+8; o[k]=ab.slice(i,i+z); i+=z; }); return o; }).catch(e=>{ delete PACK[n]; throw e; }));
+  const one=(p,n)=>IMG[n]?Promise.resolve():pack(p).then(o=>dec(o[n])).then(im=>{ IMG[n]=im; });
+  // everything a figure needs; true as soon as it can be painted
+  function need(c,wear,gold){ const id=c+(gold?"*":"")+"|"+(wear||[]).join(); let a=ASK[id]; if(a) { if(a.ok) return true; if(!a.bad || performance.now()-a.bad<3000) return false; }
+    a=ASK[id]={ok:false,bad:0};
+    kit().then(()=>{ const F=K.chars[c]; if(!F) throw 0; const L=[one("items","fx_fire0"),one("items","fx_fire1")];
+      F.p.forEach(p=>{ const n=F.pre+p; L.push(one(c,n)); if(gold && window.GBYTES && !IMG["*"+n]) L.push(GBYTES("k_"+n).then(dec).then(im=>{ IMG["*"+n]=im; }).catch(()=>{}));
+        (wear||[]).forEach(w=>{ const it=(F.i[p]||{})[w]; if(it) L.push(one(it[0][1]==="t"?"items":c,it[0])); }); });
+      return Promise.all(L); }).then(()=>{ a.ok=true; }).catch(()=>{ a.bad=performance.now(); }); return false; }
+  let shade=null; function shadow(){ if(shade) return shade; shade=document.createElement("canvas"); shade.width=108; shade.height=12; const x=shade.getContext("2d"); x.fillStyle="rgba(0,0,0,.15)"; x.beginPath(); x.ellipse(54,6,54,5,0,0,Math.PI*2); x.fill(); return shade; }
+  const M=[0,0,0,0,0,0];
+  // q = canvas pixels per unit; the figure's 96 x 118 box starts at X/Y and is S times as large; t = ms since the movement began
+  function draw(g,q,c,mode,t,X,Y,S,o){ const F=K&&K.chars[c]; if(!F) return; const m=F.m[mode]||F.m[2], n=(m.length-2)/8, once=m[0], A=q*S, ox=q*X, oy=q*Y;
+    let f=t/16.6667/m[1]; f=once?Math.min(f,n-1):f%n; const j=Math.floor(f), k=once?Math.min(j+1,n-1):(j+1)%n, a=2+j*8, b=2+k*8, u=m[a]===m[b]?f-j:0, p=F.p[m[a]];
+    for(let i=0;i<6;i++) M[i]=m[a+1+i]+(m[b+1+i]-m[a+1+i])*u;
+    const sh=m[a+7]; g.setTransform(A,0,0,A,ox,oy); g.drawImage(shadow(),48-27*sh,115-3*sh,54*sh,6*sh);
+    const put=(im,z,w)=>{ if(im) g.setTransform(A*(M[0]*z[w]+M[2]*z[w+1]),A*(M[1]*z[w]+M[3]*z[w+1]),A*(M[0]*z[w+2]+M[2]*z[w+3]),A*(M[1]*z[w+2]+M[3]*z[w+3]),ox+A*(M[0]*z[w+4]+M[2]*z[w+5]+M[4]),oy+A*(M[1]*z[w+4]+M[3]*z[w+5]+M[5])), g.drawImage(im,0,0); };
+    if(o.fire){ const z=F.f[p][Math.floor(performance.now()/66.7)%4]; put(IMG["fx_fire"+z[0]],z,1); }
+    const im=(o.gold&&IMG["*"+F.pre+p])||IMG[F.pre+p]; if(im){ g.setTransform(A*M[0],A*M[1],A*M[2],A*M[3],ox+A*M[4],oy+A*M[5]); g.drawImage(im,0,0); }
+    const I=F.i[p]; if(o.wear&&o.wear.length&&I) for(const w in I) if(o.wear.includes(w)) put(IMG[I[w][0]],I[w],1); }
+  // the paper scenery: tiles side by side on whole pixels, so there is never a gap between two of them
+  const LAY={back:[951.11,0,64.44],track:[426.713,60.84,57.22],fore:[1365.556,46.12,77.78]};
+  function layer(g,q,cw,im,l,x){ const L=LAY[l], y=Math.round(L[1]*q), h=Math.round((L[1]+L[2])*q)-y; g.setTransform(1,0,0,1,0,0);
+    for(;x*q<cw;x+=L[0]){ const a=Math.round(x*q), b=Math.round((x+L[0])*q); if(b>0) g.drawImage(im,a,y,b-a,h); } }
+  // a figure's 80 x 92 box on the screen (left, top, width, height) in units of the picture
+  function box(b,s){ const u=Math.min(b.width/80,b.height/92), k=u*.86/s; return [(b.left+b.width/2)/s-48*k,(b.top+(b.height+92*u)/2-3*u)/s-112*k,k]; }
+  window.RPAINT={kit,need,draw,layer,box,file:u=>get(u).then(dec),drop:im=>{ try{ if(im&&im.close) im.close(); }catch(e){} }};
+})();
 
 /* ==== js/37-rive-track.js ==== */
-// ===== Rive paper track: running race only. Reads the same classes and positions the CSS track uses. =====
+// ===== Paper track. Reads the same classes and positions the CSS track uses and paints scenery and runners (js/36). =====
+// v1.0.33: painted directly; the animation engine (5 MB, 4 of 5 parts of all the work in a race) is gone.
 (function(){
-  const RV={r:null,vm:null,ok:false,s:1,f:0,me:"",R:"",useMe:true,lastH:0};
-  const SPEC={
-    fox:{fur:"#f07c22",furD:"#3a2a40",light:"#fff6ea",earIn:"#3a2a40",arm:"#ff9a3a",leg:"#3a2a40",tail:"#e8700f",earP:1,tailB:1,vNose:1,style:0},
-    hare:{fur:"#d9bea2",furD:"#a88a72",light:"#f6ebdd",earIn:"#f4b8c4",arm:"#d9bea2",leg:"#b0907a",tail:"#ffffff",earL:1,tailP:1,vNose:1,style:1},
-    panda:{fur:"#f4f1ec",furD:"#2b2a30",light:"#ffffff",earIn:"#2b2a30",arm:"#2b2a30",leg:"#2b2a30",tail:"#2b2a30",earR:1,vPanda:1,tailP:1,vNose:1,style:2},
-    frog:{fur:"#58c46a",furD:"#3f9e50",light:"#d9f2c2",earIn:"#3f9e50",arm:"#58c46a",leg:"#58c46a",tail:"#58c46a",vFrog:1,eyeY:-15,hatY:-8,style:3},
-    cat:{fur:"#a7b0bb",furD:"#7d8794",light:"#f4f1ec",earIn:"#ffb3c7",arm:"#a7b0bb",leg:"#8a94a0",tail:"#a7b0bb",earP:1,vWhisk:1,tailT:1,vNose:1,style:4},
-    penguin:{fur:"#2d3a5a",furD:"#1e2840",light:"#f7f5f1",earIn:"#2d3a5a",arm:"#2d3a5a",leg:"#ffa31a",tail:"#2d3a5a",vPeng:1,style:5}
-  };
-  const GOLD={fur:"#f5c542",furD:"#b8860b",light:"#fff6d0",earIn:"#d9a520",arm:"#f0c040",leg:"#c9971c",tail:"#e8b030"};
-  const OUTF=["cap","band","bow","party","phones","flowers","pirate","wizard","crown","santa","bunny","witch","jester","shades","nerd","heartg","starg","mask","stache","scarf","bowtie"];
-  const RIDES=["turtle","snail","skate","skates","scooter","bike","hover","unicycle","broom","carpet","rocket","unicorn","ufo"];
-  const FLAGS=["vFrog","vNose","vPeng","vWhisk","vPanda","earP","earL","earR","tailB","tailP","tailT"];
-  const SCENE={sky1:"--psky1",sky2:"--psky2",h1:"--ph1",h1l:"--ph1l",h2:"--ph2",h2l:"--ph2l",pine:"--ppine",pine2:"--ppine2",bush:"--pbush",bushl:"--pbushl",grass:"--pgrass",grassd:"--pgrassd",cloud:"--pcloud",track:"--track",trackd:"--trackd",trunk:"--ptrunk"};
-  const cv=document.createElement("canvas").getContext("2d");
-  function argb(css){ try{ cv.fillStyle="#000"; cv.fillStyle=String(css||"").trim()||"#000"; const v=cv.fillStyle; let r,g,b,a=255;
-      if(v[0]==="#"){ r=parseInt(v.slice(1,3),16); g=parseInt(v.slice(3,5),16); b=parseInt(v.slice(5,7),16); }
-      else { const m=v.match(/[\d.]+/g)||[0,0,0,1]; r=+m[0]; g=+m[1]; b=+m[2]; a=Math.round((m[3]===undefined?1:+m[3])*255); }
-      return ((a<<24)|(r<<16)|(g<<8)|b)>>>0; }catch(e){ return 0xff000000; } }
-  const isRun=()=>!document.body.classList.contains("th-horse");   // running and the kart race use the paper diorama
-  function setNum(vm,k,v){ try{ const p=vm.number(k); if(p && p.value!==v) p.value=v; }catch(e){} }
-  function setCol(vm,k,v){ try{ const p=vm.color(k); if(p && p.value!==v) p.value=v; }catch(e){} }
-  function look(vm,id,dress){
-    const S=SPEC[id]||SPEC.fox, C=(typeof CHARS!=="undefined" && CHARS[id])||{band:"#2f6df6",dark:"#1f4fc0"}, G=dress&&dress.gold?GOLD:{};
-    ["fur","furD","light","earIn","arm","leg","tail"].forEach(k=>setCol(vm,k,argb(G[k]||S[k])));
-    setCol(vm,"band",argb(C.band)); setCol(vm,"bandD",argb(C.dark));
-    FLAGS.forEach(k=>setNum(vm,k,S[k]?1:0)); setNum(vm,"eyeY",S.eyeY||0); setNum(vm,"hatY",S.hatY||0); setNum(vm,"style",S.style||0);
-    const on=new Set((dress&&dress.wear)||[]); OUTF.forEach(k=>setNum(vm,"o_"+k,on.has(k)?1:0));
-    const r=dress&&dress.ride; RIDES.forEach(k=>setNum(vm,"r_"+k,k===r?1:0));
-    const st=r&&window.RIDESEAT?RIDESEAT[r]:null; setNum(vm,"seatX",st?st[0]:0); setNum(vm,"seatY",st?st[1]:0);
-  }
-  function dressMe(){ try{ return {wear:["neck","hat","face"].map(sl=>EQ[sl]).filter(k=>k&&OWN.has("hat:"+k)), ride:(rideOn()&&!(window.prideOn&&prideOn()))?EQ.ride:"", gold:!!(EQ.gold&&OWN.has("char:gold"))}; }catch(e){ return {}; } }
-  function scene(){ const cs=getComputedStyle(document.documentElement); Object.keys(SCENE).forEach(k=>{ const v=cs.getPropertyValue(SCENE[k]); if(v && v.trim()) setCol(RV.vm,k,argb(v)); }); }
-  function modeMe(c){ return c.contains("trip")?5 : (document.body.classList.contains("cam")?c.contains("hjump"):c.contains("jump"))?4 : c.contains("cheer")?6 : c.contains("ready")?1 : c.contains("rest")?0 : c.contains("sprint")&&!document.body.classList.contains("cam")?3 : 2; }
-  function modeRival(c){ return c.contains("rdash")&&!document.body.classList.contains("cam")?3 : c.contains("nap")?7 : c.contains("ready")?1 : (c.contains("rest")||c.contains("cheer"))?0 : 2; }
-  // paper track themes: the three layer pictures of the diorama are swapped at run time, loaded only when that map is chosen
-  function swapMap(name0){ const car=window.MPR&&MPR.on?MPR.road():document.body.classList.contains("th-car"), name=name0+(car?"|car":""); if(!RV.A||RV.map===name) return; RV.map=name;
-    ["back","track","fore"].forEach(l=>{ const as=RV.A["pp_"+l]; if(!as) return;
-      fetch("img/"+name0+"_"+(l==="track"&&car?"road":l)+".webp").then(r=>r.arrayBuffer()).then(b=>rive.decodeImage(new Uint8Array(b))).then(img=>{ try{ if(RV.map===name) as.setRenderImage(img); if(img.unref) img.unref(); }catch(e){} }).catch(()=>{}); }); }
+  const RV={ok:false,s:1,f:0,h:0,W:0,sx:0,v:0,A:[{m:-1,t:0},{m:-1,t:0},{m:-1,t:0}]}, P=window.RPAINT;
+  const FOREV=2.1;   // v1.0.30: the row in front runs 2.1 times as fast as the track; the background 1/8
+  const isRun=()=>!document.body.classList.contains("th-horse");   // running, kart and horse race use the paper diorama
+  const HATS=()=>{ try{ return ["neck","hat","face"].map(sl=>EQ[sl]).filter(k=>k&&OWN.has("hat:"+k)); }catch(e){ return []; } };
+  function modeMe(c,cam){ return c.contains("trip")?5 : (cam?c.contains("hjump"):c.contains("jump"))?4 : c.contains("cheer")?6 : c.contains("ready")?1 : c.contains("rest")?0 : 2; }
+  function modeRival(c){ return c.contains("nap")?7 : c.contains("ready")?1 : (c.contains("rest")||c.contains("cheer"))?0 : 2; }
   function pace(c){ return (c.contains("ready")||c.contains("rest")||c.contains("cheer")||c.contains("trip"))?0 : c.contains("sprint")?2 : 1; }
-  // where an element's 80x92 figure stands, in artboard units: x/y of the Rive runner box and its scale
-  // (no extra shift for the rivals: all three start on the same line, each in a lane of its own)
-  function place(el,tr,pre,ride){ const b0=el.getBoundingClientRect(); if(!b0.width) return;
-    // the track may be zoomed with a CSS transform (camera moments); work in its unscaled layout units
-    const z=RV.z||1, b={left:tr.left+(b0.left-tr.left)/z, top:tr.top+(b0.top-tr.top)/z, width:b0.width/z, height:b0.height/z};
-    // a runner fills an 80x92 box; a ride and its rider fill a 120x100 one
-    const bw=ride?120:80, bh=ride?100:92, u=Math.min(b.width/bw,b.height/bh), fx=b.left-tr.left+b.width/2, fy=b.top-tr.top+(b.height+bh*u)/2-3*u+(RV.off||0)-(window.CAMY||0), k=u*(ride?.78:.86)/RV.s;
-    setNum(RV.vm,pre+"X",fx/RV.s-48*k); setNum(RV.vm,pre+"Y",fy/RV.s-112*k); setNum(RV.vm,pre+"S",k); }
-  // iteration 29: window.TKZ zooms the diorama in (race camera, js/113): the canvas is TKZ times as tall as the track and
-  // sits with its bottom on the track's bottom, so the scene is drawn larger and sharp; the sky above is cut off
-  function fit(trk){ const h=trk.clientHeight, Z=window.TKZ||1; if(!h || (h===RV.lastH && Z===RV.lastZ)) return; RV.lastH=h; RV.lastZ=Z; RV.s=h*Z/118; RV.off=(Z-1)*h;
-    { const cvs=trk.querySelector("canvas.rvc"); if(cvs){ cvs.style.height=Z===1?"":(h*Z)+"px"; cvs.style.top=Z===1?"":(-RV.off)+"px"; } }
-    try{ RV.r.layout=new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:RV.s}); RV.r.resizeDrawingSurfaceToCanvas(window.GFX?GFX.dpr():undefined); }catch(e){} }
-  function tick(){
-    requestAnimationFrame(tick);
-    const trk=$("trk"); if(!RV.ok || !trk) return;
-    const on=isRun() && !trk.classList.contains("hidden") && trk.offsetParent!==null;
-    if(!on){ if(RV.playing){ RV.r.pause(); RV.playing=false; } return; }
-    if(!RV.playing){ RV.r.play(); RV.playing=true; RV.lastH=0; }
-    if(window.GFX && RV.gl!==GFX.level){ RV.gl=GFX.level; RV.lastH=0; }
-    fit(trk);
-    const R=(typeof rivals==="function")?rivals():["hare","panda"];
-    const D=dressMe(), sig=me+JSON.stringify(D);
-    if(RV.me!==sig){ RV.me=sig; RV.ride=D.ride; look(RV.vm.viewModel("me"),me,D); }
-    { const W=(window.MPR&&MPR.on)?MPR.wear():[[],[]], sg=R.join()+JSON.stringify(W); if(RV.R!==sg){ RV.R=sg; look(RV.vm.viewModel("r1"),R[0],{wear:W[0]}); look(RV.vm.viewModel("r2"),R[1],{wear:W[1]}); } }
-    if(RV.f++%30===0){ scene(); document.body.classList.add("rvme");
-      // the paper diorama replaces the drawn scenery on the classic track; shop track themes keep their coloured scenery
-      { const pm=window.PAPERMAP?PAPERMAP():(trackOn()?null:"meadow"), pp=!!pm; if(pm) swapMap(pm); setNum(RV.vm,"paperO",pp?1:0); setNum(RV.vm,"vecO",pp?0:1); document.body.classList.toggle("pp",pp); }
-      // paper-craft characters run with any outfit (items are part of their kits); a ride or the gold look uses the drawn runner
-      // new paper-craft characters replace the drawn ones (player only when no ride, outfit or gold)
-      const plain=!D.ride, fx=me==="fox"&&plain, hx=me==="hare"&&plain, px=me==="panda"&&plain, rx=me==="frog"&&plain, cx=me==="cat"&&plain, gx=me==="penguin"&&plain;
-      setNum(RV.vm,"meO",(fx||hx||px||rx||cx||gx)?0:1); document.body.classList.toggle("kitme",!!(fx||hx||px||rx||cx||gx)); setNum(RV.vm,"pengMeO",gx?1:0); setNum(RV.vm,"catMeO",cx?1:0); setNum(RV.vm,"frogMeO",rx?1:0); setNum(RV.vm,"foxO",fx?1:0); setNum(RV.vm,"hareMeO",hx?1:0); setNum(RV.vm,"pandaMeO",px?1:0);
-      ["1","2"].forEach((k,i)=>{ const id=R[i], n=(id==="hare"||id==="fox"||id==="panda"||id==="frog"||id==="cat"||id==="penguin"); setNum(RV.vm,"pengR"+k+"O",id==="penguin"?1:0); setNum(RV.vm,"catR"+k+"O",id==="cat"?1:0); setNum(RV.vm,"frogR"+k+"O",id==="frog"?1:0); setNum(RV.vm,"hareR"+k+"O",id==="hare"?1:0); setNum(RV.vm,"foxR"+k+"O",id==="fox"?1:0); setNum(RV.vm,"pandaR"+k+"O",id==="panda"?1:0); setNum(RV.vm,"r"+k+"O",n?0:1); }); }
-    const c=trk.classList, tr=trk.getBoundingClientRect(); RV.z=trk.offsetWidth?tr.width/trk.offsetWidth:1;
-    let mm=modeMe(c); if(RV.ride && mm!==5) mm=(window.RIDESEAT[RV.ride]||[0,0,0])[2]?21:20;
-    setNum(RV.vm.viewModel("me"),"mode",mm); setNum(RV.vm.viewModel("me"),"fireO",c.contains("fire")?1:0); const mr=modeRival(c);
-    setNum(RV.vm.viewModel("r1"),"mode",mr); setNum(RV.vm.viewModel("r2"),"mode",mr); setNum(RV.vm,"pace",(window.CAMPACE&&CAMPACE()!=null)?CAMPACE():pace(c));
-    // the paper diorama scrolls continuously: speed eases between rest, run and sprint (no jump back when the pace changes)
-    { const now=performance.now(), dt=Math.min(.1,((now-(RV.tl||now))/1000)); RV.tl=now; let pr=0; try{ pr=Math.min(1,Math.max(0,i/(qs.length||1))); }catch(e){} const cs=window.CAMSPD?CAMSPD():null, tv=cs!=null?320*cs:([0,320,768][pace(c)]||0)*(.55+.9*pr);   // the race picks up speed: 55 % at the start, 145 % near the end
-      RV.v=(RV.v||0)+(tv-(RV.v||0))*Math.min(1,dt*5); RV.sx=((RV.sx||0)+RV.v*dt*(window.CAMHOLD&&CAMHOLD()?0:1))%1e6; window.GROUNDV=RV.v*(RV.s||1);
-      setNum(RV.vm,"trackX",-(RV.sx%426.713)); setNum(RV.vm,"foreX",-((RV.sx*FOREV)%1365.556)); setNum(RV.vm,"backX",-((RV.sx*.125)%951.11)); if(window.WBSCROLL) WBSCROLL(RV.sx*.1*(RV.s||1)); }
-    // kart race: the karts are HTML pictures above the canvas, so the foreground row is drawn as an HTML strip above them
-    { const car=document.body.classList.contains("th-car")||document.body.classList.contains("th-phorse")||!!(window.prideOn&&prideOn())||!!(window.MPR&&MPR.on&&MPR.anyPic()); let fd=trk.querySelector(".kfore");   // v0.10.19: also with a ride in the running race, so the ride stays behind the foreground
-      if(car){ if(!fd){ fd=document.createElement("div"); fd.className="kfore"; trk.appendChild(fd); }
-        const m=(window.PAPERMAP&&PAPERMAP())||"meadow", u="url(img/"+m+"_fore.webp)"; if(fd.dataset.u!==u){ fd.dataset.u=u; fd.style.backgroundImage=u; }
-        const S=RV.s||1, z=RV.z||1; fd.style.top=(46.12*S-(RV.off||0))+"px"; fd.style.height=(77.78*S)+"px"; fd.style.backgroundSize=(1365.556*S)+"px 100%";
-        fd.style.transform="translate3d("+(-(((RV.sx||0)*FOREV)%1365.556)*S).toFixed(1)+"px,0,0)"; fd.style.width="calc(100% + "+(1365.556*S+4)+"px)";
-        setNum(RV.vm,"foreX",100000); }
-      else if(fd) fd.remove(); }
-    place($("runner"),tr,"me",!!RV.ride); place($("o1"),tr,"r1"); place($("o2"),tr,"r2");
-    // paper ride: the player is an HTML picture, hide the Rive runner of the player
-    if(window.prideOn&&prideOn()) ["meO","foxO","hareMeO","pandaMeO","frogMeO","catMeO","pengMeO"].forEach(k=>setNum(RV.vm,k,0));
-    // kart and horse race: karts and horses are HTML pictures; the Rive runners stay hidden (a ride still uses the Rive rider)
-    if(document.body.classList.contains("th-car")||document.body.classList.contains("th-phorse")){ ["foxO","hareMeO","pandaMeO","frogMeO","catMeO","pengMeO","foxR1O","foxR2O","hareR1O","hareR2O","pandaR1O","pandaR2O","frogR1O","frogR2O","catR1O","catR2O","pengR1O","pengR2O","r1O","r2O"].forEach(k=>setNum(RV.vm,k,0)); if(!RV.ride) setNum(RV.vm,"meO",0); }
-    // setting "Race without rivals": the rivals are not drawn (they still race, so places and medals stay the same)
-    if(document.body.classList.contains("norivals")) ["foxR1O","foxR2O","hareR1O","hareR2O","pandaR1O","pandaR2O","frogR1O","frogR2O","catR1O","catR2O","pengR1O","pengR2O","r1O","r2O"].forEach(k=>setNum(RV.vm,k,0));
-    // v1.0.27: friend race – a lane without a player, or a rival on a ride picture (js/115), hides that Rive runner
-    { const off=window.RVOFF?RVOFF():[]; off.forEach(k=>["foxR","hareR","pandaR","frogR","catR","pengR","r"].forEach(n=>setNum(RV.vm,n+k+"O",0)));
-      if(window.MPR && MPR.on) [0,1].forEach(k=>setNum(RV.vm.viewModel("r"+(k+1)),"fireO",MPR.fire(k)?1:0)); else if(RV.mp) [1,2].forEach(k=>setNum(RV.vm.viewModel("r"+k),"fireO",0));
-      const mp=!!(window.MPR&&MPR.on), mh=!!off.me; if(RV.mp!==mp||RV.mh!==mh){ RV.mp=mp; RV.mh=mh; RV.f=0; }
-      if(mh) MEK.forEach(k=>setNum(RV.vm,k,0)); }   // my runner is a picture too (js/115), so it stands in front of the rivals' pictures
-    { const cf=window.CAMFIN?CAMFIN():null; setNum(RV.vm,"finX",cf!=null?cf/RV.s:(tr.width/(RV.z||1)-48)/RV.s); }
-  }
-  const FOREV=2.1;   // v1.0.30: the row in front runs 2.1 times as fast as the track (was 1.6 and looked slow); the background 1/8
-  const MEK=["foxO","hareMeO","pandaMeO","frogMeO","catMeO","pengMeO","meO"];
-  function boot(){
-    if(RV.r || typeof rive==="undefined") return;
-    const trk=$("trk"); if(!trk) return;
-    const c=document.createElement("canvas"); c.className="rvc"; c.setAttribute("aria-hidden","true"); trk.prepend(c);
-    try{
-      rive.RuntimeLoader.setWasmUrl("rive/rive.wasm");
-      const bin=atob(RIV64), buf=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
-      RV.r=new rive.Rive({gild:true, buffer:buf.buffer, canvas:c, artboard:"Race", stateMachine:"Scroll", autoplay:true, autoBind:true,
-        assetLoader:(asset,bytes)=>{ try{ if(asset.isImage && /^pp_(back|track|fore)$/.test(asset.name) && bytes && bytes.length){ RV.A=RV.A||{}; RV.A[asset.name]=asset;
-          rive.decodeImage(new Uint8Array(bytes)).then(img=>{ try{ if(!RV.map||RV.map==="meadow") asset.setRenderImage(img); if(img.unref) img.unref(); }catch(e){} }).catch(()=>{}); return true; } }catch(e){} return false; },
-        layout:new rive.Layout({fit:rive.Fit.Layout, layoutScaleFactor:1}),
-        onLoad:()=>{ RV.vm=RV.r.viewModelInstance; if(!RV.vm){ c.remove(); return; } RV.ok=true; RV.playing=true; document.body.classList.add("rv"); RV.f=0; if(window.GFX) GFX.trim(RV.r,()=>document.body.classList.contains("pp")); },
-        onLoadError:()=>{ c.remove(); RV.r=null; }});
-    }catch(e){ c.remove(); RV.r=null; }
-  }
-  // the engine (3 MB) and the race file (2 MB) are fetched only when a race comes near: menu, Play/Continue, or after 8 s of quiet
-  let rvAsked=false, RVP=null; window.RVLOAD=function(){ if(rvAsked) return RVP; rvAsked=true;
-    const eng=new Promise((ok,no)=>{ if(typeof rive!=="undefined") return ok(); const sc=document.createElement("script"); sc.src="rive/rive.js"; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
-    const dat=fetch("rive/vs-riv.txt").then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ RIV64=t.trim(); });
-    RVP=Promise.all([eng,dat]).then(()=>{ try{ boot(); }catch(e){} return RIV64; }).catch(()=>{ rvAsked=false; return null; }); return RVP; };
-  // shared with the class race board (js/99-class-race-board.js): the same paper characters on a second Rive canvas
-  window.RIVEKIT={look,setNum,load:()=>window.RVLOAD()};
-  setTimeout(()=>{ try{ RVLOAD(); }catch(e){} },8000);
-  requestAnimationFrame(tick);
+  // the three layer pictures of the chosen map; the old ones stay until the new ones are there
+  function swapMap(m,car){ const key=m+(car?"|car":""); if(RV.map===key) return; RV.map=key;
+    Promise.all(["back",car?"road":"track","fore"].map(l=>P.file("img/"+m+"_"+l+".webp"))).then(L=>{ if(RV.map!==key){ L.forEach(P.drop); return; } const old=RV.L; RV.L=L; if(old) old.forEach(P.drop); }).catch(()=>{ setTimeout(()=>{ if(RV.map===key) RV.map=null; },3000); }); }
+  // who is on the track and in what outfit: looked up six times a second, not for every picture
+  function cast(cam){ const B=document.body.classList, mp=!!(window.MPR&&MPR.on), pic=B.contains("th-car")||B.contains("th-phorse"), R=(typeof rivals==="function")?rivals():["hare","panda"], off=window.RVOFF?RVOFF():[], W=mp?MPR.wear():[[],[]];
+    const m=(window.PAPERMAP&&PAPERMAP())||"meadow"; swapMap(m,mp?MPR.road():B.contains("th-car"));
+    const no=B.contains("norivals"), ride=!!(window.prideOn&&prideOn());
+    RV.C=[pic||ride||off.me?null:{c:me,wear:HATS(),gold:!!(window.GOLDON&&GOLDON())}].concat([0,1].map(k=>pic||no||off.includes(k+1)||!R[k]?null:{c:R[k],wear:W[k]||[]}));
+    RV.mp=mp; RV.strip=pic||ride||(mp&&MPR.anyPic())?m:"";   // karts, horses and rides are pictures above the canvas: then the row in front is a strip above them
+    RV.C.forEach(o=>{ if(o) o.ok=P.need(o.c,o.wear,o.gold); }); return RV.C.every(o=>!o||o.ok)&&!!RV.L; }
+  // the canvas only ever grows: when the track gets lower for the keyboard, the picture is simply painted smaller on it
+  function fit(cv,h,W,Z){ RV.h=h; RV.s=h*Z/118; RV.off=(Z-1)*h; const d=window.GFX?GFX.dpr():Math.min(2,window.devicePixelRatio||1), H=Math.ceil(h*Z);
+    if(RV.W!==W || RV.d!==d || !(RV.H>=H)){ RV.W=W; RV.d=d; RV.H=H; cv.width=Math.round(W*d); cv.height=Math.round(H*d); cv.style.height=H+"px"; }
+    const top=-RV.off+"px"; if(RV.top!==top){ RV.top=top; cv.style.top=top; } }
+  function strip(trk){ let fd=RV.fd; if(!RV.strip){ if(fd){ fd.remove(); RV.fd=null; } return; }
+    if(!fd){ fd=RV.fd=document.createElement("div"); fd.className="kfore"; trk.appendChild(fd); RV.fk=""; }
+    const S=RV.s, k=RV.strip+S.toFixed(3); if(RV.fk!==k){ RV.fk=k; fd.style.backgroundImage="url(img/"+RV.strip+"_fore.webp)"; fd.style.top=(46.12*S-RV.off)+"px"; fd.style.height=(77.78*S)+"px"; fd.style.backgroundSize=(1365.556*S)+"px 100%"; fd.style.width="calc(100% + "+(1365.556*S+4)+"px)"; }
+    fd.style.transform="translate3d("+(-((RV.sx*FOREV)%1365.556)*S).toFixed(1)+"px,0,0)"; }
+  function paint(now){
+    const trk=$("trk"), cam=window.CAMBOX&&CAMBOX(), B=document.body.classList; if(!trk) return;
+    if(!cam && (!isRun() || trk.classList.contains("hidden") || trk.offsetParent===null)){ RV.f=0; return; }
+    let cv=RV.cv; if(!cv){ cv=RV.cv=document.createElement("canvas"); cv.className="rvc"; cv.setAttribute("aria-hidden","true"); trk.prepend(cv); RV.g=cv.getContext("2d",{alpha:false}); }
+    if(RV.f++%10===0){ const all=cast(cam); ["rvme","pp","kitme"].forEach(k=>{ if(!B.contains(k)) B.add(k); }); if(all && !RV.ok){ RV.ok=true; B.add("rv"); } RV.all=all; } if(!RV.ok || !RV.L) return;
+    const h=cam?cam.H:trk.clientHeight, W=cam?cam.W:trk.clientWidth; if(!h||!W) return; fit(cv,h,W,window.TKZ||1);
+    const c=trk.classList, S=RV.s, q=S*RV.d, g=RV.g;
+    // the diorama scrolls continuously: the speed eases between rest and run and grows during the race (55 % to 145 %)
+    { const dt=Math.min(.1,(now-(RV.tl||now))/1000); RV.tl=now; let pr=0; try{ pr=Math.min(1,Math.max(0,i/(qs.length||1))); }catch(e){} const cs=window.CAMSPD?CAMSPD():null, tv=cs!=null?320*cs:([0,320,768][pace(c)]||0)*(.55+.9*pr);
+      RV.v+=(tv-RV.v)*Math.min(1,dt*5); RV.sx=(RV.sx+RV.v*dt*(window.CAMHOLD&&CAMHOLD()?0:1))%1e6; window.GROUNDV=RV.v*S; if(window.WBSCROLL) WBSCROLL(RV.sx*.1*S); }
+    const cw=cv.width; P.layer(g,q,cw,RV.L[0],"back",-((RV.sx*.125)%951.11)); P.layer(g,q,cw,RV.L[1],"track",-(RV.sx%426.713));
+    let tr=null, z=1; if(!cam){ tr=trk.getBoundingClientRect(); z=(tr.width/(trk.offsetWidth||1))||1; }
+    for(let k=2;k>=0;k--){ const o=RV.C[k]; if(!o) continue; let b; if(cam){ b=cam.b[k]; if(!b) continue; } else { const e=$(k?"o"+k:"runner"); if(!e) continue; const r=e.getBoundingClientRect(); if(!r.width) continue; b={left:(r.left-tr.left)/z,top:(r.top-tr.top)/z,width:r.width/z,height:r.height/z}; }
+      if(b.left>W*1.2||b.left+b.width<-W*.2) continue;
+      const m=k?modeRival(c):modeMe(c,!!cam), a=RV.A[k]; if(a.m!==m){ a.m=m; a.t=now; }
+      o.fire=k?RV.mp&&MPR.fire(k-1):c.contains("fire"); const p=P.box({left:b.left,top:b.top+RV.off,width:b.width,height:b.height},S); P.draw(g,q,o.c,m,now-a.t,p[0],p[1],p[2],o); }
+    if(!RV.strip) P.layer(g,q,cw,RV.L[2],"fore",-((RV.sx*FOREV)%1365.556)); strip(trk); }
+  // during the race the camera (js/113) paints at the end of its own work, so pictures and canvas always fit together
+  window.RVDRAW=now=>{ try{ paint(now); }catch(e){ if(!RV.err){ RV.err=1; console.log("race track",e); } } };
+  (function tick(now){ requestAnimationFrame(tick); if(now && !(window.CAMBOX&&CAMBOX())) RVDRAW(now); })();
+  // figures, outfits and map are fetched when a race comes near (menu, Play), or after 3 s of quiet
+  window.RVLOAD=()=>P.kit().then(()=>{ try{ cast(); return true; }catch(e){ return false; } }).catch(()=>false);
+  window.RVREADY=()=>{ try{ return cast(); }catch(e){ return false; } };
+  setTimeout(()=>{ try{ RVLOAD(); }catch(e){} },3000);
 })();
 
 /* ==== js/41-v03-home-quests-pages.js ==== */
@@ -3490,29 +3461,10 @@ window.GOLDIFY=function(src,keep2x){
   if(window.MutationObserver) new MutationObserver(ms=>{ const pic=n=>n.nodeType===1&&(n.matches("img,image")||!!n.querySelector("img,image")); if(ms.some(m=>m.type!=="childList"||[...m.addedNodes].some(pic))) later(); }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["src","href","data-gold"]});   // v1.0.32: dust and effects without a picture no longer start a search of the whole page
   // shared sheen gradient
   const gdefs=document.createElementNS("http://www.w3.org/2000/svg","svg"); gdefs.setAttribute("width","0"); gdefs.setAttribute("height","0"); gdefs.setAttribute("aria-hidden","true"); gdefs.style.position="absolute"; document.body.appendChild(gdefs); gdefs.innerHTML=('<defs>'+'<linearGradient id="gsheen" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff8dc" stop-opacity=".0"/><stop offset=".55" stop-color="#fffbe9" stop-opacity=".85"/><stop offset=".65" stop-color="#fff8dc" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="gsheenv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fffbe9" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+'</defs>');
-  // race: the paper runner pictures inside the Rive file are swapped for gold ones
-  const RA={}; let rvR=null;
-  (function(){ let _r; if(window.rive){ return; }
-    try{ Object.defineProperty(window,"rive",{configurable:true,get(){ return _r; },set(v){ try{ const R=v.Rive;
-        const W=function(o){ if(!o.gild) return new R(o); const al=o.assetLoader;   // only the race picture itself is gilded, not the class race's boards
-          o.assetLoader=(a,b)=>{ try{ if(a.isImage && /^[fhprcg]x3_[a-z0-9]+$/.test(a.name) && b && b.length){ const by=new Uint8Array(b), key=a.name; RA[key]={a,by,orig:null,gold:null,on:false};
-              v.decodeImage(by).then(img=>{ RA[key].orig=img; if(!RA[key].on) a.setRenderImage(img); setTimeout(gsync,50); }).catch(()=>{}); return true; } }catch(e){} return al?al(a,b):false; };
-          const r=new R(o); rvR=r; return r; };
-        W.prototype=R.prototype; _r=new Proxy(v,{get(t,k){ return k==="Rive"?W:t[k]; }}); }catch(e){ _r=v; } }}); }catch(e){} })();
-  let gsig="";
-  function gsync(){ try{ const pre=(window.NEWCX&&NEWCX[ME()]||"f")+"x3_", on=GOLDON(), sig=pre+on+Object.keys(RA).length; if(sig===gsig) return; gsig=sig;
-    Object.keys(RA).forEach(n=>{ const e=RA[n], want=on && n.indexOf(pre)===0;
-      if(!want){ if(e.on && e.orig){ e.a.setRenderImage(e.orig); e.on=false; } return; }
-      if(e.gold){ e.a.setRenderImage(e.gold); e.on=true; return; }
-      const put=img=>{ e.gold=img; if(GOLDON() && n.indexOf((NEWCX[ME()]||"f")+"x3_")===0){ e.a.setRenderImage(img); e.on=true; } };
-      gbytes("k_"+n).then(ab=>rive.decodeImage(new Uint8Array(ab))).then(put).catch(()=>{
-      const blob=new Blob([e.by],{type:"image/png"}), u=URL.createObjectURL(blob), im=new Image();
-      im.onload=()=>gq(()=>{ try{ GOLDIFY(im).toBlob(bl=>{ bl.arrayBuffer().then(ab=>rive.decodeImage(new Uint8Array(ab))).then(img=>{ e.gold=img; if(GOLDON() && n.indexOf((NEWCX[ME()]||"f")+"x3_")===0){ e.a.setRenderImage(img); e.on=true; } }).catch(()=>{}); },"image/png"); }catch(err){} URL.revokeObjectURL(u); });
-      im.src=u; }); }); }catch(e){} }
+  window.GBYTES=gbytes;   // v1.0.33: the race painter (js/36) takes its golden poses from the same packs
   // ----- one gold "tick" instead of several timers: runs on game events, plus a slow safety check every 2 s -----
   let hadGold=(()=>{ try{ return OWN.has("char:gold"); }catch(e){ return false; } })(), warmT=0;
   function goldTick(){ try{
-    gsync();
     const fx=GOLDON() && !calm(); if(document.body.classList.contains("goldfx")!==fx) document.body.classList.toggle("goldfx",fx);
     if(fx){
       [document.getElementById("trk"), document.querySelector("#card .ask")].forEach((el,k)=>{ if(el && !el.querySelector(":scope>.gspk")){ const d=document.createElement("div"); d.className="gspk"+(k?" b":""); d.setAttribute("aria-hidden","true"); el.appendChild(d); } });
@@ -3523,14 +3475,15 @@ window.GOLDIFY=function(src,keep2x){
   }catch(e){} }
   window.goldTick=goldTick;
   // sparkles that follow the runner and golden dust behind it: these frame loops only run during a race with the golden look
-  let fxOn=false, lastDust=0;
+  let fxOn=false, lastDust=0, lastSp=0;
   function fxLoops(){ if(fxOn) return; fxOn=true; requestAnimationFrame(frame); }
   function frame(ts){ try{
       const B=document.body.classList; if(!B.contains("goldfx") || !B.contains("racing")){ fxOn=false; return; }
       const t=document.getElementById("trk"), r=document.getElementById("runner"); if(!t||!r||t.classList.contains("hidden")){ requestAnimationFrame(frame); return; }
-      const a=t.getBoundingClientRect(), b=r.getBoundingClientRect(), z=t.offsetWidth?a.width/t.offsetWidth:1;
-      if(a.width){
-        const g=t.querySelector(":scope>.gspk"); if(g){ g.style.inset="auto"; g.style.left=((b.left-a.left)/z+b.width/z*.14)+"px"; g.style.top=((b.top-a.top)/z+b.height/z*.16)+"px"; g.style.width=(b.width/z*.78)+"px"; g.style.height=(b.height/z*.62)+"px"; }
+      const cb=window.CAMBOX&&CAMBOX(); if(ts-lastSp<60){ requestAnimationFrame(frame); return; } lastSp=ts;   // v1.0.33: 15 times a second is enough for sparkles
+      const a=cb?{left:0,top:0,width:1}:t.getBoundingClientRect(), b=cb?cb.b[0]:r.getBoundingClientRect(), z=cb?1:t.offsetWidth?a.width/t.offsetWidth:1;
+      if(a.width && b){
+        const g=t.querySelector(":scope>.gspk"); if(g){ g.style.inset="auto"; g.style.left=((b.left-a.left)/z+b.width/z*.14).toFixed(0)+"px"; g.style.top=((b.top-a.top)/z+b.height/z*.16).toFixed(0)+"px"; g.style.width=(b.width/z*.78)+"px"; g.style.height=(b.height/z*.62)+"px"; }
         if(ts-lastDust>=(window.GFX&&GFX.level?1e9:260) && t.querySelectorAll(".gdust").length<=12){ lastDust=ts;
           const d=document.createElement("i"); d.className="gdust"; d.setAttribute("aria-hidden","true");
           d.style.left=((b.left-a.left)/z+b.width/z*(.18+Math.random()*.2))+"px"; d.style.top=((b.top-a.top)/z+b.height/z*(.35+Math.random()*.4))+"px";
@@ -4346,52 +4299,22 @@ window.GOLDIFY=function(src,keep2x){
     if(ride && rt!=="horse") rideFx(w,ride);   // v1.0.30: after the picture is chosen (in v1.0.29 this line broke the chain above: every horse got a runner on top)
     return w; }
 
-  // ---------- Rive: one shared file buffer, one canvas per board ----------
-  let BUF=null;
-  const KIT={fox:"fox",hare:"hare",panda:"panda",frog:"frog",cat:"cat",penguin:"peng"};
-  const kitKey=(slot,c)=>slot==="me"?(c==="fox"?"foxO":KIT[c]+"MeO"):KIT[c]+(slot==="r1"?"R1O":"R2O");
-  const SLOTS=["me","r1","r2"], MODE={run:2,cheer:6,rest:0}, BACK=3;
-  function riveBoard(B){
-    const K=window.RIVEKIT; if(!K || calm()) return;
-    K.load().then(riv=>{ if(!riv || !B.box.isConnected || typeof rive==="undefined") return;
-      if(!BUF){ const bin=atob(riv); BUF=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) BUF[i]=bin.charCodeAt(i); }
-      const c=el("canvas","crrvc"); c.setAttribute("aria-hidden","true"); (B.world||B.box).prepend(c);
-      try{
-        B.r=new rive.Rive({buffer:BUF.slice().buffer, canvas:c, artboard:"Race", stateMachine:"Scroll", autoplay:true, autoBind:true,
-          // the three paper layers show the teacher's map
-          assetLoader:(a,bytes)=>{ try{ const m=a.isImage && /^pp_(back|track|fore)$/.exec(a.name); if(!m) return false;
-            fetch("img/"+B.map+"_"+m[1]+".webp").then(r=>r.arrayBuffer()).then(b=>rive.decodeImage(new Uint8Array(b))).then(img=>{ try{ a.setRenderImage(img); if(img.unref) img.unref(); }catch(e){} }).catch(()=>{});
-            return true; }catch(e){ return false; } },
-          layout:new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:1}),
-          onLoad:()=>{ B.vm=B.r.viewModelInstance; if(!B.vm){ c.remove(); return; } B.h=0; B.look={}; B.t0=performance.now(); if(window.GFX) GFX.trim(B.r,()=>true); },
-          onLoadError:()=>{ c.remove(); B.r=null; }});
-      }catch(e){ c.remove(); B.r=null; } });
-  }
-  function riveFrame(B){
-    const K=window.RIVEKIT, vm=B.vm; if(!vm) return; const N=(k,v,m)=>K.setNum(m||vm,k,v);
-    // v1.0.23: the camera scales the world; Rive draws inside it, so figure positions are taken in world units –
-    // and the drawing surface is only measured while the camera shows the whole track (else it would be measured zoomed)
-    const tr=(B.world||B.box).getBoundingClientRect(), z=(tr.width/((B.world||B.box).offsetWidth||1))||1;
-    const h=B.box.clientHeight, bw=B.box.clientWidth; if(window.GFX && B.gl!==GFX.level){ B.gl=GFX.level; B.h=0; } if(h && (h!==B.h||bw!==B.w) && Math.abs(z-1)<.01){ B.h=h; B.w=bw; B.s=h/118; try{ B.r.layout=new rive.Layout({fit:rive.Fit.Layout,layoutScaleFactor:B.s}); B.r.resizeDrawingSurfaceToCanvas(window.GFX?GFX.dpr():undefined); }catch(e){} }
-    if(!B.s) return;
-    N("paperO",1); N("vecO",0); N("trackX",-(B.sx%426.713)); N("backX",-((B.sx*.125)%951.11)); N("foreX",100000); N("finX",-9000);
-    N("pace",B.v>20?1:0); N("meO",0); N("r1O",0); N("r2O",0);
-    SLOTS.forEach(slot=>{ const R=B.slot[slot], sv=vm.viewModel(slot);
-      FIGS.forEach(c=>N(kitKey(slot,c),R && R.char===c?1:0));
-      if(!R || !R.box.isConnected) return;
-      const lk=R.char+"|"+R.wear.join(); if(B.look[slot]!==lk){ B.look[slot]=lk; K.look(sv,R.char,{wear:R.wear}); }
-      N("mode",MODE[R.pose]||2,sv);
-      // v1.0.22: a racer Rive draws (back row) gets Rive's own streak flame, drawn behind the figure; the HTML flame would lie on top of it
-      let rf=false; try{ rf=!!sv.number("fireO"); }catch(e){} N("fireO",R.fire?1:0,sv); if(R.el) R.el.classList.toggle("rvfl",rf && R.box.classList.contains("rv"));
-      // where the HTML figure stands, in artboard units (same box maths as the normal race: an 80x92 runner box)
-      const r0=R.box.getBoundingClientRect(); if(!r0.width) return;
-      const b={left:(r0.left-tr.left)/z,top:(r0.top-tr.top)/z,width:r0.width/z,height:r0.height/z};
-      const u=Math.min(b.width/80,b.height/92), fx=b.left+b.width/2, fy=b.top+(b.height+92*u)/2-3*u, k=u*.86/B.s;
-      N(slot+"X",fx/B.s-48*k); N(slot+"Y",fy/B.s-112*k); N(slot+"S",k);
-      if(B.live) R.box.classList.add("rv"); });
-    // the canvas shows Rive's own start screen for a moment: keep the HTML board until the scenery is really drawn
-    if(!B.live && performance.now()-B.t0>2500){ B.live=true; B.box.classList.add("rvon"); }
-  }
+  // ---------- one painted canvas per board (v1.0.33: the painter of the normal race, js/36) ----------
+  const SLOTS=["me","r1","r2"], MODE={run:2,cheer:6,rest:0}, BACK=3, PT=window.RPAINT;
+  function paintBoard(B){ if(!PT || calm()) return;
+    const c=B.cv=el("canvas","crrvc"); c.setAttribute("aria-hidden","true"); (B.world||B.box).prepend(c); B.g=c.getContext("2d",{alpha:false});
+    Promise.all(["back","track"].map(l=>PT.file("img/"+B.map+"_"+l+".webp"))).then(L=>{ B.L=L; }).catch(()=>{ c.remove(); }); }
+  function boardFrame(B,now){ if(!B.L) return;
+    // the camera scales the world with CSS; figure positions are taken in world units
+    const w=B.world||B.box, tr=w.getBoundingClientRect(), z=(tr.width/(w.offsetWidth||1))||1, h=B.box.clientHeight, bw=B.box.clientWidth; if(!h||!bw) return;
+    const d=window.GFX?GFX.dpr():Math.min(2,window.devicePixelRatio||1), S=h/118, q=S*d, c=B.cv;
+    if(B.w!==bw || B.d!==d || !(B.h>=h)){ B.w=bw; B.d=d; B.h=h; c.width=Math.round(bw*d); c.height=Math.round(h*d); c.style.height=h+"px"; }
+    const g=B.g, at=SLOTS.map(slot=>{ const R=B.slot[slot]; if(!R || !R.box.isConnected || !PT.need(R.char,R.wear)) return null; const r=R.box.getBoundingClientRect(); return r.width?[R,PT.box({left:(r.left-tr.left)/z,top:(r.top-tr.top)/z,width:r.width/z,height:r.height/z},S)]:null; });
+    PT.layer(g,q,c.width,B.L[0],"back",-((B.sx*.125)%951.11)); PT.layer(g,q,c.width,B.L[1],"track",-(B.sx%426.713));
+    at.reverse().forEach(a=>{ if(!a) return; const R=a[0], p=a[1], m=MODE[R.pose]==null?2:MODE[R.pose]; if(R.pm!==m){ R.pm=m; R.pt=now; }
+      // a racer painted here (back row) gets the painted fire tail behind the figure; the HTML flame would lie on top of it
+      if(R.el) R.el.classList.toggle("rvfl",R.box.classList.contains("rv")); PT.draw(g,q,R.char,m,now-R.pt,p[0],p[1],p[2],R); R.box.classList.add("rv"); });
+    if(!B.live){ B.live=true; B.box.classList.add("rvon"); } }
   // give up to three Rive runners to racers that run without a ride (best placed first); everybody else stays HTML
   function assignSlots(B,want){ const keep={};
     SLOTS.forEach(s=>{ const R=B.slot[s]; if(R && want.includes(R)) keep[R.id]=s; else { if(R) R.box.classList.remove("rv"); B.slot[s]=null; } });
@@ -4404,22 +4327,22 @@ window.GOLDIFY=function(src,keep2x){
 
   // ---------- the board ----------
   function create(parent,map){
-    const B={map:map||"meadow",sx:0,v:0,tv:0,slot:{},racers:new Map(),r:null,vm:null};
-    const box=B.box=el("div","crtrk"), lay=(cls,f)=>{ const d=el("div",cls); d.style.backgroundImage="url(img/"+B.map+"_"+f+".webp)"; return d; };
+    const B={map:map||"meadow",sx:0,v:0,tv:0,slot:{},racers:new Map()};
+    const box=B.box=el("div","crtrk"), lay=(cls,f)=>{ const d=el("div",cls), t=el("i"); t.style.backgroundImage="url(img/"+B.map+"_"+f+".webp)"; d.append(t); return d; };
     // v1.0.23: everything on the track lives in a "world" the camera can pan and zoom; banner and vignette stay on the screen
     const world=B.world=el("div","crworld"), lanes=el("div","crlanes");
     world.append(lay("crback","back"),lay("crroad","track"),lanes,lay("crfore","fore")); box.append(world,el("div","crvig"),el("div","crcall")); parent.append(box);
-    const L=[[box.querySelector(".crback"),.125,951.11],[box.querySelector(".crroad"),1,426.713],[box.querySelector(".crfore"),2.2,1365.556]];   // background slow, track, row in front fast
+    const L=[[box.querySelector(".crback>i"),.125,951.11],[box.querySelector(".crroad>i"),1,426.713],[box.querySelector(".crfore>i"),2.2,1365.556]];   // background slow, track, row in front fast
     // v1.0.30: paper speed lines, as in the single race: from about the middle of the race, and whenever somebody gains ground
     const lines=el("div","crspd"); lines.setAttribute("aria-hidden","true"); for(let k=0;k<8;k++){ const e=el("i"); e.style.setProperty("--k",k); lines.append(e); } world.append(lines); let slo=-1;
     let tl=0;
-    (function step(now){ if(!box.isConnected){ try{ if(B.r) B.r.cleanup(); }catch(e){} return; } requestAnimationFrame(step);
+    (function step(now){ if(!box.isConnected){ if(B.L){ B.L.forEach(PT.drop); B.L=null; } return; } requestAnimationFrame(step);
       const dt=Math.min(.1,(now-(tl||now))/1000); tl=now; const u=box.clientHeight/118;
       const goal=B.tv*(now<(B.burst||0)?1.25:1); B.v+=(goal-B.v)*Math.min(1,dt*4);
       { const q=calm()?0:Math.round(Math.max(0,Math.min(1,(B.v-370)/160))*20)/20; if(q!==slo){ slo=q; lines.style.opacity=q; lines.classList.toggle("off",!q); } } B.sx=(B.sx+B.v*dt)%1e6; box.classList.toggle("still",B.v<20);
-      L.forEach(([d,f,w],k)=>{ if(B.live && k<2) return; d.style.backgroundPositionX=(-((B.sx*f)%w)*u).toFixed(1)+"px"; });
-      if(B.vm) riveFrame(B); })(performance.now());
-    riveBoard(B);
+      L.forEach(([d,f,w],k)=>{ if(B.live && k<2) return; if(d._u!==u){ d._u=u; d.style.width="calc(100% + "+Math.ceil(w*u+4)+"px)"; } d.style.transform="translate3d("+(-((B.sx*f)%w)*u).toFixed(1)+"px,0,0)"; });   // v1.0.33: the strips are moved, not painted again
+      boardFrame(B,now||performance.now()); })(performance.now());
+    paintBoard(B);
     const api={
       // state: "still", "slow" (countdown) or "run"; progress 0..1 (the race picks up speed like the normal race)
       motion(state,progress){ B.tv=calm()||state==="still"?0:(state==="slow"?200:320)*(.8+.8*(progress||0)); },   // 80 % at the start, 160 % at the end
@@ -4872,7 +4795,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     if(!word) w.append(el("p","crtype","Type the answer on your iPad"));
     const r=el("div","crtl"); let first=true; src.split(" ").forEach(part=>{ const g=el("span","crtw1"); part.split("").forEach(ch=>{ const L=/[\p{L}\p{N}]/u.test(ch); g.append(el("i",L?"":"p",word||!L?ch:first?ch.toUpperCase():"")); if(L) first=false; }); r.append(g); }); w.append(r); return w; }
   // the time: the colour in the bubble runs out and the clock counts the seconds; red for the last part
-  function setTime(card,left,lim){ card.style.setProperty("--tl",(left/lim).toFixed(3)); const low=left<Math.max(5000,lim*.3); card.classList.toggle("tlow",low && left>0);
+  function setTime(card,left,lim){ TIMEFILL(card,left/lim); const ck=card.querySelector(".crclock"); if(ck) ck.style.setProperty("--tl",(left/lim).toFixed(3)); const low=left<Math.max(5000,lim*.3); card.classList.toggle("tlow",low && left>0);
     const c=card.querySelector(".crclock b"), n=String(Math.ceil(left/1000)); if(c && c.textContent!==n){ c.textContent=n; return low; } return false; }
   function ask(n,resume){
     if(!H) return; clearInterval(H.timer); H.n=n; H.phase="q"; const q=H.qs[n];
@@ -5040,7 +4963,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     if(!SHOP.hat.some(([id])=>OWN.has("hat:"+id))) card.append(el("p","crsmall","Buy outfits in the shop to wear them in the race."));
     card.append(btn("primary crlookdone","Done",()=>{ P.looking=false; if(P.lobby) pWait(); }));
     b.append(card); }
-  function pQuestion(q,done){ clearInterval(P.timer); P.q=q; if(window.VK) VK.hide();
+  function pQuestion(q,done){ clearInterval(P.timer); P.q=q; if(window.VK){ VK.hide(); VK.hide(); }
     const b=pScreen(q.n/(q.total||1)); pTrack(b,"q",q.n/(q.total||1)); const card=qCard(q), qa=el("div","crqa");
     const ans=el("div","crans"); qa.append(card,ans); b.append(qa);
     setTime(card,q.left==null?q.secs*1000:q.left,q.secs*1000);
@@ -5096,7 +5019,7 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
     b.append(w); snd(m.ok===1?"ok":"bad"); }
   function pReveal2(m){ const q=P.q, mine=P.done[m.n], b=pScreen((m.n+1)/(m.total||1)), ok=m.ok===1, half=m.ok&&!ok;
     pTrack(b,ok?"push":m.ok?"run":"knock",(m.n+1)/(m.total||1),m.streak);
-    const card=qCard(q), qa=el("div","crqa"), ans=el("div","crans shown"); card.classList.add(ok?"fok":"fbad","tout"); card.style.setProperty("--tl","0");
+    const card=qCard(q), qa=el("div","crqa"), ans=el("div","crans shown"); card.classList.add(ok?"fok":"fbad","tout"); TIMEFILL(card,0);
     budPose(card.querySelector(".crbud"),ok?"cheer0":half?"shrug":"sad");
     if(q.kind==="mc"){ const g=el("div","opts"+(q.opts.length===2?" two":""));
       q.opts.forEach((o,k)=>{ const x=btn("",o); x.dataset.k="ABCD"[k]; x.disabled=true; if(o===m.correct||o===q.correct) x.classList.add("ok"); else if(mine && mine.given===o) x.classList.add("bad"); g.appendChild(x); }); ans.append(g); }
@@ -5230,34 +5153,17 @@ window.CROUT={"run_fox":["fm_stand",171,237,275,[1.1506,-0.01,30.8352,0.01,1.150
   document.querySelectorAll(".coinpill").forEach(p=>{ const f=p.onclick; if(f) p.onclick=e=>{ if(now()==="shop") return; window.flow(()=>f.call(p,e)); }; });
 }catch(e){ console.log("menu flow",e); } })();
 
-/* ==== js/100-engine-intro.js ==== */
-// ===== The Rive engine plays its own logo once, on the first race after loading the page (about 2 seconds).
-// Until it is over nothing else is drawn (body.rvintro) and the countdown waits, so the logo never mixes with the race. =====
+/* ==== js/100-race-ready.js ==== */
+// ===== v1.0.33: the countdown waits until the track and the figures are there (normally at once; at most 5 seconds) =====
 (function(){ try{
-  const $=id=>document.getElementById(id), LOAD_MAX=7000, PLAY_MAX=4000;
-  let seen=false;
-  const t2=document.createElement("canvas"); t2.width=16; t2.height=4; const g=t2.getContext("2d",{willReadFrequently:true});
-  // "black" while the logo plays, "drawn" when the scenery is there, "" when the picture cannot be read
-  function look(c){ try{ g.clearRect(0,0,16,4); g.drawImage(c,0,0,16,4); const p=g.getImageData(0,0,16,4).data; let op=0,dark=0;
-      for(let k=0;k<p.length;k+=4) if(p[k+3]>200){ op++; if(p[k]<24&&p[k+1]<24&&p[k+2]<24) dark++; }
-      return op<60?"":dark>50?"black":"drawn"; }catch(e){ return ""; } }
-  function intro(done){
-    if(seen || document.body.classList.contains("th-horse") || !window.RVLOAD) return done();
-    const id=runId, B=document.body; B.classList.add("rvintro"); let failed=false, ready=0, t0=performance.now(), tp=0, black=false, drawn=0;
-    const lent=["rv","pp"].filter(k=>!B.classList.contains(k)); B.classList.add(...lent);   // the track has its final size from the start
-    const giveBack=()=>{ if(!tp) B.classList.remove(...lent); };
-    Promise.resolve(RVLOAD()).then(r=>{ if(r) ready=performance.now(); else failed=true; });
-    (function step(){
-      if(id!==runId || $("play").classList.contains("hidden")){ giveBack(); B.classList.remove("rvintro"); return; }   // race left meanwhile
-      const now=performance.now(), c=document.querySelector("#trk canvas.rvc");
-      if(c && ready){ const s=look(c); if(!tp && (s || now-ready>800)) tp=now; if(s==="black"){ black=true; drawn=0; } else if(s==="drawn") drawn++; }
-      const over=tp && ((drawn>2 && (black || now-tp>500)) || now-tp>PLAY_MAX);
-      if(over) seen=true;
-      if(over || failed || (!tp && now-t0>LOAD_MAX)){ giveBack(); B.classList.remove("rvintro"); B.classList.add("rvout"); setTimeout(()=>B.classList.remove("rvout"),600); done(); return; }
-      requestAnimationFrame(step); })(); }
+  const $=id=>document.getElementById(id), MAX=5000;
+  function ready(done){ const B=document.body, id=runId, t0=performance.now(); if(B.classList.contains("th-horse") || !window.RVREADY || RVREADY() || !window.RVLOAD) return done();
+    B.classList.add("rvintro"); RVLOAD();
+    (function step(){ const left=id!==runId || $("play").classList.contains("hidden"), ok=RVREADY(); if(!left && !ok && performance.now()-t0<MAX) return void setTimeout(step,60);
+      B.classList.remove("rvintro"); if(!left) done(); })(); }
   const cd=countdown; countdown=function(done){ const a=arguments; setKb(false); sheetClose(); cancelAnimationFrame(raf); $("card").hidden=true; $("msg").textContent=""; $("ans").innerHTML=""; trackMode("ready");
-    intro(()=>cd.apply(this,a)); };
-}catch(e){ console.log("engine intro",e); } })();
+    ready(()=>cd.apply(this,a)); };
+}catch(e){ console.log("race ready",e); } })();
 
 /* ==== js/101-animal-rides.js ==== */
 // ===== v0.10.5: animal rides Unicorn, Turtle, Snail – paper pictures with two motion poses, like the horse.
@@ -5668,7 +5574,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
   const m=q("#miss"); if(m){ const chk=()=>m.classList.toggle("none",/Every word was right/.test(m.textContent)); new MutationObserver(chk).observe(m,{childList:true,subtree:true}); chk(); }
   // iteration 31: measured only while the bar is shown – a resize during a race (iPad turned, keyboard) measured the
   // hidden bar as the whole screen height and pushed the Start button to the top of the page
-  const bar=q("#tabbar"); const fit=()=>{ if(!bar) return; const r=bar.getBoundingClientRect(); if(!r.height || !document.body.classList.contains("tabs")) return;
+  const bar=q("#tabbar"); const fit=()=>{ if(!bar || document.body.classList.contains("racing") || !document.body.classList.contains("tabs")) return; const r=bar.getBoundingClientRect(); if(!r.height) return;
     const h=Math.max(0,Math.min(innerHeight*.4,innerHeight-r.top)); document.documentElement.style.setProperty("--tbh",Math.round(h)+"px"); };
   fit(); addEventListener("resize",fit); setTimeout(fit,600);
   new MutationObserver(()=>requestAnimationFrame(fit)).observe(document.body,{attributes:true,attributeFilter:["class"]});
@@ -5836,12 +5742,22 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
   const sl=document.createElement("div"); sl.className="spdl"; sl.setAttribute("aria-hidden","true");
   for(let k=0;k<8;k++){ const e=document.createElement("i"); e.style.setProperty("--k",k); sl.appendChild(e); } trk.appendChild(sl);
   const heads=[0,1].map(k=>{ const h=document.createElement("span"); h.className="edgeh e"+(k+1); h.setAttribute("aria-hidden","true"); h.hidden=true; h.appendChild(document.createElement("img")); trk.appendChild(h); return h; });
-  const fin=document.createElement("span"); fin.className="camfin"; fin.setAttribute("aria-hidden","true"); fin.hidden=true; trk.appendChild(fin);   // the finish line comes into view
-  let st=null, out={spd:null,pace:null,fin:null};
-  window.CAMSPD=()=>out.spd; window.CAMPACE=()=>out.pace; window.CAMFIN=()=>out.fin;
+  let st=null, out={spd:null};
+  window.CAMSPD=()=>out.spd; 
   const els=()=>[$("runner"),$("o1"),$("o2")];
-  function clear(){ els().forEach(e=>{ if(e){ e.style.left=""; e.style.transition=""; } }); const h=$("hurdle"); if(h){ h.style.removeProperty("--hx"); h.style.left=""; h.style.opacity=""; h.style.rotate=""; } const r0=$("runner"); if(r0) r0.style.translate=""; const t0=$("trk"); if(t0) t0.classList.remove("hjump");
-    heads.forEach(h=>h.hidden=true); ghosts.forEach(g=>g.hidden=true); window.CAMY=0; trk.style.removeProperty("--camY"); fin.hidden=true; sl.style.setProperty("--sl",0); out={spd:null,pace:null,fin:null}; }
+  // v1.0.33: all sizes are measured once and only again when one of them changes (before, every picture asked for them about 20 times,
+  // and each question made the browser lay out the track again). Figures move with "translate", which the graphics chip does alone.
+  const Q={W:0,H:0,b:[],hd:null}, TRS=!!(window.CSS&&CSS.supports&&CSS.supports("translate","1px 1px")); let dirty=true, sizedAt=0, RO=null;
+  try{ if(window.ResizeObserver){ RO=new ResizeObserver(()=>{ dirty=true; }); [trk,...els(),$("hurdle")].forEach(e=>e&&RO.observe(e)); } }catch(e){ RO=null; }
+  window.TRKDIRTY=()=>{ dirty=true; };
+  function sizes(now){ if(!dirty && RO && now-sizedAt<1500) return; dirty=false; sizedAt=now; Q.W=trk.clientWidth; Q.H=trk.clientHeight;
+    const m=e=>e?{w:e.offsetWidth,h:e.offsetHeight,t:e.offsetTop}:null; Q.b=els().map(m); Q.hd=m($("hurdle")); }
+  const put=(e,x,y)=>{ x=x.toFixed(1); y=y.toFixed(1); const k=x+"|"+y; if(e._xy===k) return; e._xy=k; if(TRS){ if(e.style.left!=="0px") e.style.left="0px"; e.style.translate=x+"px "+y+"px"; } else { e.style.left=x+"px"; e.style.translate="0 "+y+"px"; } };
+  const unput=e=>{ e._xy=""; e.style.left=""; e.style.translate=""; };
+  // for the painter (js/37): where the three figures are, in points of the track; null outside the camera race
+  let BOX=null; window.CAMBOX=()=>B.contains("cam")?BOX:null;
+  function clear(){ BOX=null; dirty=true; els().forEach(e=>{ if(e){ unput(e); e.style.transition=""; } }); const h=$("hurdle"); if(h){ h.style.removeProperty("--hx"); unput(h); h.style.opacity=""; h.style.rotate=""; } const t0=$("trk"); if(t0) t0.classList.remove("hjump");
+    heads.forEach(h=>h.hidden=true); ghosts.forEach(g=>g.hidden=true); window.CAMY=0; trk.style.removeProperty("--camY"); sl.style.setProperty("--sl",0); out={spd:null}; }
   function snd(kind){ try{ if(kind==="push") noise(.22,.04,0,1200,5200);
       else if(kind==="pass"){ noise(.35,.05,0,700,4200); noise(.7,.045,.12,350,1300); tone(262,.5,"triangle",.025,.12,392); }
       else if(kind==="bump"){ noise(.2,.09,0,140,1400); tone(150,.18,"square",.03,0,80); noise(.12,.05,.05,900,3000); }
@@ -5856,7 +5772,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     const on=onCam();
     if(on!==B.contains("cam")){ B.toggle("cam",on); window.TKZ=on?CFG.zoom:1; if(!on){ clear(); st=null; } }
     if(!on) return;
-    try{
+    try{ sizes(now); const W=Q.W, H=Q.H, bm=Q.b[0]||{w:0,h:0,t:0};
       if(!st || st.run!==runId){ ghosts.forEach(g=>{ g.src=ghostSrc(); g.hidden=true; }); st={run:runId,trip:0,freeze:0,push:-1e9,dprev:dist,pv:dist,vv:0,cam:dist,spd:0,q:-1,qT:now,last:now,o:[oppD[0],oppD[1]],pend:[0,0],sign:[0,0],slow:0,hq:-1,hw:0,d:dist,ovt:0};
         const R=(typeof rivals==="function")?rivals():["hare","panda"]; heads.forEach((h,k)=>{ h.firstChild.src="img/"+(BP[R[k]]||"h")+"b_smile.webp"; }); }
       const dt0=Math.min(.05,Math.max(0,(now-st.last)/1000)); st.last=now;
@@ -5872,7 +5788,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
       // a right answer: a short wind-up (a small step back), then the push with a snappy spring that overshoots a little;
       // the camera stays behind for a moment and then catches up quickly (iteration 34)
       if(dist>st.d){ st.dprev=st.d; st.d=dist; st.push=now; snd("push"); const r=$("runner");
-        if(r && streak>=CFG.streakFx){ const y=trk.clientHeight-r.offsetTop-r.offsetHeight+4; dust(r.offsetLeft+r.offsetWidth*.15,y,true); wave(r.offsetLeft+r.offsetWidth*.1,y+r.offsetHeight*.35); } }
+        if(r && streak>=CFG.streakFx){ const y=H-bm.t-bm.h+4, x=st.mx||0; dust(x+bm.w*.15,y,true); wave(x+bm.w*.1,y+bm.h*.35); } }
       else if(dist<st.d) st.d=st.dprev=dist;
       const wind=!calm() && now-st.push<CFG.wind;
       let tgt=Math.min(dist,goalN); if(Math.abs(tgt-st.pv)>3){ st.pv=st.cam=tgt; st.vv=0; }   // a resumed race: no long run to catch up
@@ -5889,48 +5805,47 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
       else { if(i!==st.q){ st.q=i; st.qT=now; } const idle=live?(now-st.qT)/1000:0; base=Math.max(.55,1-idle*.03)+Math.min(streak,6)*.1; if(c.contains("trip")) base*=.85; }   // a mistake: the track keeps running (iteration 30)
       const goal=base===0?0:base+Math.max(0,st.vv)*.9; st.spd+=(goal-st.spd)*Math.min(1,dt*3.5);
       const sp=hold?0:st.spd*(now<st.slow?.5:1);
-      out.spd=sp; out.pace=sp<.05?0:sp>1.55?2:1;
+      out.spd=sp;
       // where everybody is on the screen
-      const W=trk.clientWidth, H=trk.clientHeight, S=W/CFG.view, x0=W*CFG.x0, sx=w=>x0+(w-st.cam)*S;
-      const [me,o1,o2]=els();
-      if(me){ me.style.transition="none"; me.style.left=(sx(st.pv-kb)-me.offsetWidth)+"px"; }
-      [o1,o2].forEach((o,k)=>{ if(!o) return; o.style.transition="none"; const x=sx(oppD[k]); o.style.left=(x-o.offsetWidth)+"px";
-        const h=heads[k], off=x<-o.offsetWidth*.1?-1:x>W+o.offsetWidth*.6?1:0; h.hidden=!off||B.contains("norivals")||(k===1&&B.contains("mp1"));   /* v1.0.28: no head for a lane without a player (friend race of two) */
-        if(off){ h.classList.toggle("r",off>0); h.style.bottom=(trk.clientHeight-o.offsetTop-o.offsetHeight*.75)+"px"; } });
-      out.fin=sx(goalN); fin.hidden=out.fin>W+30||out.fin<-30; if(!fin.hidden) fin.style.left=(out.fin-7)+"px";
+      const S=W/CFG.view, x0=W*CFG.x0, sx=w=>x0+(w-st.cam)*S, [me,o1,o2]=els(), mx=st.mx=sx(st.pv-kb)-bm.w, ox=[0,1].map(k=>sx(oppD[k])-(Q.b[k+1]?Q.b[k+1].w:0));
+      heads.forEach((h,k)=>{ const b=Q.b[k+1]; if(!b) return; const x=ox[k]+b.w, off=x<-b.w*.1?-1:x>W+b.w*.6?1:0, hid=!off||B.contains("norivals")||(k===1&&B.contains("mp1"));   /* v1.0.28: no head for a lane without a player (friend race of two) */
+        if(h.hidden!==hid) h.hidden=hid; if(!hid){ if(h.classList.contains("r")!==(off>0)) h.classList.toggle("r",off>0); const y=(H-b.t-b.h*.75).toFixed(0)+"px"; if(h.style.bottom!==y) h.style.bottom=y; } });
       // hurdle (review questions, iteration 32): it rolls in with the ground from the right edge once you answer, so it
       // is quick and stands still on the track; you leap when it reaches you (peak right above it), or it is knocked over
       // and you stumble at that moment
-      const hr=$("hurdle"); if(hr && me){ const on=hr.classList.contains("on"), ok=hr.classList.contains("pass"), bad=hr.classList.contains("hit");
-        if(!on||(!ok&&!bad)){ st.hz=null; hr.style.opacity=on?"0":""; hr.style.left=""; hr.style.rotate=""; }
-        else { const v=Math.min(W*1.1,Math.max(W*.45,window.GROUNDV||0)), mL=parseFloat(me.style.left)||0, mw=me.offsetWidth, hw=hr.offsetWidth, mc=mL+mw*.5;
-          if(!st.hz){ st.hz={x:W+hw*.3,bad,jump:0,hit:0,rot:0}; if(bad){ trk.classList.remove("trip"); st.trip=0; } }
+      const hr=$("hurdle"), hq=Q.hd; let hx=null; if(hr && me && hq){ const on=hr.classList.contains("on"), ok=hr.classList.contains("pass"), bad=hr.classList.contains("hit");
+        if(!on||(!ok&&!bad)){ if(st.hz||st.hon!==on){ st.hz=null; st.hon=on; unput(hr); hr.style.opacity=on?"0":""; hr.style.rotate=""; } }
+        else { const v=Math.min(W*1.1,Math.max(W*.45,window.GROUNDV||0)), hw=hq.w, mc=mx+bm.w*.5;
+          if(!st.hz){ st.hz={x:W+hw*.3,bad,jump:0,hit:0,rot:0}; st.hon=null; if(bad){ trk.classList.remove("trip"); st.trip=0; } }
           const z=st.hz; z.x-=v*dt; const hc=z.x+hw*.5;
-          if(bad){ if(z.hit===0){ trk.classList.remove("trip"); st.trip=0; } if(!z.hit && z.x<=mL+mw*.78){ z.hit=now; trk.classList.add("trip"); st.trip=now; snd("bump");
-              if(!calm()){ st.freeze=now+CFG.holdHit; flash("shk",340); dust(z.x+hw*.2,trk.clientHeight-hr.offsetTop-hr.offsetHeight+2,true); } }
+          if(bad){ if(z.hit===0){ trk.classList.remove("trip"); st.trip=0; } if(!z.hit && z.x<=mx+bm.w*.78){ z.hit=now; trk.classList.add("trip"); st.trip=now; snd("bump");
+              if(!calm()){ st.freeze=now+CFG.holdHit; flash("shk",340); dust(z.x+hw*.2,H-hq.t-hq.h+2,true); } }
             if(z.hit) z.rot=Math.min(78,z.rot+dt*420); }
-          else { const d=hc-mc; if(!z.jump && d<=v*CFG.air/2){ z.jump=now; st.leap={t0:now,h:hr.offsetHeight}; trk.classList.add("hjump"); } }   // longer in the air, highest point over the hurdle
-          hr.style.opacity="1"; hr.style.left=z.x+"px"; hr.style.rotate=z.rot?z.rot+"deg":""; } }
+          else { const d=hc-mc; if(!z.jump && d<=v*CFG.air/2){ z.jump=now; st.leap={t0:now,h:hq.h}; trk.classList.add("hjump"); } }   // longer in the air, highest point over the hurdle
+          hr.style.opacity="1"; hx=z.x; hr.style.rotate=z.rot?z.rot+"deg":""; } }
       // the game's own jump class (set at the answer) is not used in the camera race: horse and ride poses follow hjump
       if(trk.classList.contains("jump")) trk.classList.remove("jump");
       // the leap: an arc a bit higher than the hurdle
       // the leap follows the hurdle: highest right above it, at any speed; a puff of dust when you land
-      let up=0;
+      let up=0, tilt=0, ys=0;
       // the leap runs to its end even when the next question comes (the hurdle is then gone)
       if(me){ let y=0; const z=st.leap; if(z){ const t=Math.min(1,(now-z.t0)/1000/CFG.air); if(t<1){ y=Math.sin(t*Math.PI)*(z.h*CFG.airH+14); up=t<.5?1-t*2:0; }
-          else { trk.classList.remove("hjump"); st.leap=null; if(!z.landed){ z.landed=1; snd("land"); dust(parseFloat(me.style.left)+me.offsetWidth*.5,trk.clientHeight-me.offsetTop-me.offsetHeight+4); } } }
-        else trk.classList.remove("hjump");
+          else { trk.classList.remove("hjump"); st.leap=null; if(!z.landed){ z.landed=1; snd("land"); dust(mx+bm.w*.5,H-bm.t-bm.h+4); } } }
+        else if(trk.classList.contains("hjump")) trk.classList.remove("hjump");
         // the camera tilts up with a high leap (the diorama has spare sky above), so the head stays in the picture
-        const tilt=Math.min((CFG.zoom-1)*H,y*.65), ys=Math.min(y-tilt,me.offsetTop*.85);
-        trk.style.setProperty("--camY",tilt.toFixed(1)+"px"); window.CAMY=tilt; me.style.translate=y?"0 "+(-ys).toFixed(1)+"px":""; }
+        tilt=Math.min((CFG.zoom-1)*H,y*.65); ys=Math.min(y-tilt,bm.t*.85);
+        const ty=tilt.toFixed(1)+"px"; if(st.ty!==ty){ st.ty=ty; trk.style.setProperty("--camY",ty); }
+        if(!st.still){ st.still=1; els().forEach(e=>{ if(e) e.style.transition="none"; }); } put(me,mx,-ys); }
+      [o1,o2].forEach((o,k)=>{ if(o) put(o,ox[k],tilt); }); if(hx!=null) put(hr,hx,tilt);
+      BOX={W,H,b:[bm,Q.b[1],Q.b[2]].map((b,k)=>b&&b.w?{left:k?ox[k-1]:mx,top:b.t-(k?0:ys+tilt),width:b.w,height:b.h}:null)};
       // the smear: faint copies behind you right after a push and on the way up of a leap
-      const sm=(calm()||streak<CFG.streakFx)?0:Math.max(Math.max(0,1-(now-st.push-CFG.wind)/300)*(now-st.push>=CFG.wind?1:0),up);
-      ghosts.forEach((g,k)=>{ if(!me||!sm||k>=CFG.ghosts){ g.hidden=true; return; } g.hidden=false; const h=me.offsetHeight*.9;
-        g.style.height=h+"px"; g.style.left=(parseFloat(me.style.left)+me.offsetWidth*.5-(k+1)*me.offsetWidth*.22*sm)+"px";
-        g.style.bottom=(trk.clientHeight-me.offsetTop-me.offsetHeight)+"px"; g.style.translate="-50% "+(me.style.translate?me.style.translate.split(" ")[1]:"0px");
+      const sm=(calm()||streak<CFG.streakFx||(window.GFX&&GFX.level>1))?0:Math.max(Math.max(0,1-(now-st.push-CFG.wind)/300)*(now-st.push>=CFG.wind?1:0),up), gk=bm.h+"|"+bm.t+"|"+H;
+      ghosts.forEach((g,k)=>{ if(!me||!sm||k>=CFG.ghosts){ if(!g.hidden) g.hidden=true; return; } if(g.hidden) g.hidden=false;
+        if(g._k!==gk){ g._k=gk; g.style.height=bm.h*.9+"px"; g.style.bottom=(H-bm.t-bm.h)+"px"; g.style.left="0px"; }
+        const x=mx+bm.w*.5-(k+1)*bm.w*.22*sm; if(TRS) g.style.translate="calc(-50% + "+x.toFixed(1)+"px) "+(-ys).toFixed(1)+"px"; else g.style.left=(x-bm.w*.5)+"px";
         g.style.opacity=(sm*(.42-k*.11)).toFixed(2); });
       // speed lines from a fast pace (a push or a streak)
-      sl.style.setProperty("--sl",calm()?0:Math.max(0,Math.min(1,(sp-1.3)/.8)).toFixed(2));
+      { const q=calm()?"0":(Math.round(Math.max(0,Math.min(1,(sp-1.3)/.8))*10)/10).toFixed(1); if(st.sl!==q){ st.sl=q; sl.style.setProperty("--sl",q); sl.classList.toggle("off",+q===0); } }
       // passing: you pass a rival, or a rival passes you
       for(let k=0;k<2;k++){ const g=st.pv-oppD[k], s=g>.12?1:g<-.12?-1:st.sign[k];
         if(st.sign[k] && s!==st.sign[k] && live && st.pv>.5 && st.pv<goalN-.2 && now-st.ovt>1500 && !B.contains("norivals")){ st.ovt=now;
@@ -5938,6 +5853,7 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
           else { snd("passed"); if(!calm()){ flash("ovb",800); flash("rdash",900); } } }
         st.sign[k]=s; }
     }catch(e){ console.log("race camera",e); }
+    if(window.RVDRAW && BOX) RVDRAW(now);   // now the canvas: it uses the same numbers in the same picture
   }
   requestAnimationFrame(frame);
 }catch(e){ console.log("race camera",e); } })();
@@ -6325,22 +6241,12 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
 // v1.0.32: smooth races on older iPads. Three levels: 0 = full, 1 = lower resolution and fewer effects, 2 = lower still and an even
 // 30 pictures a second. The level is measured during a race and kept for a week; ?gfx=0..2 in the address sets it by hand.
 (function(){ try{
-  const oR=window.requestAnimationFrame.bind(window), oC=window.cancelAnimationFrame.bind(window), KEY="vs6_gfx", WEEK=6048e5, DPR=[2,1.5,1.1];
+  const oR=window.requestAnimationFrame.bind(window), oC=window.cancelAnimationFrame.bind(window), KEY="vs6_gfx2", WEEK=6048e5, DPR=[2,1.5,1.1];
   let forced=null, saved=0;
   try{ const m=/[?&]gfx=([012])/.exec(location.search); if(m) forced=+m[1]; const v=JSON.parse(localStorage.getItem(KEY)||"null"); if(v && Date.now()-v.t<WEEK) saved=Math.max(0,Math.min(2,v.l|0)); }catch(e){}
   const G=window.GFX={ level:0,
     dpr:()=>Math.min(window.devicePixelRatio||1,DPR[G.level]),
-    set(l){ G.level=l; document.body.classList.toggle("lite",l>0); document.body.classList.toggle("lite2",l>1); },
-    // the race file still draws its old scenery first, completely covered by the paper one: leave it out, and everything beside the picture
-    // (the renderer is a proxy that looks its methods up by name, so the originals come from the prototype and run on "this")
-    trim(r,paper){ try{ const R=r.renderer; if(!R || R.__trim) return; const O=Object.getPrototypeOf(R), path=O._drawPath, img=O._drawRiveImage, begin=O.beginFrame; if(!path||!img||!begin) return;
-        let covered=false, seen=false; const m=[1,0,0,1,0,0], def=(k,v)=>Object.defineProperty(R,k,{configurable:true,writable:true,value:v});
-        def("__trim",true);
-        def("_drawPath",function(){ if(!covered) return path.apply(this,arguments); });
-        def("_drawRiveImage",function(a){ covered=false; const p=a&&a.qb; if(p){ seen=true; this._getMatrix(m); if(!m[1] && !m[2] && m[0]>0 && (m[4]>r.canvas.width || m[4]+m[0]*p.width<0)) return; }
-          return img.apply(this,arguments); });
-        def("beginFrame",function(){ covered=seen && paper(); return begin.apply(this,arguments); });
-      }catch(e){ console.log("gfx trim",e); } } };
+    set(l){ G.level=l; document.body.classList.toggle("lite",l>0); document.body.classList.toggle("lite2",l>1); } };
   // even 30 pictures a second on level 2: all frame work of the game runs together on every second screen refresh
   let q=new Map(), cur=null, id=1e9, armed=false, last=-1e9;
   const arm=()=>{ if(!armed){ armed=true; oR(pump); } };
@@ -6380,12 +6286,30 @@ Object.assign(window.RIDEOUT,{"kart_fox":["hm_stand",123,364,225,[0.92,0,93.416,
     if(k==="back"){ if(a===b){ if(!a) return; a--; } inp.setRangeText("",a,b,"end"); } else { if(L>=40) return; inp.setRangeText(k==="space"?" ":k,a,b,"end"); }
     inp.dispatchEvent(new Event("input",{bubbles:true})); if(!act) try{ inp.focus({preventScroll:true}); }catch(e){} }
   const strip=()=>document.querySelector("#crp .crtrk.crmine")&&inp&&inp.closest("#crp")?document.querySelector("#crp .crtrk.crmine"):document.getElementById("trk");
-  function reset(t){ if(t){ t.style.removeProperty("--tkh"); if(t.classList.contains("crtrk")){ t.style.removeProperty("height"); t.style.removeProperty("--fh"); } } document.body.classList.remove("vktight"); }
-  function fit(){ if(!V.on || !inp || !inp.isConnected) return; const t=strip(); if(!t) return; reset(t); if(window.scrollY) window.scrollTo(0,0);
-    const lim=box.getBoundingClientRect().top-10, over=()=>Math.ceil(inp.getBoundingClientRect().bottom-lim); let h=t.offsetHeight, o=over(); if(o<=0) return;
-    const low=(v)=>{ if(t.classList.contains("crtrk")){ const f=parseFloat(getComputedStyle(t).getPropertyValue("--fh")); t.style.height=v+"px"; t.style.setProperty("--fh",Math.round(v*.44)+"px"); } else t.style.setProperty("--tkh",v+"px"); };
-    if(h-o<110){ document.body.classList.add("vktight"); o=over(); } low(Math.max(84,h-Math.max(0,o))); o=over(); if(o>0){ low(Math.max(64,t.offsetHeight-o)); } }
-  function show(i,f){ if(!V.use()) return; if(!box) build(); inp=i; go=f; inp.setAttribute("inputmode","none"); V.on=true; document.body.classList.add("vkon"); fit(); requestAnimationFrame(fit); setTimeout(fit,350); clearInterval(chk); chk=setInterval(()=>{ if(!inp||!inp.isConnected||!inp.offsetWidth) hide(); },250); }   // gone with its question, whichever way the race was left
-  function hide(){ if(!V.on) return; V.on=false; clearTimeout(rep); clearInterval(chk); document.body.classList.remove("vkon"); reset(document.getElementById("trk")); document.querySelectorAll("#crp .crtrk.crmine").forEach(reset); inp=go=null; }
+  // ---- v1.0.33: the track gives way in one short glide (GLIDE ms), together with the keyboard. Where it ends is worked out once before it
+  // starts; during the glide only the height of the track changes, the question below is a finished picture that is moved along.
+  const GLIDE=200, ease=u=>1-Math.pow(1-u,3), still=()=>document.body.classList.contains("focus")||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let low=null, gl=0, was=null;   // low: the strip that is lowered at the moment
+  const cr=t=>t.classList.contains("crtrk");
+  function set(t,v){ if(cr(t)){ t.style.height=v+"px"; t.style.setProperty("--fh",Math.round(v*.44)+"px"); } else t.style.setProperty("--tkh",v+"px"); if(window.TRKDIRTY) TRKDIRTY(); }
+  function free(t){ t.style.removeProperty("--tkh"); if(cr(t)){ t.style.removeProperty("height"); t.style.removeProperty("--fh"); } if(window.TRKDIRTY) TRKDIRTY(); }
+  const natural=t=>{ const v=t.offsetHeight; free(t); const n=t.offsetHeight; set(t,v); return n; };
+  function glide(t,a,b,end){ cancelAnimationFrame(gl); const C=document.body.classList, fin=()=>{ C.remove("vkgl"); if(end) end(); else set(t,b); }; if(still() || Math.abs(a-b)<3) return fin();
+    C.add("vkgl"); set(t,a); let t0=0; gl=requestAnimationFrame(function f(now){ if(!t.isConnected) return fin(); t0=t0||now-16; const u=Math.min(1,(now-t0)/GLIDE); if(u>=1) return fin(); set(t,Math.round((a+(b-a)*ease(u))*2)/2); gl=requestAnimationFrame(f); }); }
+  function fit(){ if(!V.on || !inp || !inp.isConnected) return; const t=strip(); if(!t || !t.offsetHeight) return; cancelAnimationFrame(gl); const C=document.body.classList, from=t.offsetHeight, bud=[...document.querySelectorAll("#buddy,#crp .crbud")].find(e=>e.getBoundingClientRect().width), b0=bud?bud.getBoundingClientRect().height:0;
+    if(low && low!==t) free(low); free(t); C.remove("vktight"); if(window.scrollY) window.scrollTo(0,0);
+    const lim=innerHeight-box.offsetHeight-10, over=()=>Math.ceil(inp.getBoundingClientRect().bottom-lim); let h=t.offsetHeight, o=over(), to=h;
+    if(o>0){ if(h-o<110){ C.add("vktight"); o=over(); } to=Math.max(84,h-Math.max(0,o)); set(t,to); o=over(); if(o>0){ to=Math.max(64,to-o); } }
+    low=to<h?t:null; glide(t,from,to,low?null:()=>free(t));
+    if(bud && b0 && bud.animate && !still()){ const b1=bud.getBoundingClientRect().height; if(b1 && Math.abs(b0-b1)>4) bud.animate([{transform:"scale("+(b0/b1).toFixed(3)+")",transformOrigin:"50% 100%"},{transform:"none",transformOrigin:"50% 100%"}],{duration:GLIDE,easing:"cubic-bezier(.2,.8,.3,1)"}); } }
+  function grow(){ const t=low; low=null; if(!t) return; if(!t.isConnected || !t.offsetHeight){ cancelAnimationFrame(gl); document.body.classList.remove("vkgl"); return free(t); } const a=t.offsetHeight; glide(t,a,natural(t),()=>free(t)); }
+  function show(i,f){ if(!V.use()) return; if(!box) build(); inp=i; go=f; inp.setAttribute("inputmode","none"); V.on=true; fit(); document.body.classList.add("vkon");
+    setTimeout(()=>{ if(V.on && inp===i && i.isConnected && i.getBoundingClientRect().bottom>innerHeight-box.offsetHeight-4) fit(); },350);   // a hint that needed a second line
+    clearInterval(chk); chk=setInterval(()=>{ if(V.on){ if(!inp||!inp.isConnected||!inp.offsetWidth) hide(); } else if(!low){ clearInterval(chk); } else { let q=null; try{ q=!locked&&cur; }catch(e){} if((q&&q!==was)||!low.isConnected||!low.offsetHeight) hide(); } },120); }   // gone with its question, whichever way the race was left
+  // first call: the keyboard goes; in a race of your own the track stays low until the next question is there, so that it does not go up and
+  // down between two words that are typed. Second call (next question without typing, end of the race): the track gets its height back.
+  function hide(){ if(V.on){ V.on=false; clearTimeout(rep); document.body.classList.remove("vkon"); const own=low&&!cr(low); inp=go=null; try{ was=cur; }catch(e){} let last=false; try{ last=i>=qs.length-1; }catch(e){} if(!own || last || !low.offsetHeight) grow(); return; }
+    document.body.classList.remove("vktight"); grow(); }
+  setTimeout(()=>{ if(V.use() && !box) build(); },2500);   // ready before it is needed
   window.addEventListener("resize",()=>requestAnimationFrame(fit));
 }catch(e){ console.log("keyboard",e); } })();

@@ -1,6 +1,6 @@
 # Vocab Sprint – Year 6
 
-Vokabel-Rennspiel für Englisch, Klasse 6. Version 1.0.32.
+Vokabel-Rennspiel für Englisch, Klasse 6. Version 1.0.33.
 
 Spielstand wird nur lokal im Browser gespeichert (localStorage). Keine Anmeldung, keine Server-Speicherung.
 
