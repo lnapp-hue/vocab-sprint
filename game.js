@@ -2638,6 +2638,22 @@ window.RUNPIC=function(id){ const z=RUNSZ[id]||[524,472]; let h=130, w=h*z[0]/z[
   const flamePic=(tone,k,z)=>{ const s=SIZES.find(x=>x>=z*.86)||SIZES[SIZES.length-1], id=tone+k+"|"+s; let c=FL.get(id); if(!c) FL.set(id,c=cut(k,tone,s)); return c; };
   // g stands on the figure's ground point; (x,y) = where the flame comes out, s = size, a = tilt (radians), t = seconds, grow 0..1
   function flame(g,x,y,s,a,t,grow,tone){ if(grow<=.02) return; const m=g.getTransform(), z=Math.hypot(m.a,m.b)*s, c=flamePic(tone||"warm",Math.floor(t*FPS)%N,z); g.save(); g.translate(x,y); g.rotate(a||0); g.scale(s*grow,s*(.35+.65*grow)); g.drawImage(c,...ROOM); g.restore(); }
+  // ---- v1.0.43: the flame on the ground, at the feet, tyres or hooves: a flat wedge, highest right behind the foot and running out to a point, its tongues lick backwards
+  const LOW=[-376,-196,440,228], GLOW=["#f4511e","#ff8f1f","#ffcd38","#fff3c4"];
+  function wedge(s,ph,k,few){ const L=300*s, H=104*s, P=[], n=3, top=u=>H*Math.pow(1-u,.95)*Math.min(1,.5+u*4), nose=26*s;
+    const b=new Path2D(); b.moveTo(nose*.4,0); b.bezierCurveTo(nose*1.5,-top(0)*.1,nose*.9,-top(0)*.8,-10*s,-top(.03)*.62); for(let i=1;i<=10;i++){ const u=i/10; b.lineTo(-L*u,-top(u)*.5*(1+.12*Math.sin(u*9-ph*TAU))); } b.lineTo(-L,0); b.closePath(); P.push(b);
+    for(let i=0;i<n;i++){ const u=(i+ph)/n, g=top(u*.9)/H*Math.min(1,(1-u)*4)*(.92+.12*Math.sin(i*2.4+k*1.9)); if(g<.12) continue; const x=-L*(.03+.78*u), w=112*s*(.3+.7*g), h=H*1.45*g, tx=x-w*.95, p=new Path2D();
+      p.moveTo(x+w*.52,0); p.bezierCurveTo(x+w*.72,-h*.42,x+w*.12,-h*.58,x-w*.12,-h*.74); p.quadraticCurveTo(x-w*.45,-h*.94,tx,-h); p.bezierCurveTo(x-w*.62,-h*.78,x-w*.72,-h*.5,x-w*.62,-h*.3); p.quadraticCurveTo(x-w*.6,-h*.1,x-w*.95,0); p.closePath(); P.push(p); }
+    return P; }
+  function cutLow(k,z){ let rim=null; const ph=k/N, W=LOW[2]*z, H=LOW[3]*z, out=sheet(W,H), o=out.getContext("2d"), t=sheet(W,H), g=t.getContext("2d"), base=c=>c.setTransform(z,0,0,z,-LOW[0]*z,-LOW[1]*z), v=ph, fl=leaf(-232-96*v,-84-44*v,19*Math.pow(1-v,.6)+2,.5+v*.6);
+    [[1,0],[.76,.12],[.52,.3],[.28,.55]].forEach(([s,d],i)=>{ const L=wedge(s,(ph+d)%1,k,i>1); if(!i) L.push(fl); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,t.width,t.height); base(g); g.lineJoin="round";
+      if(!i){ g.strokeStyle=g.fillStyle=EDGE; g.lineWidth=15; L.forEach(p=>{ g.stroke(p); g.fill(p); }); const w=sheet(W,H), q=w.getContext("2d"); base(q); q.fillStyle=GLOW[0]; L.forEach(p=>q.fill(p)); q.setTransform(1,0,0,1,0,0); ribs(q,W,H,z); g.setTransform(1,0,0,1,0,0); g.drawImage(w,0,0); rim=w; }
+      else { g.fillStyle=GLOW[i]; L.forEach(p=>g.fill(p)); g.setTransform(1,0,0,1,0,0); ribs(g,W,H,z); g.globalCompositeOperation="destination-in"; g.drawImage(rim,0,0); g.globalCompositeOperation="source-over"; }   // no layer reaches over the white edge
+      o.save(); o.shadowColor=i?"rgba(110,20,0,.38)":"rgba(40,28,14,.3)"; o.shadowBlur=(i?4:6)*z; o.shadowOffsetY=(i?0:3)*z; o.shadowOffsetX=i?-2*z:0; o.drawImage(t,0,0); o.restore(); });
+    t.width=t.height=rim.width=rim.height=0; return out; }
+  // x = where its front edge is (under the foot), y = the ground, a = tilt; k = moves the round on, so two flames of one ride do not lick alike
+  function ground(g,x,y,s,a,t,grow,k){ if(grow<=.02) return; const m=g.getTransform(), z=Math.hypot(m.a,m.b)*s, q=SIZES.find(v=>v>=z*.86)||SIZES[SIZES.length-1], f=(Math.floor(t*FPS)+(k||0))%N, id="low"+f+"|"+q; let c=FL.get(id); if(!c) FL.set(id,c=cutLow(f,q));
+    g.save(); g.translate(x,y); g.rotate(a||0); g.scale(s*(.3+.7*grow),s*grow); g.drawImage(c,...LOW); g.restore(); }
   // the pictures of a flame are cut before it is needed, one at a time
   function warm(z,tone){ for(let k=0;k<N;k++) setTimeout(()=>{ try{ flamePic(tone||"warm",k,z); }catch(e){} },k*40); }
 
@@ -2663,7 +2679,7 @@ window.RUNPIC=function(id){ const z=RUNSZ[id]||[524,472]; let h=130, w=h*z[0]/z[
   function dash(Q,x,y,h){ [-.62,-.36,-.12,.1].forEach((d,i)=>shoot(Q,x-h*(.02+.1*(i%2)),y+h*d*.72,h*(.8+.3*((i*7)%3)/2),h*.018,h*(.5+.16*((i*5)%3)),.4+.05*(i%2))); }
   function strips(g,Q,dt){ if(!Q.L.length) return; Q.L=Q.L.filter(s=>(s.u+=dt/s.l)<1); for(const pass of [0,1]){ g.fillStyle=pass?"#fffdf6":"rgba(60,40,15,.2)"; g.beginPath(); for(const s of Q.L){ const e=1-Math.pow(1-s.u,1.7), x=s.x-s.way*e, n=Math.pow(Math.sin(Math.PI*Math.min(1,s.u*.94+.06)),.75), l=s.len*n, h=s.th*(.55+.45*n), y=s.y+(pass?0:s.th*.55);
         g.moveTo(x-l*.5,y); g.lineTo(x-l*.4,y-h); g.lineTo(x+l*.5,y-h*.12); g.lineTo(x+l*.5,y+h*.12); g.lineTo(x-l*.43,y+h); g.closePath(); } g.fill(); } }
-  window.PFX={flame,warm,puff,trail,blow,drift,dust,tone,lines,rush,dash,shoot,strips,ROOM,N};
+  window.PFX={flame,ground,warm,puff,trail,blow,drift,dust,tone,lines,rush,dash,shoot,strips,ROOM,N};
 })();
 
 /* ==== js/30b-new-figures.js ==== */
@@ -2672,56 +2688,185 @@ window.RUNPIC=function(id){ const z=RUNSZ[id]||[524,472]; let h=130, w=h*z[0]/z[
 // Lengths in figure units: the ground is y = 0, the middle x = 0; a head lies around its neck point. An outfit is {hat, face, neck}, each a name or ''.
 // Drawing order, the same as in the workshop (kleid_figur.js, ritt_figur.js): white edge of ears, head and neck wear -> body with its white edge -> neck wear -> near arm -> the scarf's part around the neck -> ears -> head. Shadows only fall on what is already there.
 window.ANZUG=(()=>{
-const RAD=Math.PI/180, TAU=Math.PI*2, Z=1.1, PAD=14, HB=[-215,-360,490,460], IM='img/fig/', DIR={fox:IM+'fox/',hare:IM+'hare/',panda:IM+'panda/',cat:IM+'cat/',frog:IM+'frog/',penguin:IM+'penguin/'}, V='?v=2193cbb3';
+const RAD=Math.PI/180, TAU=Math.PI*2, Z=1.1, PAD=14, HB=[-215,-360,490,460], IM='img/fig/', DIR={fox:IM+'fox/',hare:IM+'hare/',panda:IM+'panda/',cat:IM+'cat/',frog:IM+'frog/',penguin:IM+'penguin/'}, V='?v=f2263174';
 const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
 // ---- pictures: ready to draw (decoded beforehand, so nothing stops while something runs). What has not been used for longest goes when they take up too much room; it is loaded again when it is needed.
 // Pinned pictures stay: those on the stage (hold) and those somebody is waiting for (during). One movement alone can need 32 million px, so a new one must not push itself out while it is loading
 const MEM=new Map(), PIN=new Map(), HEADS=24;let tick=0,full=0,room=36e6;
 // Most pictures lie together in packs: one after the other, below are pack > folder > name:length. A pack is fetched once and stays
-const PACKS={}, AT={};for(const l of `fox_lauf>fox>lauf1:227532 arm_lauf1:62040
-fox_start>fox>lauf2:225640 ready:14996 set:15588 stand:12024
-fox_rest>fox>cheer:16172 fist:15744 sprung:223680 tired:12180 trip:17312 tuck:12330
-fox_arm>fox>arm_cheer:5120 arm_fist:4562 arm_lauf2:62864 arm_ready:5184 arm_set:4936 arm_sprung:63020 arm_stand:4580 arm_tired:4088 arm_trip:5402 arm_tuck:4706
-fox_kopf>fox>augen:36936 k0:171446 k1:102990 k2:199798 k3:171446 sachen:206788
-fox_ritt>fox>ritt_broom:40620 ritt_carpet:36462 ritt_elephant:29092 ritt_horse:27832 ritt_hover:36344 ritt_kart:31896 ritt_rocket:29546 ritt_skate:41374 ritt_skates:28218 ritt_snail:29920 ritt_turtle:29366 ritt_ufo:29496 ritt_unicorn:27828
-hare_lauf>hare>lauf1:154740 arm_lauf1:57372
-hare_start>hare>lauf2:149328 lauf3:144858 lauf4:144356 lauf5:147906 lauf6:153382 ready:10086 set:10274 stand:10478
-hare_rest>hare>faust0:191698 jubel:327426 lauf0:154948 sprung:194990 tired:8460 trip:12064
-hare_arm>hare>arm_faust0:75848 arm_jubel:116408 arm_lauf0:57376 arm_lauf2:58746 arm_lauf3:48708 arm_lauf4:41378 arm_lauf5:64962 arm_lauf6:62622 arm_ready:4718 arm_set:4134 arm_sprung:70890 arm_stand:4420 arm_tired:3964 arm_trip:4984
-hare_kopf>hare>augen:54242 k0:161280 k1:126578 k2:184148 k3:141140 sachen:190350
-hare_ritt>hare>ritt_broom:30944 ritt_carpet:25822 ritt_elephant:22408 ritt_horse:20770 ritt_hover:25826 ritt_kart:27010 ritt_rocket:24776 ritt_skate:22982 ritt_skates:23484 ritt_snail:23618 ritt_turtle:22840 ritt_ufo:24690 ritt_unicorn:20772
-panda_lauf>panda>lauf2:191348 arm_lauf2:74622
-panda_start>panda>f_los:190952 f_runter:217832 f_set:90602 stand:9178
-panda_rest>panda>f_auf2:140052 f_herz:91862 f_herzaus:122896 f_huepf:251896 f_klatsch:348870 f_klatschan:118028 f_lachen:171284 f_nick1:304170 f_plumps:264810 f_setzen:180564 f_weiter:157812 lauf3:193298 lauf4:195012
-panda_arm>panda>arm_f_auf2:65022 arm_f_herz:45926 arm_f_herzaus:52982 arm_f_huepf:117164 arm_f_klatsch:157426 arm_f_klatschan:50380 arm_f_lachen:80250 arm_f_los:69572 arm_f_nick1:154354 arm_f_plumps:113118 arm_f_runter:99986 arm_f_set:38128 arm_f_setzen:92528 arm_f_weiter:76064 arm_lauf3:73748 arm_lauf4:72846 arm_stand:4374
-panda_kopf>panda>augen:33562 k0:133536 k1:97780 k2:156394 k3:110544 sachen:214640
-panda_ritt>panda>ritt_broom:31826 ritt_carpet:28736 ritt_elephant:22998 ritt_horse:21692 ritt_hover:28744 ritt_kart:27540 ritt_rocket:26174 ritt_skate:25130 ritt_skates:24774 ritt_snail:23958 ritt_turtle:23398 ritt_ufo:25696 ritt_unicorn:21668
-cat_lauf>cat>lauf2:192986 arm_lauf2:64498
-cat_start>cat>f_los:200198 f_runter:250178 f_set:220728 f_warten:233164
-cat_rest>cat>f_aufstehen:267704 f_hinlegen:292548 f_laessig:105150 f_lockern:97918 f_salto:374652 f_sprung0:288348 f_stolpern:271718 f_stolz:131808 f_tunso:262866 leap0:199830 rise:203500 start:204342 vier:190248
-cat_arm>cat>arm_f_aufstehen:102536 arm_f_hinlegen:107390 arm_f_laessig:28374 arm_f_lockern:38704 arm_f_los:66058 arm_f_runter:87420 arm_f_salto:145556 arm_f_set:64362 arm_f_sprung0:100296 arm_f_stolpern:85436 arm_f_stolz:45432 arm_f_tunso:80050 arm_f_warten:49346 arm_leap0:73578 arm_rise:72340 arm_start:71680 arm_vier:69856
-cat_kopf>cat>augen:76370 k0:175508 k1:130296 k2:194028 k3:149512 sachen:206492
-cat_ritt>cat>ritt_broom:31328 ritt_carpet:25924 ritt_elephant:24442 ritt_horse:23534 ritt_hover:25988 ritt_kart:29200 ritt_rocket:28234 ritt_skate:26230 ritt_skates:27260 ritt_snail:24984 ritt_turtle:24834 ritt_ufo:28128 ritt_unicorn:23486
-frog_lauf>frog>lauf0:255226 arm_lauf0:95084
-frog_start>frog>f_start:272032 f_warten:180552
-frog_rest>frog>f_fertig:164592 f_freude:254908 f_hoch:322000 f_plumps:450478 f_satz:368038 f_sprung:366398 f_stolpern:402288 f_tanz:619366 f_weiter:143688 lauf1:255312 lauf2:254410
-frog_arm>frog>arm_f_fertig:59578 arm_f_freude:87878 arm_f_hoch:117700 arm_f_plumps:151256 arm_f_satz:136634 arm_f_sprung:118962 arm_f_start:99824 arm_f_stolpern:149792 arm_f_tanz:214534 arm_f_warten:68512 arm_f_weiter:49338 arm_lauf1:50920 arm_lauf2:93466
-frog_kopf>frog>augen:151824 k0:129320 k1:118790 k2:135488 k3:120264 sachen:222620
-frog_ritt>frog>ritt_broom:36160 ritt_carpet:35132 ritt_elephant:26260 ritt_horse:24644 ritt_hover:35344 ritt_kart:29770 ritt_rocket:27072 ritt_skate:35260 ritt_skates:25930 ritt_snail:27276 ritt_turtle:26394 ritt_ufo:26612 ritt_unicorn:24660
-penguin_lauf>penguin>lauf0:191572 arm_lauf0:61298
-penguin_start>penguin>f_start:265120 f_warten:237712
-penguin_rest>penguin>f_fertig:123290 f_freude:239808 f_hoch:223210 f_jubel:793224 f_plumps:312812 f_rutsch:482226 f_sprung:329268 f_stolpern:379964 f_weiter:121458 lauf1:195774 lauf2:200052
-penguin_arm>penguin>arm_f_fertig:48654 arm_f_freude:81002 arm_f_hoch:87118 arm_f_jubel:316998 arm_f_plumps:125496 arm_f_rutsch:172914 arm_f_sprung:105696 arm_f_start:97754 arm_f_stolpern:126884 arm_f_warten:96950 arm_f_weiter:38840 arm_lauf1:58444 arm_lauf2:64224
-penguin_kopf>penguin>augen:83390 k0:183042 k1:148306 k2:207580 k3:165730 sachen:219256
-penguin_ritt>penguin>ritt_broom:34114 ritt_carpet:24068 ritt_elephant:24050 ritt_horse:23246 ritt_hover:24062 ritt_kart:31916 ritt_rocket:29870 ritt_skate:23996 ritt_skates:29026 ritt_snail:24860 ritt_turtle:25158 ritt_ufo:30246 ritt_unicorn:23230
-ritt_klein>ritt>bowtie:15262 s_frage:3452 s_ruf:2852 s_strahl1:1532 s_strahl2:1654 s_strahl3:1512 s_tropfen:1836 scarfe:11944 scarfp:19530 schleim:9740`.split('\n')){const [p,d,L]=l.split('>');let n=0;for(const x of L.split(' ')){const [k,z]=x.split(':');AT[IM+d+'/'+k+'.webp']=[p,n,n+=+z];}}
-const packOf=p=>PACKS[p]||(PACKS[p]=fetch(IM+p+'.webp'+V).then(r=>{if(!r.ok)throw new Error(p);return r.blob();}).catch(e=>{delete PACKS[p];throw e;}));
-const pic=(src,name,after)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{ok(i);if(after)setTimeout(after,1000);};i.onerror=()=>no(new Error(name));i.src=src;});
-const fetchPic=u=>{const a=AT[u];if(!a)return pic(u.replace('/ritt/','/')+V,u);return packOf(a[0]).then(b=>{const o=URL.createObjectURL(b.slice(a[1],a[2],'image/webp'));return pic(o,u,()=>URL.revokeObjectURL(o));});};
+const PACKS={}, AT={}, SUM={};for(const l of `fox_augen~0ee165>fox>augen:17188
+fox_k0~8b42ac>fox>k0:84704
+fox_k1~431e99>fox>k1:51248
+fox_k2~54b97e>fox>k2:103310
+fox_k3~8b42ac>fox>k3:84704
+fox_sachen~703634>fox>sachen:93352
+fox_lauf1~502f4f>fox>lauf1:139974
+fox_lauf2~ed12cc>fox>lauf2:137714
+fox_sprung~00fad8>fox>sprung:142734
+fox_klein~f7de7e>fox>cheer:10300 fist:10044 ready:9818 set:9954 stand:8002 tired:7638 trip:10934 tuck:8126
+fox_arm_lauf~878f51>fox>arm_lauf1:35340
+fox_arm_start~c21127>fox>arm_lauf2:35818 arm_ready:3246 arm_set:2920 arm_stand:2876
+fox_arm~fdaf7d>fox>arm_cheer:3118 arm_fist:2936 arm_sprung:36224 arm_tired:2574 arm_trip:3274 arm_tuck:2910
+fox_ritt1~fb1e9f>fox>ritt_kart:17756 ritt_horse:14234
+fox_ritt2~fa1c60>fox>ritt_skate:21216 ritt_skates:14306 ritt_hover:19094 ritt_turtle:15140
+fox_ritt3~465f31>fox>ritt_broom:20660 ritt_carpet:18926 ritt_rocket:15004 ritt_ufo:15098
+fox_ritt4~1ae4ba>fox>ritt_unicorn:14234 ritt_elephant:14724 ritt_snail:15604
+hare_augen~606816>hare>augen:25334
+hare_k0~59589b>hare>k0:80686
+hare_k1~601e21>hare>k1:60120
+hare_k2~90a3e3>hare>k2:92740
+hare_k3~9dad08>hare>k3:67070
+hare_ohren~9e9b93>hare>ohren:7496
+hare_sachen~ba60ec>hare>sachen:88768
+hare_faust0~35eab7>hare>faust0:121544
+hare_jubel~933278>hare>jubel:205808
+hare_lauf0~a7712f>hare>lauf0:100380
+hare_lauf1~52ed06>hare>lauf1:98198
+hare_lauf2~7f399f>hare>lauf2:94010
+hare_lauf3~04d74d>hare>lauf3:91376
+hare_lauf4~df12f3>hare>lauf4:92674
+hare_lauf5~eed6ac>hare>lauf5:95872
+hare_lauf6~2e5f34>hare>lauf6:97726
+hare_sprung~347b8e>hare>sprung:125270
+hare_klein~9202a1>hare>ready:6934 set:6900 stand:6862 tired:5630 trip:7878
+hare_arm_lauf~2f1578>hare>arm_lauf1:32318
+hare_arm_start~e2ef2b>hare>arm_lauf2:32796 arm_lauf3:27496 arm_lauf4:23548 arm_lauf5:37236 arm_lauf6:34080 arm_ready:2916 arm_set:2606 arm_stand:2796
+hare_arm~1aa934>hare>arm_faust0:41764 arm_jubel:63574 arm_lauf0:32528 arm_sprung:38548 arm_tired:2520 arm_trip:3102
+hare_ritt1~4b20fe>hare>ritt_kart:15454 ritt_horse:10598
+hare_ritt2~5d5a8e>hare>ritt_skate:11782 ritt_skates:12208 ritt_hover:13616 ritt_turtle:11528
+hare_ritt3~769949>hare>ritt_broom:16296 ritt_carpet:13050 ritt_rocket:13072 ritt_ufo:13046
+hare_ritt4~079f76>hare>ritt_unicorn:10634 ritt_elephant:11538 ritt_snail:12474
+panda_augen~940b6a>panda>augen:16800
+panda_k0~354ad3>panda>k0:63932
+panda_k1~7cd9e0>panda>k1:45428
+panda_k2~f551bc>panda>k2:75358
+panda_k3~042396>panda>k3:51668
+panda_ohren~651b9a>panda>ohren:3754
+panda_sachen~c411b0>panda>sachen:97424
+panda_f_auf2~612b6c>panda>f_auf2:86784
+panda_f_herz~ddb0d9>panda>f_herz:58520
+panda_f_herzaus~227fbe>panda>f_herzaus:82284
+panda_f_huepf~38aec1>panda>f_huepf:154286
+panda_f_klatsch~926a06>panda>f_klatsch:216036
+panda_f_klatschan~1a670e>panda>f_klatschan:73732
+panda_f_lachen~8527ae>panda>f_lachen:105574
+panda_f_los~d7f11c>panda>f_los:119264
+panda_f_nick1~73b88d>panda>f_nick1:193028
+panda_f_plumps~ff9e6f>panda>f_plumps:161898
+panda_f_runter~7c077d>panda>f_runter:134930
+panda_f_set~c0a6d8>panda>f_set:57136
+panda_f_setzen~0f839e>panda>f_setzen:112928
+panda_f_weiter~c5d511>panda>f_weiter:98050
+panda_lauf2~d6c677>panda>lauf2:121772
+panda_lauf3~789a78>panda>lauf3:126184
+panda_lauf4~b0a36d>panda>lauf4:124958
+panda_klein~d71c7c>panda>stand:5996
+panda_arm_lauf~00a6c3>panda>arm_lauf2:40334
+panda_arm_start~613368>panda>arm_f_los:37962 arm_f_runter:52652 arm_f_set:19388 arm_stand:2680
+panda_arm~a195d3>panda>arm_f_auf2:34618 arm_f_herz:24128 arm_f_herzaus:28834 arm_f_huepf:61022 arm_f_klatsch:78140 arm_f_klatschan:27116 arm_f_lachen:40222 arm_f_nick1:70836 arm_f_plumps:63366 arm_f_setzen:48270 arm_f_weiter:40740 arm_lauf3:39404 arm_lauf4:39386
+panda_ritt1~3b38c3>panda>ritt_kart:15338 ritt_horse:10974
+panda_ritt2~d3d8e1>panda>ritt_skate:12352 ritt_skates:12192 ritt_hover:15084 ritt_turtle:11668
+panda_ritt3~8490bf>panda>ritt_broom:16096 ritt_carpet:14390 ritt_rocket:13378 ritt_ufo:13090
+panda_ritt4~90efd8>panda>ritt_unicorn:10972 ritt_elephant:11452 ritt_snail:12176
+cat_augen~0fe5d4>cat>augen:42802
+cat_k0~b1cd89>cat>k0:84966
+cat_k1~d7dc4c>cat>k1:60944
+cat_k2~2185b0>cat>k2:95370
+cat_k3~06d854>cat>k3:69410
+cat_ohren~b0c0e0>cat>ohren:5292
+cat_sachen~9a39e8>cat>sachen:94944
+cat_f_aufstehen~d933c1>cat>f_aufstehen:162402
+cat_f_hinlegen~a34a10>cat>f_hinlegen:171608
+cat_f_laessig~566448>cat>f_laessig:64822
+cat_f_lockern~1f8cce>cat>f_lockern:63356
+cat_f_los~586ebf>cat>f_los:126718
+cat_f_runter~6edc57>cat>f_runter:151458
+cat_f_salto~40dc87>cat>f_salto:226878
+cat_f_set~58a6c4>cat>f_set:138096
+cat_f_sprung0~4aa30c>cat>f_sprung0:177266
+cat_f_stolpern~572dcf>cat>f_stolpern:161086
+cat_f_stolz~79618d>cat>f_stolz:79982
+cat_f_tunso~505daf>cat>f_tunso:169092
+cat_f_warten~f6c943>cat>f_warten:156834
+cat_lauf2~028789>cat>lauf2:122224
+cat_leap0~91d2d2>cat>leap0:125148
+cat_rise~d794fc>cat>rise:127210
+cat_start~0a1524>cat>start:127694
+cat_vier~2be371>cat>vier:117004
+cat_arm_lauf~bf3ca3>cat>arm_lauf2:34678
+cat_arm_start~a545fd>cat>arm_f_los:35692 arm_f_runter:45190 arm_f_set:31532 arm_f_warten:34572
+cat_arm~141088>cat>arm_f_aufstehen:49486 arm_f_hinlegen:54572 arm_f_laessig:16576 arm_f_lockern:20598 arm_f_salto:73948 arm_f_sprung0:53294 arm_f_stolpern:45770 arm_f_stolz:24208 arm_f_tunso:41396 arm_leap0:38410 arm_rise:38620 arm_start:37982 arm_vier:36984
+cat_ritt1~990a4a>cat>ritt_kart:16474 ritt_horse:11818
+cat_ritt2~49f721>cat>ritt_skate:13634 ritt_skates:13910 ritt_hover:13512 ritt_turtle:12466
+cat_ritt3~55a419>cat>ritt_broom:15844 ritt_carpet:12972 ritt_rocket:14584 ritt_ufo:14576
+cat_ritt4~9c2a3a>cat>ritt_unicorn:11842 ritt_elephant:12686 ritt_snail:13208
+frog_augen~5520ae>frog>augen:83404
+frog_k0~d675b9>frog>k0:67144
+frog_k1~18707b>frog>k1:55700
+frog_k2~e8f97a>frog>k2:69884
+frog_k3~01a489>frog>k3:56232
+frog_sachen~57076e>frog>sachen:102404
+frog_f_fertig~8ac170>frog>f_fertig:99142
+frog_f_freude~c251ab>frog>f_freude:154988
+frog_f_hoch~b36ddf>frog>f_hoch:194226
+frog_f_plumps~d1b204>frog>f_plumps:279930
+frog_f_satz~493dc8>frog>f_satz:226872
+frog_f_sprung~1514b4>frog>f_sprung:224212
+frog_f_start~bf3310>frog>f_start:168612
+frog_f_stolpern~610fb4>frog>f_stolpern:248026
+frog_f_tanz~553278>frog>f_tanz:372682
+frog_f_warten~b84c1f>frog>f_warten:111922
+frog_f_weiter~51bc42>frog>f_weiter:90926
+frog_lauf0~5376ab>frog>lauf0:158250
+frog_lauf1~681146>frog>lauf1:159250
+frog_lauf2~1dd4a8>frog>lauf2:158400
+frog_arm_lauf~21b701>frog>arm_lauf0:52124
+frog_arm_start~04e855>frog>arm_f_start:49896 arm_f_warten:36460
+frog_arm~db8d7c>frog>arm_f_fertig:32556 arm_f_freude:48464 arm_f_hoch:64734 arm_f_plumps:78544 arm_f_satz:74812 arm_f_sprung:66298 arm_f_stolpern:81816 arm_f_tanz:118476 arm_f_weiter:27114 arm_lauf1:27326 arm_lauf2:50974
+frog_ritt1~71e305>frog>ritt_kart:17092 ritt_horse:12378
+frog_ritt2~6769e3>frog>ritt_skate:18192 ritt_skates:13152 ritt_hover:17780 ritt_turtle:12958
+frog_ritt3~e2b4cd>frog>ritt_broom:18150 ritt_carpet:17356 ritt_rocket:14236 ritt_ufo:13776
+frog_ritt4~575f63>frog>ritt_unicorn:12394 ritt_elephant:13116 ritt_snail:14056
+penguin_augen~186b56>penguin>augen:43982
+penguin_k0~d064c0>penguin>k0:92478
+penguin_k1~a26b52>penguin>k1:72140
+penguin_k2~59ed0a>penguin>k2:103154
+penguin_k3~6045d6>penguin>k3:80092
+penguin_sachen~f99e3d>penguin>sachen:100194
+penguin_f_fertig~675e6f>penguin>f_fertig:76582
+penguin_f_freude~40df91>penguin>f_freude:149108
+penguin_f_hoch~cd1069>penguin>f_hoch:137022
+penguin_f_jubel~849837>penguin>f_jubel:493834
+penguin_f_plumps~429309>penguin>f_plumps:192370
+penguin_f_rutsch~be45b5>penguin>f_rutsch:289006
+penguin_f_sprung~ececdf>penguin>f_sprung:195052
+penguin_f_start~273922>penguin>f_start:162694
+penguin_f_stolpern~cf3d37>penguin>f_stolpern:227920
+penguin_f_warten~f94dd1>penguin>f_warten:148140
+penguin_f_weiter~cfd5c7>penguin>f_weiter:74574
+penguin_lauf0~717c96>penguin>lauf0:117020
+penguin_lauf1~ca0648>penguin>lauf1:120276
+penguin_lauf2~fc3b7d>penguin>lauf2:121152
+penguin_arm_lauf~09cce1>penguin>arm_lauf0:30400
+penguin_arm_start~091c37>penguin>arm_f_start:47056 arm_f_warten:43710
+penguin_arm~4ebad4>penguin>arm_f_fertig:24920 arm_f_freude:35058 arm_f_hoch:44142 arm_f_jubel:151078 arm_f_plumps:62170 arm_f_rutsch:82294 arm_f_sprung:49542 arm_f_stolpern:64056 arm_f_weiter:19708 arm_lauf1:28638 arm_lauf2:30786
+penguin_ritt1~9f0ee7>penguin>ritt_kart:17266 ritt_horse:11382
+penguin_ritt2~ce11a1>penguin>ritt_skate:11766 ritt_skates:14474 ritt_hover:11794 ritt_turtle:12698
+penguin_ritt3~241ec7>penguin>ritt_broom:16700 ritt_carpet:11552 ritt_rocket:14962 ritt_ufo:15534
+penguin_ritt4~1a674c>penguin>ritt_unicorn:11326 ritt_elephant:11874 ritt_snail:12450
+ritt_klein~ba8c66>ritt>bowtie:7940 s_frage:2402 s_ruf:2084 s_strahl1:1184 s_strahl2:1230 s_strahl3:1152 s_tropfen:1346 scarfe:7434 scarfp:10434 schleim:5234`.split('\n')){const [q,d,L]=l.split('>'),[p,sum]=q.split('~');SUM[p]=sum;let n=0;for(const x of L.split(' ')){const [k,z]=x.split(':');AT[IM+d+'/'+k+'.webp']=[p,n,n+=+z];}}
+// v1.0.44: they queue up, four at a time; what is needed first goes first. rank(n,f): what f asks for has the rank n (0 = at once). Asked for again with a better rank it moves up. One that hangs makes room after 15 s
+const LINE=[];const ONE={"front_kart":"734f65","front_rocket":"7d2bca","front_skates":"140c25","front_ufo":"64ec95","r_broom":"3b8ffa","r_carpet":"a83c13","r_elephant":"5de9f5","r_elephant_trunk":"802c9a","r_horse":"d7e848","r_hover":"cf5611","r_kart":"9ca887","r_rocket":"501006","r_rocket_flame":"4f221f","r_skate":"b038a9","r_skates":"8c4dbf","r_snail":"9c3f95","r_turtle":"4c1fd4","r_ufo":"396acb","r_unicorn":"59abc1","rad_kart":"60f8c6","rad_skate":"8abd13","rad_skates":"e16812"};let RANK=0,busy=0;const rank=(n,f)=>{const o=RANK;RANK=n;try{return f();}finally{RANK=o;}};
+const lift=u=>{u=u.split('#')[0];const k=AT[u]?AT[u][0]:u;for(const j of LINE)if(j.k===k&&j.rank>RANK)j.rank=RANK;};
+const next=()=>{while(busy<4&&LINE.length){let b=0;LINE.forEach((j,i)=>{if(j.rank<LINE[b].rank)b=i;});const j=LINE.splice(b,1)[0];let gone=false;const free=()=>{if(gone)return;gone=true;clearTimeout(t);busy--;next();},t=setTimeout(free,15000);busy++;j.f(j.rank).then(v=>{free();j.ok(v);},e=>{free();j.no(e);});}};
+const turn=(k,f)=>new Promise((ok,no)=>{LINE.push({k,rank:RANK,f,ok,no});next();});
+const packOf=p=>{if(PACKS[p]){lift(p);return PACKS[p];}return PACKS[p]=turn(p,n=>fetch(IM+p+'.webp?v='+SUM[p],{priority:n>1?'low':'high'}).then(r=>{if(!r.ok)throw new Error(p);return r.blob();})).catch(e=>{delete PACKS[p];throw e;});};
+const pic=(src,name,after,n)=>new Promise((ok,no)=>{const i=new Image;if(n!=null)i.fetchPriority=n>1?'low':'high';i.onload=()=>{ok(i);if(after)setTimeout(after,1000);};i.onerror=()=>no(new Error(name));i.src=src;});
+const fetchPic=u=>{const a=AT[u];if(!a)return turn(u,n=>pic(u.replace('/ritt/','/')+'?v='+(ONE[u.slice(IM.length+5,-5)]||''),u,null,n));return packOf(a[0]).then(b=>{const o=URL.createObjectURL(b.slice(a[1],a[2],'image/webp'));return pic(o,u,()=>URL.revokeObjectURL(o));});};
 // the golden look: '#g' behind an address = the same picture in gold. Brightness stays as it is (white edges stay white, eyes stay dark), the colour becomes gold; the second coat deepens the shades, the third makes it shine. Clothes keep their own colours
 const GOLD='#g', G=(S,u)=>S.g?u+GOLD:u, bodily=n=>/^(kopf|hoch|ohr|schnabel):/.test(n);
 const gild=im=>{const c=sheet(im.width,im.height),g=c.getContext('2d'),coat=(op,col,a)=>{g.globalCompositeOperation=op;g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);};g.drawImage(im,0,0);coat('color','#e0a024',1);coat('color-burn','#e0c070',.45);coat('overlay','#e8b030',.3);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);return c;};
-const load=u=>{let e=MEM.get(u);if(e){e.at=++tick;e.t=performance.now();return e.p;}e={at:++tick,px:0,img:null};MEM.set(u,e);
+const load=u=>{let e=MEM.get(u);if(e){e.at=++tick;e.t=performance.now();if(!e.img)lift(u);return e.p;}e={at:++tick,px:0,img:null};MEM.set(u,e);
  e.p=(u.endsWith(GOLD)?(p=>load(p).then(i=>{const c=gild(i),e=MEM.get(p);if(e&&e.img&&!PIN.has(p)){MEM.delete(p);full-=e.px;}return c;}))(u.slice(0,-GOLD.length)):fetchPic(u).catch(()=>new Promise(r=>setTimeout(r,500)).then(()=>fetchPic(u)))).then(async i=>{let b=i;if(i.naturalWidth)try{b=await createImageBitmap(i);}catch{}e.img=b;e.px=b.width*b.height;full+=e.px;e.at=++tick;e.t=performance.now();tidy();return b;}).catch(x=>{MEM.delete(u);throw x;});return e.p;};
 const got=u=>{const e=MEM.get(u);if(e&&e.img){e.at=++tick;e.t=performance.now();return e.img;}return null;}, all=L=>Promise.all([...new Set(L)].map(load));
 // what was fetched or drawn within the last two seconds always stays: one movement can need more than the room, and throwing its pictures away would only mean to load them again at once
@@ -2811,7 +2956,10 @@ function mount(g,p,t,gone=0,m=moment(p.r,t,p.S.F.w),skip=''){const {r,z}=p,R=RID
  g.save();g.translate(m.x,m.y);g.rotate(m.deg*RAD);him(()=>on(p.white));if(p.rear){const q=p.rear.p;g.drawImage(p.rear.im,q[1],q[2],q[3],q[4],q[5],q[6],q[7],q[8]);}step(g,got(G(p.S,rp('r_'+r))),R,m.i);
  for(const n in R.extra||{}){if(n===skip)continue;const S=R.extra[n],u=rp('r_'+r+'_'+n);step(g,got(n==='flame'?u:G(p.S,u)),S,Math.floor(t/S.sec*S.n+1e-6)%S.n);}him(()=>on(p.shut&&t%3.4>3.27?p.shut:p.over));
  if(R.rad){const im=got(G(p.S,rp('rad_'+r))),h=R.rad.r;for(const [x,y,s] of R.rad.at){g.save();g.translate(x,y);g.scale(s,s);g.rotate(t*TAU/R.rad.sec/s);g.drawImage(im,-h,-h,2*h,2*h);g.restore();}}g.restore();}
-return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const u of L){const e=MEM.get(u);if(e)e.t=-1e9;}},used:()=>[full/1e6,room/1e6,MEM.size,PIN.size],bodyFile,armFile,riderFaces,RIDES:()=>RIDES,ground,figure,rides,suit,ready,clip,at,walkReady,walkThere,walk,shadow,hurdle,rideReady,rider,mount,probe:(g,p,[x,y,deg])=>mount(g,p,0,null,{i:0,x,y,deg,lean:0}),load,got,all,facesOf,walkFiles,rideFiles,hold,set room(v){room=v;tidy();},get memory(){let n=0,q=0;for(const S of SUITS.values()){n+=Object.keys(S.heads).length;for(const c of [...Object.values(S.heads).map(h=>h.shade),...Object.values(S.edges).map(e=>e[0])])q+=c.width*c.height;}return [MEM.size,full,SUITS.size,n,q,PIN.size];}};
+const FIRST={"fox":["lauf1"],"hare":["lauf1"],"panda":["lauf2"],"cat":["lauf2"],"frog":["lauf0"],"penguin":["lauf0"]}, NEEDS={"fox":[{"":"k0","cap":"k1 sachen","band":"k2","bow":"k0 sachen","party":"k1 sachen","flowers":"k3 sachen","pirate":"k1 sachen","wizard":"k1 sachen","crown":"k3 sachen","jester":"k1 sachen","bunny":"k0 sachen","witch":"k1 sachen","santa":"k1 sachen"},{"stache":"sachen","shades":"augen sachen","nerd":"augen sachen","heartg":"augen sachen","starg":"augen sachen","mask":"sachen"}],"hare":[{"":"k0 ohren","cap":"k1 sachen","band":"k2 ohren","bow":"k0 sachen ohren","party":"k1 sachen","flowers":"k3 sachen ohren","pirate":"k1 sachen","wizard":"k1 sachen","crown":"k3 sachen ohren","jester":"k1 sachen","bunny":"k0 sachen ohren","witch":"k1 sachen","santa":"k1 sachen"},{"stache":"sachen","shades":"augen sachen","nerd":"augen sachen","heartg":"augen sachen","starg":"augen sachen","mask":"sachen"}],"panda":[{"":"k0 ohren","cap":"k1 sachen","band":"k2 ohren","bow":"k0 sachen ohren","party":"k1 sachen","flowers":"k3 sachen ohren","pirate":"k1 sachen","wizard":"k1 sachen","crown":"k3 sachen ohren","jester":"k1 sachen","bunny":"k0 sachen ohren","witch":"k1 sachen","santa":"k1 sachen"},{"stache":"sachen","shades":"augen sachen","nerd":"augen sachen","heartg":"augen sachen","starg":"augen sachen","mask":"sachen"}],"cat":[{"":"k0 ohren","cap":"k1 sachen","band":"k2 ohren","bow":"k0 sachen ohren","party":"k1 sachen","flowers":"k3 sachen ohren","pirate":"k1 sachen","wizard":"k1 sachen","crown":"k3 sachen ohren","jester":"k1 sachen","bunny":"k0 sachen ohren","witch":"k1 sachen","santa":"k1 sachen"},{"stache":"sachen","shades":"augen sachen","nerd":"augen sachen","heartg":"augen sachen","starg":"augen sachen","mask":"sachen"}],"frog":[{"":"k0","cap":"k1 sachen","band":"k2","bow":"k0 sachen","party":"k1 sachen","flowers":"k3 sachen","pirate":"k1 sachen","wizard":"k1 sachen","crown":"k1 sachen","jester":"k1 sachen","bunny":"k0 sachen","witch":"k1 sachen","santa":"k1 sachen"},{"stache":"sachen","shades":"augen sachen","nerd":"augen sachen","heartg":"augen sachen","starg":"augen sachen","mask":"augen sachen"}],"penguin":[{"":"k0","cap":"k1 sachen","band":"k2","bow":"k0 sachen","party":"k1 sachen","flowers":"k3 sachen","pirate":"k1 sachen","wizard":"k1 sachen","crown":"k3 sachen","jester":"k1 sachen","bunny":"k0 sachen","witch":"k1 sachen","santa":"k1 sachen"},{"stache":"sachen","shades":"augen sachen","nerd":"augen sachen","heartg":"augen sachen","starg":"augen sachen","mask":"augen sachen"}]};
+// fetches them at once, side by side with the numbers of the figure
+const early=(c,w,r)=>{if(r){packOf('ritt_klein').catch(()=>{});all(['r_'+r,'front_'+r,'rad_'+r,'r_'+r+'_trunk','r_'+r+'_flame'].filter(x=>ONE[x]).map(x=>IM+'ritt/'+x+'.webp')).catch(()=>{});}new Set([...(r?[AT[IM+c+'/ritt_'+r+'.webp'][0].slice(c.length+1)]:FIRST[c]),...(NEEDS[c][0][w.hat||'']+' '+(NEEDS[c][1][w.face||'']||'')+(w.neck&&!r?' arm_lauf':'')).trim().split(/ +/)]).forEach(p=>packOf(c+'_'+p).catch(()=>{}));};
+return {mark:V,early,rank,line:LINE,fetch:L=>Promise.all(L.map(u=>AT[u]?packOf(AT[u][0]):0)),spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const u of L){const e=MEM.get(u);if(e)e.t=-1e9;}},used:()=>[full/1e6,room/1e6,MEM.size,PIN.size],bodyFile,armFile,riderFaces,RIDES:()=>RIDES,ground,figure,rides,suit,ready,clip,at,walkReady,walkThere,walk,shadow,hurdle,rideReady,rider,mount,probe:(g,p,[x,y,deg])=>mount(g,p,0,null,{i:0,x,y,deg,lean:0}),load,got,all,facesOf,walkFiles,rideFiles,hold,set room(v){room=v;tidy();},get memory(){let n=0,q=0;for(const S of SUITS.values()){n+=Object.keys(S.heads).length;for(const c of [...Object.values(S.heads).map(h=>h.shade),...Object.values(S.edges).map(e=>e[0])])q+=c.width*c.height;}return [MEM.size,full,SUITS.size,n,q,PIN.size];}};
 })();
 // ---- part 2: the six figures in the game
 // v1.0.39: all six runners drawn anew (js/30b, part 1 dresses them). On foot the race painter (js/36) asks draw(); cars, horses and the other rides are small
@@ -2832,6 +2980,9 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
   const BUSY=new Map();   // what is being fetched: never the same thing twice, a failed one again after 3 s
   function fetchAll(S,k,L,f){ const id=S.key+"|"+k, b=BUSY.get(id); if(b&&(b===1||performance.now()-b<3000)) return; BUSY.set(id,1); Promise.all([A.all(parts(S,L)),A.ready(S,f)]).then(()=>BUSY.delete(id),()=>BUSY.set(id,performance.now())); }
   const clipThere=(S,n)=>{ const q=info(S.F,n); if(there(S,q.p,q.f)) return true; fetchAll(S,n,q.p,q.f); return false; };
+  // v1.0.44: the same for one stretch of a film [movement, from, to]: it needs only the sheets and faces it shows
+  const cutOf=(F,n,a,b)=>{ const k=n+a+"-"+b, m=INFO.get(F)||(info(F,n),INFO.get(F)); if(m[k]) return m[k]; const c=A.clip(F,n), p=new Set(), f=new Set(), B=Math.min(b,c.n-1); for(let i=Math.min(a,B);i<=B;i++){ p.add(F.D.names[A.at(c,i,0)]); f.add(F.D.faceNames[A.at(c,i,7)]); } return m[k]={p:[...p],f:[...f]}; };
+  const cutThere=(S,n,a,b)=>{ const q=cutOf(S.F,n,a,b); if(there(S,q.p,q.f)) return true; fetchAll(S,n+a,q.p,q.f); return false; };
   const faceOf=(S,f)=>{ if(S.heads[f]) return f; fetchAll(S,"f"+f,[],[f]); const g=f.replace("*",""); return S.heads[g]?g:Object.keys(S.heads)[0]; };
 
   // ---- the movements of the five animals, cut out of their films: [film, from, to, speed]; the films of a race end in the run again.
@@ -2877,14 +3028,18 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
     return k==="salto"?{b:"tuck",face:"jubelt",rot:360*e} : k==="doppel"?{b:"tuck",face:"jubelt",rot:720*e} : k==="rad"?{b:"cheer",face:"jubelt",rot:360*e} : k==="dreh"?{b:"fist",face:"lacht",card:360*e} : {b:"fist",face:"lacht",rot:-9*Math.sin(v*Math.PI*2)}; }
 
   // ---- who can be painted
-  const FOX=["stand","ready","set","trip","tired","cheer","fist","tuck","lauf1","lauf2","sprung"], FOXFACES=["froh","froh*","ehrgeizig","ehrgeizig*","lacht","autsch","jubelt","muede","staunt","denkt","pustet"];
-  const BASE=["lauf","stand","start"], READY={};
+  // v1.0.44: in this order: what he runs with (then he can be painted: need = true), how he crouches at the start (READY.set, the player before his rivals), how he pushes off (READY.all), and for the player everything else, while nothing more urgent is going on
+  const FOXFACES=["froh","froh*","ehrgeizig","ehrgeizig*","lacht","autsch","jubelt","muede","staunt","denkt","pustet"];
+  const READY={}, readyKey=(c,wear,gold,me)=>c+"|"+key(plus(wear,gold))+(me?"|me":""), started=(c,wear,gold,me,what)=>!!(READY[readyKey(c,wear,gold,me)]||{})[what];
   function need(c,wear,gold,me){ wear=plus(wear,gold); const k=c+"|"+key(wear)+(me?"|me":""), r=READY[k]; if(r){ if(r.ok) return true; if(!r.bad||performance.now()-r.bad<3000) return false; }
-    const n=READY[k]={ok:false,bad:0}; get(c).then(F=>{ const S=A.suit(F,wearOf(wear)), L=c==="fox"?FOX:[...new Set(BASE.flatMap(m=>info(F,m).p))], f=c==="fox"?["froh","ehrgeizig"]:[...new Set(BASE.flatMap(m=>info(F,m).f))];
-      return Promise.all([A.all(parts(S,L)),A.ready(S,f),A.all(Object.keys(SIGNS).map(signPic))]).then(()=>{ n.ok=true;
+    const n=READY[k]={ok:false,set:false,all:false,bad:0}; if(WHO.includes(c)) plainPic("stand_"+c); if(A.early&&WHO.includes(c)) A.rank(1,()=>A.early(c,wearOf(wear))); get(c).then(F=>{ const S=A.suit(F,wearOf(wear)), fox=c==="fox", M=ACT[c], run=fox?{p:["lauf1"],f:["froh"]}:info(F,"lauf");
+      const cut=s=>cutOf(F,s[0],s[1],s[2]), set=fox?[{p:["ready","set","stand"],f:["ehrgeizig"]}]:[cut(M.ready),cut(M.set)], off=fox?[{p:["lauf2"],f:[]}]:[cut(M.go),info(F,"stand")];
+      const first=A.rank(1,()=>Promise.all([A.all(parts(S,run.p)),A.ready(S,run.f)])), down=A.rank(me?1.5:2,()=>A.all(parts(S,set.flatMap(q=>q.p)))), away=A.rank(2,()=>Promise.all([A.all(parts(S,off.flatMap(q=>q.p))),A.all(Object.keys(SIGNS).map(signPic))])), faces=L=>A.ready(S,[...new Set(L.flatMap(q=>q.f))]);
+      [down,away].forEach(p=>p.catch(()=>{}));
+      return first.then(()=>{ n.ok=true; return down; }).then(()=>faces(set)).then(()=>{ n.set=true; return away; }).then(()=>faces(off)).then(()=>{ n.all=true;
         // the rest while nothing else is going on, so the first jump does not have to wait
-        if(me){ const T=c==="fox"?FOXFACES.map(x=>()=>A.ready(S,[x])):["sprung","richtig","stolper","schnell"].map(m=>()=>A.walkReady(S,m)).concat(["staunt","denkt","pustet","lacht"].map(x=>()=>A.ready(S,[(FACE[c]||{})[x]||x])));
-          (function next(){ const t=T.shift(); if(t) t().catch(()=>{}).then(()=>setTimeout(next,60)); })(); } }); }).catch(()=>{ n.bad=performance.now(); }); return false; }
+        if(me){ const T=fox?[()=>A.all(parts(S,["trip","tired","cheer","fist","tuck","sprung"]))].concat(FOXFACES.map(x=>()=>A.ready(S,[x]))):["sprung","stolper","richtig","schnell"].map(m=>()=>A.walkReady(S,m)).concat(["staunt","denkt","pustet","lacht"].map(x=>()=>A.ready(S,[(FACE[c]||{})[x]||x]))).concat(["jubel","muede"].map(m=>()=>A.fetch(parts(S,info(F,m).p))));
+          (function next(){ const t=T.shift(); if(t) A.rank(3,t).catch(()=>{}).then(()=>setTimeout(next,60)); })(); } }); }).catch(()=>{ n.bad=performance.now(); }); return false; }
 
   // ---- Felix, put together picture by picture (as since v1.0.34)
   const ROOM=[-330,-640,720,800], own=(F,p,j)=>F.D.own[p][j], pose=(F,p,cell=0)=>({p,cell,k:0,q:1,N:own(F,p,cell).slice(),E:[0,0],face:"froh",up:0,roll:null,sy:1,room:ROOM,x0:p==="ready"||p==="set"?20:4,w:p==="stand"?78:92});
@@ -2917,25 +3072,29 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
     else if(mode===7){ if(first){ r.say=""; go(M.tired,{back:M.rest}); } }
     else if(mode===0){ if(first&&was!==7){ r.say=""; r.L=null; } }
     else if(mode===4){ r.L=null; }
-    else { if(was===1&&!calm()) go([M.go]); else if(was===4) go([[M.jump[0],M.jump[2],Math.min(M.jump[2]+34,A.clip(F,M.jump[0]).n-1)]]); else if(first&&was!==5) r.L=null;
+    else { if(was===1&&!calm()) go([M.go]); else if(was===4&&clipThere(S,M.jump[0])) go([[M.jump[0],M.jump[2],Math.min(M.jump[2]+34,A.clip(F,M.jump[0]).n-1)]]); else if(first&&was!==5) r.L=null;
       if(o.me&&WISH&&was!==4){ const W=WISH; WISH=null; const L=W.n<0?M.glad:M.moves[W.n%M.moves.length]; if(L.every(a=>clipThere(S,a[0]))){ go(L); r.show=now; } } }
     let q; if(mode===4){ const s=clamp(t/.85,0,1); if(clipThere(S,M.jump[0])) q={c:M.jump[0],p:M.jump[1]+s*(M.jump[2]-M.jump[1]),air:.12}; else q={c:"lauf",p:0}; }
-    else { let e=r.L&&r.L[r.i]; if(e&&!clipThere(S,e.c)){ e=null; if(mode===2) r.L=null; }
-      if(!e){ const b=mode!==2?{c:"stand",a:0,b:A.clip(F,"stand").n-1,v:1,loop:1}:base(); if(r.loop!==b.c){ r.loop=b.c; r.lp=b.a; } r.lp+=dt*60*b.v; if(r.lp>b.b) r.lp=b.a+(r.lp-b.a)%(b.b-b.a); q={c:b.c,p:r.lp}; }
+    else { let e=r.L&&r.L[r.i]; if(e&&!cutThere(S,e.c,e.a,e.b)){ e=null; if(mode===2) r.L=null; }
+      if(!e){ const b=mode!==2?clipThere(S,"stand")?{c:"stand",a:0,b:A.clip(F,"stand").n-1,v:1,loop:1}:{c:"lauf",a:0,b:1,v:0,wait:1}:base(); if(r.loop!==b.c){ r.loop=b.c; r.lp=b.a; } r.lp+=dt*60*b.v; if(r.lp>b.b) r.lp=b.a+(r.lp-b.a)%(b.b-b.a); q={c:b.c,p:r.lp,wait:b.wait}; }
       else { r.loop=""; r.pos+=dt*60*e.v; if(r.pos>e.b){ if(e.back!=null){ r.pos=e.back+(r.pos-e.b)%(e.b-e.back); r.last=e.b; } else if(e.hold) r.pos=e.b; else if(r.i<r.L.length-1){ r.i++; r.pos=r.L[r.i].a; } else { r.L=null; r.pos=e.b; } } q={c:e.c,p:r.pos,cut:r.i};
         for(const u of CUE[c]) if(u[0]===e.c&&r.last<u[1]&&r.pos>=u[1]&&(o.me||mode===6)) say(r,u[2],now,[u[3]||0,u[4]||0,u[5]||0]); r.last=r.pos; } }
-    const b=A.spec(F,q.c,Math.round(q.p)); if(q.air!=null) b.up*=q.air; b.pk=q.c+(q.cut||0); r.on=q.c;
+    const b=A.spec(F,q.c,Math.round(q.p)); if(q.air!=null) b.up*=q.air; b.pk=q.c+(q.cut||0); r.on=q.c; b.wait=q.wait;
     if(o.me&&mode===2&&r.on!=="stolper"&&now-GLAD<950&&/^(froh|ehrgeizig|flott)\*?$/.test(b.face)) b.want="lacht";
     return b; }
 
   // ---- the race
   const ST=new WeakMap();
-  function draw(g,A0,ox,oy,c,mode,t,o){ const S=suitOf(c,plus(o.wear,o.gold)); if(!S) return; const now=performance.now(), id=o.key||o; let r=ST.get(id);
+  // v1.0.44: the plain picture of the figure (img/stand_, img/run_), for the moment until his pictures are there
+  const PLAIN={}; function plainPic(n){ return PLAIN[n]||(PLAIN[n]=Object.assign(new Image(),{fetchPriority:"high",src:"img/"+n+".webp"})); }
+  function still(g,A0,ox,oy,c,mode){ const k=mode===2||mode===4?"run":"stand", im=plainPic(k+"_"+c), z=A0*U, F=FRAME[k]; if(!im.complete||!im.naturalWidth) return; g.setTransform(z,0,0,z,ox+A0*46.5,oy+A0*FLOOR); shadow(g,4,80); g.imageSmoothingQuality="high"; g.drawImage(im,...F); }
+  function draw(g,A0,ox,oy,c,mode,t,o){ const S=suitOf(c,plus(o.wear,o.gold)); if(!S) return still(g,A0,ox,oy,c,mode); const now=performance.now(), id=o.key||o; let r=ST.get(id);
     if(!r||r.c!==c) ST.set(id,r={c,ph:Math.random(),gas:.5,lean:0,at:now,k:-1,ox:0,oy:0,oa:0,px:0,py:0,pa:0,blink:now+1500,lp:0,pos:0,last:0});
     const dt=clamp((now-r.at)/1000,0,.05); r.at=now; r.gas+=(clamp(o.fast==null?.5:o.fast,0,1)-r.gas)*(1-Math.exp(-dt*4)); const z=A0*U;
     g.setTransform(z,0,0,z,ox+A0*46.5,oy+A0*FLOOR);
     if(mode===2&&!o.me){ burn(g,r,o.fire,now,FIRE[c]?c:"run",0); if(strip(g,c,S,z,now,r,o)){ r.k=mode; return; } }
-    const b=c==="fox"?fox(S.F,r,mode,t/1000,o,now,dt):film(S,r,c,mode,t/1000,o,now,dt), N=b.trick;
+    if(!there(S,c==="fox"?["lauf1"]:info(S.F,"lauf").p,[])||!Object.keys(S.heads).length) return still(g,A0,ox,oy,c,mode);
+    let b=c==="fox"?fox(S.F,r,mode,t/1000,o,now,dt):film(S,r,c,mode,t/1000,o,now,dt); if(c==="fox"&&!there(S,[b.p],[])){ fetchAll(S,"b"+b.p,[b.p],[]); b=Object.assign(pose(S.F,"lauf1",Math.floor(r.ph*16)%16),{k:b.k,q:b.q,nod:b.nod,lean:b.lean,face:b.face,up:b.up,trick:null,pk:"warten",wait:mode<2}); } if(b.wait&&!o.gold&&!(o.wear&&o.wear.length)) return still(g,A0,ox,oy,c,mode); const N=b.trick;
     // faces and signs of the player; while a film with a face of its own is on, only the sign shows
     if(o.me&&mode===2&&!N) watch(r,o,now); const m=r.say&&now-r.sayAt<LONG[r.say]?r.say:""; if(!m) r.say="";
     if(o.me) SHOWY=mode===2&&(b.up>25||!!b.roll||(c==="penguin"&&b.p==="f_rutsch"));
@@ -2950,11 +3109,12 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
     g.save(); if(N&&(N.rot||N.card)){ const cy=N.b==="cheer"?-190:N.b==="tuck"?-165:-180, k=N.card?Math.cos(N.card*RAD):1; g.translate(16,cy); g.rotate((N.rot||0)*RAD); g.scale(Math.abs(k)<.07?(k<0?-.07:.07):k,1); g.translate(-16,-cy); }
     A.show(g,S,b); g.restore();
     if(m&&!N){ if(b.roll){ const a=b.roll[0]*RAD, X=hx-b.roll[1], Y=hy-b.roll[2]; hx=b.roll[1]+X*Math.cos(a)-Y*Math.sin(a); hy=b.roll[2]+X*Math.sin(a)+Y*Math.cos(a); } speak(g,c,m,(now-r.sayAt)/1000,hx,hy*b.sy-b.up,S.wear.hat,r.sayO); } }
-  // v1.0.42: the streak flame behind the figure (js/30a): it springs out, and shrinks away again. FIRE = where it comes out [x, y, size, tilt]; rides with an effect of their own have none
-  const FIRE={run:[-14,-180,1.08,.1],fox:[-52,-204,1.1,.13],kart:[-352,-132,1,.05],horse:[-205,-214,1,.06],skate:[-16,-262,.95,.08],skates:[-236,-152,.95,.05],hover:[-22,-238,.95,.08],turtle:[-240,-196,.95,.06],snail:[-196,-196,.95,.06],elephant:[-262,-236,1,.05],rocket:[-262,-228,.62,0]};
+  // v1.0.43: the streak flame burns on the ground: at the feet, the tyres or the hooves (js/30a). It springs out, and shrinks away again. FIRE = where its front edge is, one line for each pair of feet or wheels: [x, y, size].
+  // In the air it goes along with the feet, a little smaller and pointing down. The rocket keeps its blue flame at the nozzle, other rides with an effect of their own have none
+  const FIRE={run:[[34,4,1]],fox:[[34,4,1]],kart:[[-236,8,1.08],[290,8,.8]],horse:[[-120,6,1.05],[196,6,.72]],skate:[[-88,4,.92],[182,4,.66]],skates:[[-164,4,.92],[234,4,.7]],hover:[[-138,16,.95]],turtle:[[-128,6,1],[236,6,.7]],snail:[[-176,4,1]],elephant:[[-96,6,1.05],[214,6,.75]],rocket:[]};
   const quiet=()=>document.body.classList.contains("focus");
-  function burn(g,r,on,now,ride,up,tone){ const F=FIRE[ride]; if(!F) return; const dt=clamp((now-(r.fa||now))/1000,0,.05); r.fa=now; let v=r.fg||0; if(quiet()) on=false; if(calm()) v=on?1:0; else { r.fv=(r.fv||0)+((on?1:0)-v)*(on?260:420)*dt; r.fv*=Math.exp(-(on?17:40)*dt); v=clamp(v+r.fv*dt,0,1.25); if(!on&&v<.03) v=r.fv=0; } r.fg=v;
-    if(v) PFX.flame(g,F[0],F[1]-up,F[2],F[3],calm()?0:now/1000,v,tone); }
+  function burn(g,r,on,now,ride,up,tone){ const F=FIRE[ride]; if(!F) return; const dt=clamp((now-(r.fa||now))/1000,0,.05); r.fa=now; let v=r.fg||0; if(quiet()) on=false; if(calm()) v=on?1:0; else { r.fv=(r.fv||0)+((on?1:0)-v)*(on?260:700)*dt; r.fv*=Math.exp(-(on?17:40)*dt); v=clamp(v+r.fv*dt,0,1.25); if(!on&&v<.4) v=r.fv=0; } r.fg=v;
+    if(!v) return; const t=calm()?0:now/1000; if(ride==="rocket") return PFX.flame(g,-262,-228-up,.62,0,t,v,tone); const e=FLY[ride]?0:clamp(up/70,0,1); F.forEach(([x,y,s],k)=>PFX.ground(g,x,y-up,s*(1-.22*e),-.3*e,t,v,k*3)); }
   let SH=null; function shadow(g,x,w){ if(!SH){ SH=sheet(128,16); const q=SH.getContext("2d"); q.fillStyle="rgba(0,0,0,.17)"; q.beginPath(); q.ellipse(64,8,63,7,0,0,Math.PI*2); q.fill(); } g.drawImage(SH,x-w*1.25,-9,w*2.5,24); }
 
   // ---- racers who only run (rivals, class race): one round of steps, put together once for this size, then only laid down
@@ -2983,18 +3143,18 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
   function canvas(r,c,wear,pace,ground){ const e=document.createElement("canvas"), B=room(r,!!ground), s=SC[r]/SLOT*100; e.className="nfc"; e.setAttribute("aria-hidden","true"); e.dataset.r=r; e.style.height=(B[3]*s).toFixed(2)+"%"; e.style.aspectRatio=B[2]+"/"+B[3]; e.style.bottom=(FEET-(B[1]+B[3])*s).toFixed(2)+"%"; e.style.translate=(B[0]/B[2]*100+50).toFixed(2)+"%"; e.style.transformOrigin=(-B[0]/B[2]*100).toFixed(1)+"% "+(-B[1]/B[3]*100).toFixed(1)+"%";
     e.nf={r,c,box:B,dust:PFX.trail(),wear:(wear||[]).slice(),pace,ground,t:Math.random()*3,gone:0,at:0,S:null,p:null,ok:false,st:{k:-1,say:"",sayAt:-1e9,ph:Math.random(),gas:.5}}; ALL.add(e); if(!looping){ looping=true; requestAnimationFrame(loop); } return e; }
   const drop=e=>{ const n=e.nf; ALL.delete(e); if(n&&n.pins){ A.pin(n.pins,-1); n.pins=null; } if(n&&n.p){ [n.p.white,n.p.over,n.p.shut].forEach(c=>{ if(c) c.width=c.height=0; }); n.p=null; } e.width=e.height=0; };
-  function load(e){ const n=e.nf; if(n.wait&&(n.wait===1||performance.now()-n.wait<3000)) return; n.wait=1; const run=n.r==="run"; Promise.all([get(n.c),run?0:A.rides(),A.all(Object.keys(SIGNS).map(signPic))]).then(([F])=>{ const S=A.suit(F,wearOf(n.wear)); return (run?Promise.resolve():A.rideReady(S,n.r)).then(()=>{ n.S=S; if(!run&&!n.pins){ n.pins=A.rideFiles(S,n.r).filter(u=>!/schleim/.test(u)||n.r==="snail"); A.pin(n.pins,1); } n.wait=0; if(e.isConnected||n.need) paint(e,performance.now(),true); }); }).catch(()=>{ n.wait=performance.now(); }); }
+  function load(e){ const n=e.nf; if(n.wait&&(n.wait===1||performance.now()-n.wait<3000)) return; n.wait=1; const run=n.r==="run"; if(!run&&!n.S&&A.early&&WHO.includes(n.c)) A.early(n.c,wearOf(n.wear),n.r); Promise.all([get(n.c),run?0:A.rides(),A.all(Object.keys(SIGNS).map(signPic))]).then(([F])=>{ const S=A.suit(F,wearOf(n.wear)); return (run?Promise.resolve():A.rideReady(S,n.r)).then(()=>{ n.S=S; if(!run&&!n.pins){ n.pins=A.rideFiles(S,n.r).filter(u=>!/schleim/.test(u)||n.r==="snail"); A.pin(n.pins,1); } n.wait=0; if(e.isConnected||n.need) paint(e,performance.now(),true); }); }).catch(()=>{ n.wait=performance.now(); }); }
   function paint(e,now,first){ const n=e.nf, B=n.box; if(!n.S){ load(e); return; } const h=e.offsetHeight; if(!h||e.parentNode.classList.contains("rv")) return;
     const d=window.GFX?GFX.dpr():Math.min(2,window.devicePixelRatio||1), H=Math.round(h*d), W=Math.round(H*B[2]/B[3]), z=H/B[3]; if(e.height!==H||e.width!==W){ e.width=W; e.height=H; n.sizeAt=now; }
     const g=e.getContext("2d"); if(!n.at) n.at=now; const dt=clamp((now-n.at)/1000,0,.12), v=n.pace?n.pace():1; n.at=now; n.t+=dt*(FLY[n.r]?1:Math.min(1.35,v)); n.gone+=n.ground?dt*n.ground()*d/z:dt*v*900;
     if(n.r==="run"){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(z,0,0,z,-B[0]*z,-B[1]*z); g.imageSmoothingQuality="high"; if(n.fire) burn(g,n.st,n.fire(),now,FIRE[n.c]?n.c:"run",0); if(!strip(g,n.c,n.S,z,now,n.st,{bare:1,halt:v<.05})) return; n.ok=true; return done(e); }
     if(!n.p||(Math.abs(n.p.z/z-1)>.12&&now-(n.sizeAt||0)>220)){ const S=n.S; if(!A.riderFaces(S.F,n.r).every(f=>S.heads[f])||!A.rideFiles(S,n.r).every(A.got)){ load(e); if(!n.p) return; } else { const old=n.p; n.p=A.rider(S,n.r,z); if(old) [old.white,old.over,old.shut].forEach(c=>{ if(c) c.width=c.height=0; }); } }
-    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(z,0,0,z,-B[0]*z,-B[1]*z); g.imageSmoothingQuality="high"; const still=calm(), t=still?0:n.t, q=A.moment(n.r,t,n.c), on=!!(n.fire&&n.fire()); try{ if(n.fire) burn(g,n.st,on,now,n.r,-q.y,n.r==="rocket"?"blue":""); if(!still&&n.ground) dirt(g,n,dt,v,z/d,on); A.mount(g,n.p,t,n.gone,q,on?"flame":""); }catch(x){ load(e); return; }
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(z,0,0,z,-B[0]*z,-B[1]*z); g.imageSmoothingQuality="high"; const still=calm(), t=still?0:n.t, q=A.moment(n.r,t,n.c), on=!!(n.fire&&n.fire()); try{ if(n.fire) burn(g,n.st,on,now,n.r,FLY[n.r]?-q.y:0,n.r==="rocket"?"blue":""); if(!still&&n.ground) dirt(g,n,dt,v,z/d,on); A.mount(g,n.p,t,n.gone,q,on?"flame":""); }catch(x){ load(e); return; }
     if(n.say&&!still){ n.say(n.st,now); const m=n.st.say; if(m&&now-n.st.sayAt<LONG[m]){ const L=n.S.F.D.ritt[n.r]; speak(g,n.c,m,(now-n.st.sayAt)/1000,L.neck[0]+q.x,L.neck[1]+q.y,n.S.wear.hat,[0,0,0]); } }
     n.ok=true; done(e); }
-  // k = pixels of the page per unit. In a leap no new dust comes up and the old stays on the ground
+  // k = pixels of the page per unit. In a leap no new dust comes up and the old stays on the ground; in a streak the fire takes its place
   function dirt(g,n,dt,v,k,on){ const H=HOOF[n.r]; if(!H&&n.r!=="kart") return; const T=n.dust, gv=n.ground()/k, up=n.lift?n.lift()/k:0; PFX.drift(T,dt,gv);
-    if(v>.05&&up<8){ if(!H){ T.a+=dt*(5+8*Math.min(1.35,v)); while(T.a>1){ T.a--; PFX.blow(T,-322,-12,on?30:37,1); } } else { const R=A.RIDES()[n.r], i=A.moment(n.r,n.t).i; if(T.f!=null&&T.f!==i) for(const [f,x,s,m] of H) if((i-T.f+R.n)%R.n>(i-f+R.n)%R.n) PFX.blow(T,x,-6,s,m); T.f=i; } }
+    if(v>.05&&up<8&&!on){ if(!H){ T.a+=dt*(5+8*Math.min(1.35,v)); while(T.a>1){ T.a--; PFX.blow(T,-322,-12,37,1); } } else { const R=A.RIDES()[n.r], i=A.moment(n.r,n.t).i; if(T.f!=null&&T.f!==i) for(const [f,x,s,m] of H) if((i-T.f+R.n)%R.n>(i-f+R.n)%R.n) PFX.blow(T,x,-6,s,m); T.f=i; } }
     PFX.dust(g,T,PFX.tone(),up,n.box[0]); }
   const copy=e=>{ const c=e.cloneNode(false); try{ c.getContext("2d").drawImage(e,0,0); }catch(x){} return c; };
   const done=e=>{ if(e.nf.then){ const f=e.nf.then; e.nf.then=null; f(e); } };
@@ -3018,7 +3178,7 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
       const done=soft=>{ if(soft){ o.shadowColor="rgba(40,28,14,.34)"; o.shadowBlur=9*z; o.shadowOffsetY=6*z; } o.drawImage(a,0,0); return {c,box}; };
       if(q.r) return A.rideReady(S,q.r).then(()=>{ const R=A.RIDES()[q.r], T={horse:.62,unicorn:.62,elephant:.8,turtle:.5,snail:1.5,carpet:1.5}[q.r]||1, t=T*(q.b?.62:.12), p=A.rider(S,q.r,z,{still:true,keep:false}); at(g); A.mount(g,p,t,null,{...A.moment(q.r,t),lean:0,sq:1}); return done(true); });
       const s=STILL[q.c], n=q.k==="run"?s.run[0]:q.k==="runk"?"lauf":"stand", i=q.k==="run"?s.run[1]:q.k==="runk"?(q.b?Math.round((round(F)[0]*1+round(F)[1])/2):round(F)[0]):A.clip(F,"stand").still;
-      return A.walkReady(S,n).then(()=>{ const b=A.spec(F,n,i); if(b.face.endsWith("*")) b.face=b.face.slice(0,-1); b.up=0; if(q.k==="run") b.want="lacht"; return A.ready(S,[b.want||b.face]).then(()=>{ if(b.want){ b.face=b.want; } A.show(g,S,b); return done(false); }); }); }); }
+      const b=A.spec(F,n,i), L=parts(S,[b.p]); if(b.face.endsWith("*")) b.face=b.face.slice(0,-1); b.up=0; if(q.k==="run") b.face="lacht"; A.pin(L,1); return Promise.all([A.all(L),A.ready(S,[b.face])]).then(()=>{ A.show(g,S,b); return done(false); }).finally(()=>A.pin(L,-1)); }); }
   let line=Promise.resolve();   // one after the other: many cards at once must not stop the page
   function make(name,wear){ const k=name+"|"+key(wear); if(URLS[k]) return Promise.resolve(URLS[k]); if(WAIT[k]) return WAIT[k];
     const job=()=>picture(name,wear).then(({c,box})=>new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(0),"image/png")).then(v=>{ c.width=c.height=0; return URLS[k]={url:URL.createObjectURL(v),x:box[0],y:box[1],w:box[2],h:box[3]}; }));
@@ -3035,7 +3195,7 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
   const mine=name=>src(name);
   // room for pictures: less on a device that had to lower its graphics
   setInterval(()=>{ const v=window.GFX&&GFX.level>1?22e6:36e6; if(v!==rm){ rm=v; A.room=v; } A.tidy(); },4000); let rm=36e6; A.room=rm;
-  window.NEWFOX={WHO,src,mine,need,draw,svg,tag,box,make,picture,canvas,drop,copy,spot,tall:name=>{ const q=known(name); return q?FRAME[q.k][3]*(SC[q.k]||1)/SLOT:.9; },slots,watch,streak,hurdle,air,busy,FRAME,SC,BOX,get live(){ return !!LIVE; }, set live(c){ LIVE=c||""; },   // live: which figure the player is on foot (set by js/37)
+  window.NEWFOX={WHO,src,mine,need,started,seated:()=>["runner","o1","o2"].every(i=>{ const e=document.getElementById(i), c=e&&e.nfc; return !c||c.nf.ok||!c.isConnected; }),draw,svg,tag,box,make,picture,canvas,drop,copy,spot,tall:name=>{ const q=known(name); return q?FRAME[q.k][3]*(SC[q.k]||1)/SLOT:.9; },slots,watch,streak,hurdle,air,busy,FRAME,SC,BOX,get live(){ return !!LIVE; }, set live(c){ LIVE=c||""; },   // live: which figure the player is on foot (set by js/37)
     dressed:(name,wear,gold)=>!!known(name)&&!!(gold||wear&&wear.length) };   // dressed: this picture is put together here
 })();
 
@@ -3044,7 +3204,7 @@ return {mark:V,spec,show,moment,ready1:ready,pin,partsOf,tidy,cool:L=>{for(const
 (function(){ const ids=["runner","o1","o2"];
   function put(){ try{ const R=rivals(), who={runner:me,o1:R[0],o2:R[1]};
       ids.forEach(id=>{ const el=document.getElementById(id); if(!el) return; let im=el.querySelector("img.kartimg");
-        if(!im){ im=document.createElement("img"); im.className="kartimg"; im.alt=""; im.decoding="async"; el.appendChild(im); }
+        if(!im){ im=document.createElement("img"); im.className="kartimg"; im.alt=""; im.decoding="async"; im.loading="lazy"; el.appendChild(im); }
         const src=id==="runner"?NEWFOX.mine("kart_"+me):"img/kart_"+who[id]+".webp"; if(im.getAttribute("src")!==src && im.getAttribute("data-osrc")!==src){ im.removeAttribute("data-osrc"); im.setAttribute("src",src); } });
       document.body.classList.toggle("kartride", !!(typeof rideOn==="function"&&rideOn())); }catch(e){} }
   const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
@@ -3287,11 +3447,14 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
   function gap(im){ const n=273, on=row(im); let best=0, mid=0, len=0; for(let i=0;i<2*n;i++){ len=on[i%n]?0:len+1; if(len>best&&len<=n){ best=len; mid=i-len/2+.5; } } return (mid%n)*1365.556/n; }
   // the same when he stops: how much further (or less far) the front row has to roll so that nothing stands in front of him; at = the picture column that would come to rest at his middle, half = half his width, left = the way the row still rolls anyway
   function calm(im,at,half,left){ const n=273, u=1365.556/n, on=row(im); let best=1e9, off=0; for(let d=-left;d<=350;d+=u){ let hit=0; for(let x=-half;x<=half;x+=u) if(on[((Math.floor((at+d+x)/u)%n)+n)%n]) hit++; const s=hit*60+Math.abs(d); if(s<best){ best=s; off=d; } } return off; }
+  // v1.0.44: until the pictures of the map are there, their colours: sky, hills, track, road, meadow in front
+  const TONE={meadow:["#a7c5c7","#7a9a62","#ce826b","#5d6068","#aba770"],autumn:["#dfbb84","#745d2c","#bf6e40","#5d6068","#c4904b"],winter:["#abc8ce","#aab0a9","#c2dceb","#5d6068","#e2ebef"],night:["#3f6686","#22424b","#3a497c","#5d6068","#284e52"],candy:["#d6b6c6","#c79e8f","#f1a9c9","#5d6068","#bdd2c9"],space:["#43415f","#615f68","#818d99","#5d6068","#5a5e69"],museum:["#d2c0a4","#cfb897","#a63035","#5d6068","#c07b5e"],london:["#a4babb","#908673","#616368","#5d6068","#a2a094"]};
+  function tones(g,q,cw){ const m=(RV.map||"meadow").split("|"), T=TONE[m[0]]||TONE.meadow; g.setTransform(1,0,0,1,0,0); [[0,48,0],[48,61,1],[61,112,m[1]?3:2],[112,119,4]].forEach(([a,b,c])=>{ g.fillStyle=T[c]; g.fillRect(0,Math.round(a*q),cw,Math.ceil((b-a)*q)+1); }); }
   function paint(now){
     const trk=$("trk"), cam=window.CAMBOX&&CAMBOX(), B=document.body.classList; if(!trk) return;
     if(!cam && (!isRun() || trk.classList.contains("hidden") || trk.offsetParent===null)){ RV.f=0; return; }
     let cv=RV.cv; if(!cv){ cv=RV.cv=document.createElement("canvas"); cv.className="rvc"; cv.setAttribute("aria-hidden","true"); trk.prepend(cv); RV.g=cv.getContext("2d",{alpha:false}); }
-    if(RV.f++%10===0){ const all=cast(cam); ["rvme","pp","kitme"].forEach(k=>{ if(!B.contains(k)) B.add(k); }); if(all && !RV.ok){ RV.ok=true; B.add("rv"); } RV.all=all; } if(!RV.ok || !RV.L) return;
+    if(RV.f++%10===0){ const all=cast(cam); ["rvme","pp","kitme"].forEach(k=>{ if(!B.contains(k)) B.add(k); }); if(!RV.ok){ RV.ok=true; B.add("rv"); } RV.all=all; }   // v1.0.44: the painted track at once; a figure is a still picture until his own are there
     const h=cam?cam.H:trk.clientHeight, W=cam?cam.W:trk.clientWidth; if(!h||!W) return; fit(cv,h,W,window.TKZ||1);
     const c=trk.classList, S=RV.s, q=S*RV.d, g=RV.g;
     if(cam&&cam.b[0]&&c.contains("ready")&&(RV.run!==runId||RV.runL!==RV.L)){ RV.run=runId; RV.runL=RV.L; RV.fo=0; try{ const p=1365.556, b=cam.b[0]; RV.sx=((gap(RV.L[2])-(b.left+b.width/2)/S)%p+p)%p/FOREV; }catch(e){} }
@@ -3299,7 +3462,7 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
     { const dt=RV.dt=Math.min(.1,(now-(RV.tl||now))/1000); RV.tl=now; let pr=0; try{ pr=Math.min(1,Math.max(0,i/(qs.length||1))); }catch(e){} const cs=window.CAMSPD?CAMSPD():null, tv=cs!=null?320*cs:([0,320,768][pace(c)]||0)*(.55+.9*pr);
       RV.v+=(tv-RV.v)*Math.min(1,dt*5); RV.sx=(RV.sx+RV.v*dt*(window.CAMHOLD&&CAMHOLD()?0:1))%1e6; { const halt=!!(cam&&cam.b[0])&&(c.contains("cheer")||c.contains("rest")); if(halt&&!RV.halt){ const b=cam.b[0], left=RV.v/5*FOREV; try{ RV.fo=RV.fo||0; RV.ft=RV.fo+calm(RV.L[2],RV.sx*FOREV+RV.fo+left+(b.left+b.width/2)/S,b.width/S*.45,left); }catch(e){ RV.ft=RV.fo; } } RV.halt=halt; if(halt) RV.fo+=(RV.ft-RV.fo)*Math.min(1,dt*5); }
       window.GROUNDV=RV.v*S; if(window.WBSCROLL) WBSCROLL(RV.sx*.1*S); }
-    const cw=cv.width; P.layer(g,q,cw,RV.L[0],"back",-((RV.sx*.125)%951.11)); P.layer(g,q,cw,RV.L[1],"track",-(RV.sx%426.713));
+    const cw=cv.width; if(!RV.L) tones(g,q,cw); else { P.layer(g,q,cw,RV.L[0],"back",-((RV.sx*.125)%951.11)); P.layer(g,q,cw,RV.L[1],"track",-(RV.sx%426.713)); }
     // v1.0.42: paper strips flit past behind everybody (CAMFX, js/113: k = how fast it is, dash = who darts forward, puffs = clouds of dust)
     const X=cam&&window.CAMFX, dt=RV.dt*(window.CAMHOLD&&CAMHOLD()?0:1); if(X){ const Q=RV.Q||(RV.Q=PFX.lines()); X.dash.splice(0).forEach(k=>{ const b=cam.b[k]; if(b) PFX.dash(Q,(b.left+b.width*.3)/S,(b.top+RV.off+b.height*.56)/S,b.height/S); });
       PFX.rush(Q,dt,window.GFX&&GFX.level>1?0:X.k,W/S,118); g.setTransform(q,0,0,q,0,0); PFX.strips(g,Q,dt); }
@@ -3310,14 +3473,16 @@ window.prideOn=function(){ try{ return rideOn() && PRIDES.includes(EQ.ride) && !
       o.fire=k?RV.mp&&MPR.fire(k-1):c.contains("fire"); o.key=a; o.fast=k?.5:cam&&window.CAMSPD&&CAMSPD()!=null?CAMSPD()-.75:c.contains("sprint")?1:.5; o.wow=!k&&c.contains("ovb"); const p=P.box({left:b.left,top:b.top+RV.off,width:b.width,height:b.height},S);
       if(!k){ o.me=true; o.set=c.contains("getset"); o.end=c.contains("rest"); o.pass=c.contains("ovt"); o.q=i; o.think=cam&&!paused&&!locked&&cur&&!finishing?[(now-t0)/1000,secs]:null; } o.lift=cam?(b.lift||0)/(S*p[2]):0; P.draw(g,q,o.c,m,now-a.t,p[0],p[1],p[2],o); }
     if(X&&X.puffs.P.length){ PFX.drift(X.puffs,dt,(window.GROUNDV||0)*.55); g.setTransform(RV.d,0,0,RV.d,0,RV.off*RV.d); PFX.dust(g,X.puffs,PFX.tone()); }
-    if(!RV.strip) P.layer(g,q,cw,RV.L[2],"fore",-((RV.sx*FOREV+(RV.fo||0))%1365.556)); strip(trk); }
+    if(!RV.strip&&RV.L) P.layer(g,q,cw,RV.L[2],"fore",-((RV.sx*FOREV+(RV.fo||0))%1365.556)); strip(trk); }
   // during the race the camera (js/113) paints at the end of its own work, so pictures and canvas always fit together
   window.RVDRAW=now=>{ try{ paint(now); }catch(e){ if(!RV.err){ RV.err=1; console.log("race track",e); } } };
   (function tick(now){ requestAnimationFrame(tick); if(now && !(window.CAMBOX&&CAMBOX())) RVDRAW(now); })();
   // figures, outfits and map are fetched when a race comes near (menu, Play), or after 3 s of quiet
   window.RVLOAD=()=>Promise.resolve().then(()=>{ try{ cast(); return true; }catch(e){ return false; } });
-  window.RVREADY=()=>{ try{ return cast(); }catch(e){ return false; } };
-  setTimeout(()=>{ try{ RVLOAD(); }catch(e){} },3000);
+  // who sits on something sits there in his clothes; full: also the pictures of the start, 1 = how the player crouches there, 2 = everybody and how they push off
+  window.RVREADY=full=>{ try{ return cast()&&NEWFOX.seated()&&(!full||RV.C.every((o,k)=>!o||(k>0&&full<2)||NEWFOX.started(o.c,o.wear,o.gold,!k,full<2?"set":"all"))); }catch(e){ return false; } };
+  // v1.0.44: as soon as the page itself is there (before: after 3 seconds)
+  { const go=()=>setTimeout(()=>{ try{ RVLOAD(); }catch(e){} },400); if(document.readyState==="complete") go(); else addEventListener("load",go); }
 })();
 
 /* ==== js/41-v03-home-quests-pages.js ==== */
@@ -4103,7 +4268,7 @@ window.GOLDIFY=function(src,keep2x){
   const ids=["runner","o1","o2"];
   function put(){ try{ const R=rivals(), who={runner:me,o1:R[0],o2:R[1]};
       ids.forEach(id=>{ const el=document.getElementById(id); if(!el) return; let w=el.querySelector(".horsewrap");
-        if(!w){ w=document.createElement("span"); w.className="horsewrap"; w.innerHTML='<img class="horseimg ha" alt="" decoding="async"><img class="horseimg hb" alt="" decoding="async">'; el.appendChild(w); }
+        if(!w){ w=document.createElement("span"); w.className="horsewrap"; w.innerHTML='<img class="horseimg ha" alt="" decoding="async" loading="lazy"><img class="horseimg hb" alt="" decoding="async" loading="lazy">'; el.appendChild(w); }
         const s="img/horse_"+who[id]; const a=w.querySelector(".ha"), b=w.querySelector(".hb");
         if(a.getAttribute("src")!==s+".webp" && a.getAttribute("data-osrc")!==s+".webp"){ a.removeAttribute("data-osrc"); b.removeAttribute("data-osrc"); a.setAttribute("src",s+".webp"); b.setAttribute("src",s+"_b.webp"); } }); }catch(e){} }
   const ac=applyChar; applyChar=function(){ const r=ac.apply(this,arguments); put(); return r; };
@@ -5605,12 +5770,12 @@ window.GOLDIFY=function(src,keep2x){
 }catch(e){ console.log("menu flow",e); } })();
 
 /* ==== js/100-race-ready.js ==== */
-// ===== v1.0.33: the countdown waits until the track and the figures are there (normally at once; at most 5 seconds) =====
+// ===== v1.0.33: the countdown waits until the track and the figures are there (normally at once; at most 5 seconds). v1.0.44: 2 of them for how everybody pushes off =====
 (function(){ try{
   const $=id=>document.getElementById(id), MAX=5000;
-  function ready(done){ const B=document.body, id=runId, t0=performance.now(); if(B.classList.contains("th-horse") || !window.RVREADY || RVREADY() || !window.RVLOAD) return done();
+  function ready(done){ const B=document.body, id=runId, t0=performance.now(); if(B.classList.contains("th-horse") || !window.RVREADY || RVREADY(2) || !window.RVLOAD) return done();
     B.classList.add("rvintro"); RVLOAD();
-    (function step(){ const left=id!==runId || $("play").classList.contains("hidden"), ok=RVREADY(); if(!left && !ok && performance.now()-t0<MAX) return void setTimeout(step,60);
+    (function step(){ const left=id!==runId || $("play").classList.contains("hidden"), t=performance.now()-t0, ok=RVREADY(t<2000?2:1); if(!left && !ok && t<MAX) return void setTimeout(step,60);
       B.classList.remove("rvintro"); if(!left) done(); })(); }
   const cd=countdown; countdown=function(done){ const a=arguments; setKb(false); sheetClose(); cancelAnimationFrame(raf); $("card").hidden=true; $("msg").textContent=""; $("ans").innerHTML=""; trackMode("ready");
     ready(()=>cd.apply(this,a)); };
